@@ -1,0 +1,223 @@
+[
+  {
+    "screen": "on a phone, the library",
+    "at": "library",
+    "width": 390,
+    "files": ["boost.ohx"],
+    "open": ["Selected sound / button Close details"],
+    "lines": [
+      {
+        "control": "Sounds / menu Kind of sound",
+        "do": "look"
+      },
+      {
+        "control": "Sounds / option Kind of sound: {kind}",
+        "as": "Sounds / option Kind of sound: Drive",
+        "shows": ["Sounds / menu Kind of sound = Drive", "Sounds / row Buzz Distortion", "Sounds / grid 1 sounds"]
+      },
+      {
+        "control": "Sounds / option Kind of sound: {kind}",
+        "as": "Sounds / option Kind of sound: Amp",
+        "shows": ["Sounds / menu Kind of sound = Amp", "Sounds / row Barking Lead", "Sounds / grid 2 sounds"]
+      },
+      {
+        "control": "Sounds / option Kind of sound: {kind}",
+        "as": "Sounds / option Kind of sound: Cabinet",
+        "shows": ["Sounds / menu Kind of sound = Cabinet", "Sounds / row Your Cabinet", "Sounds / grid 1 sounds"]
+      },
+      {
+        "control": "Sounds / option Kind of sound: {kind}",
+        "as": "Sounds / option Kind of sound: Dynamics",
+        "shows": ["Sounds / menu Kind of sound = Dynamics", "No sound matches"]
+      },
+      {
+        "control": "Sounds / option Kind of sound: {kind}",
+        "as": "Sounds / option Kind of sound: EQ and filter",
+        "shows": ["Sounds / menu Kind of sound = EQ and filter", "No sound matches"]
+      },
+      {
+        "control": "Sounds / option Kind of sound: {kind}",
+        "as": "Sounds / option Kind of sound: Modulation",
+        "shows": ["Sounds / menu Kind of sound = Modulation", "No sound matches"]
+      },
+      {
+        "control": "Sounds / option Kind of sound: {kind}",
+        "as": "Sounds / option Kind of sound: Delay",
+        "shows": ["Sounds / menu Kind of sound = Delay", "Sounds / row Three Head Echo", "Sounds / grid 1 sounds"]
+      },
+      {
+        "control": "Sounds / option Kind of sound: {kind}",
+        "as": "Sounds / option Kind of sound: Reverb",
+        "shows": ["Sounds / menu Kind of sound = Reverb", "No sound matches"]
+      },
+      {
+        "control": "Sounds / option Kind of sound: {kind}",
+        "as": "Sounds / option Kind of sound: Pitch",
+        "shows": ["Sounds / menu Kind of sound = Pitch", "Sounds / row Pitch Pedal", "Sounds / grid 1 sounds"]
+      },
+      {
+        "control": "Sounds / option Kind of sound: {kind}",
+        "as": "Sounds / option Kind of sound: Synth",
+        "shows": ["Sounds / menu Kind of sound = Synth", "No sound matches"]
+      },
+      {
+        "control": "Sounds / option Kind of sound: {kind}",
+        "as": "Sounds / option Kind of sound: Keys",
+        "shows": ["Sounds / menu Kind of sound = Keys", "Sounds / row Marimba", "Sounds / grid 1 sounds"]
+      },
+      {
+        "control": "Sounds / option Kind of sound: {kind}",
+        "as": "Sounds / option Kind of sound: Drums",
+        "shows": ["Sounds / menu Kind of sound = Drums", "Sounds / row Studio Kit", "Sounds / grid 1 sounds"]
+      },
+      {
+        "control": "Sounds / option Kind of sound: {kind}",
+        "as": "Sounds / option Kind of sound: Utility",
+        "shows": ["Sounds / menu Kind of sound = Utility", "Sounds / row Clean Boost", "Sounds / grid 2 sounds"]
+      },
+      {
+        "control": "Sounds / option Kind of sound: {kind}",
+        "as": "Sounds / option Kind of sound: MIDI",
+        "shows": ["Sounds / menu Kind of sound = MIDI", "Sounds / row Guitar to MIDI", "Sounds / grid 1 sounds"]
+      },
+      {
+        "control": "Sounds / option Show: Ready presets",
+        "sends": {
+          "at": "#/presets"
+        },
+        "shows": ["Presets / button Ready presets = pressed"]
+      },
+      {
+        "control": "Sounds / option Kind of sound: {kind}",
+        "as": "Sounds / option Kind of sound: All kinds",
+        "open": ["Main / link Library"],
+        "shows": ["Sounds / grid 11 sounds"]
+      },
+      {
+        "control": "Sounds / button Chime Clean Sparkling clean with a slow chorus",
+        "do": "look"
+      },
+      {
+        "control": "Sounds / button Edge of Breakup Cleans up when you play softly",
+        "do": "look"
+      },
+      {
+        "control": "Sounds / button Tight Riff Heavy, short and gated",
+        "do": "look"
+      },
+      {
+        "control": "Sounds / button Late Night Keys Electric piano for your keyboard",
+        "do": "look"
+      },
+      {
+        "control": "Sounds / button Club Pulse Analogue drums with a pattern to change",
+        "do": "look"
+      },
+      {
+        "control": "Sounds / button Open {name}",
+        "as": "Sounds / button Open Chime Clean",
+        "do": "look"
+      },
+      {
+        "control": "Selected sound / button Close details",
+        "open": ["Sounds / row Buzz Distortion"],
+        "shows": ["no Selected sound / button Play Buzz Distortion", "Sounds / row Buzz Distortion"]
+      },
+      {
+        "control": "Sounds / option Show: Favourites",
+        "shows": ["Sounds / menu Show = Favourites", "No favourites yet"]
+      },
+      {
+        "control": "Sounds / option Show: My sounds",
+        "shows": ["Sounds / menu Show = My sounds", "Make your first sound"]
+      },
+      {
+        "control": "Sounds / option Show: Received",
+        "shows": ["Sounds / menu Show = Received", "Sounds / row Clean Boost", "Sounds / grid 1 sounds"]
+      },
+      {
+        "control": "Sounds / option Show: On the unit",
+        "shows": ["Sounds / menu Show = On the unit", "The unit has no added sounds"]
+      },
+      {
+        "control": "Sounds / option Show: Everything",
+        "shows": ["Sounds / menu Show = Everything", "Sounds / grid 11 sounds"]
+      },
+      {
+        "control": "Sounds / menu Show",
+        "do": "look"
+      },
+      {
+        "control": "Listen bar / button Tempo, compare, volume",
+        "shows": [
+          "Listen bar / button Tempo, compare, volume = open",
+          "Listen bar / number Tempo",
+          "Compare / button Without the effect",
+          "Compare / checkbox Same loudness",
+          "Listen bar / slider Volume",
+          "Listen bar / menu Source"
+        ]
+      },
+      {
+        "when": "the second row is away again",
+        "open": ["Listen bar / button Tempo, compare, volume"],
+        "shows": [
+          "Listen bar / button Tempo, compare, volume = closed",
+          "no Listen bar / number Tempo",
+          "no Compare / button Without the effect",
+          "no Listen bar / menu Source"
+        ]
+      }
+    ]
+  },
+  {
+    "screen": "on a phone, a sound",
+    "at": "create",
+    "width": 390,
+    "open": ["Page / summary Begin with a sound of a certain kind (for those who write code)", "Page / button Drive"],
+    "lines": [
+      {
+        "control": "Show / button Sound",
+        "shows": ["Show / button Sound = pressed", "Controls / slider Drive", "no Code / textbox Faust source"]
+      },
+      {
+        "control": "Show / button Code",
+        "shows": ["Show / button Code = pressed", "Code / textbox Faust source", "no Controls / slider Drive"]
+      }
+    ]
+  },
+  {
+    "screen": "on a phone, a picture",
+    "at": "create",
+    "width": 390,
+    "open": [
+      "Page / button Change the sound of my guitar Your guitar goes in, something new comes out. Begins with a warm, rough sound."
+    ],
+    "lines": [
+      {
+        "control": "Show / button Picture",
+        "open": ["Show / button Sound"],
+        "shows": [
+          "Show / button Picture = pressed",
+          "Picture of the sound / button Make it rough Pushes the guitar against a soft ceiling.",
+          "no Code / textbox Faust source"
+        ]
+      }
+    ],
+    "changing": [
+      "Compiling…",
+      "Playing",
+      "{}–{#} dB{}",
+      "{#} dB {}",
+      "Goes in {}",
+      "Comes out {}",
+      "Here {}",
+      "At the end {}",
+      "The knob it turns",
+      "The code it writes",
+      "{}Hz{}",
+      "// {}",
+      "{} = {};"
+    ]
+  }
+]

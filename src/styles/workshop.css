@@ -1,0 +1,830 @@
+/* ENGMODEL-OWNER-UNIT: FU-SND-WORKSHOP */
+/* The sound as a picture, and what is said of it. */
+@layer pages {
+  .beginnings {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 12px;
+  }
+  .beginnings button {
+    display: grid;
+    align-content: start;
+    gap: 8px;
+    width: 100%;
+    height: 100%;
+    padding: 20px;
+    text-align: left;
+    background: var(--panel);
+    border: 1px solid var(--line2);
+    border-radius: var(--r2);
+  }
+  .beginnings button:hover {
+    background: var(--raised);
+  }
+  .beginnings svg {
+    width: 34px;
+    height: 34px;
+  }
+  .beginnings b {
+    font-size: 18px;
+    line-height: 24px;
+  }
+  .beginnings span {
+    color: var(--ink2);
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  .seen {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 8px;
+  }
+  .seen button {
+    display: grid;
+    grid-template-columns: 28px 1fr;
+    gap: 2px 10px;
+    align-content: start;
+    width: 100%;
+    height: 100%;
+    padding: 12px;
+    text-align: left;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--r2);
+  }
+  .seen button:hover {
+    background: var(--raised);
+  }
+  .seen .icn {
+    grid-row: span 2;
+    width: 24px;
+    height: 24px;
+    color: var(--c);
+  }
+  .seen span {
+    grid-column: 2;
+    color: var(--ink2);
+    font-size: 13px;
+    line-height: 18px;
+  }
+  .start details summary {
+    cursor: pointer;
+    padding: 8px 0;
+    color: var(--ink2);
+  }
+
+  /* picture above, code and explanation below */
+  .work {
+    --said: 270px;
+    grid-row: 3;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr);
+    min-height: 0;
+  }
+  /* (a course stands above the picture and takes of its room) */
+  .work:has(.lesson) {
+    --said: 170px;
+  }
+  .work[data-shows="both"],
+  .work[data-shows="picture"] {
+    /* (what is said below the picture keeps room for an offer and its buttons) */
+    grid-template-rows: minmax(0, max-content) minmax(var(--said), 1fr);
+  }
+  .work[data-shows="picture"] .split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .work[data-shows="picture"] :is(.codepane, .grip) {
+    display: none;
+  }
+  .picturepane {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    min-height: 0;
+    max-height: 46vh;
+    border-bottom: 1px solid var(--line);
+  }
+  .work[data-shows="picture"] .picturepane {
+    max-height: 56vh;
+  }
+  /* the same height with and without the buttons of a part */
+  .work[data-shows="picture"] .canvas {
+    display: grid;
+    align-content: safe center;
+    min-height: 190px;
+  }
+  .picturehead {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 4px 12px;
+    border-bottom: 1px solid var(--line);
+  }
+  .picturehead [aria-current] {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .picturehead nav .btn:not(:last-child)::after {
+    content: "›" / "";
+    margin-left: 8px;
+  }
+  .picturepane:has(.lesson) {
+    grid-template-rows: auto auto minmax(0, 1fr);
+  }
+  .lesson {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 14px;
+    padding: 10px 12px 12px 18px;
+    font-size: 15px;
+    line-height: 22px;
+    border-bottom: 1px solid var(--line);
+  }
+  .lesson .hint {
+    line-height: 22px;
+  }
+  .lesson .learned {
+    color: var(--ink2);
+  }
+  /* what the course asks for */
+  [data-next] {
+    outline: 2px dashed var(--ink);
+    outline-offset: 2px;
+  }
+  /* (the picture is dark in both themes) */
+  .figure [data-next]:not(.partbox[aria-pressed="true"]) {
+    outline-color: #fff;
+  }
+  .canvas {
+    overflow: auto;
+    padding-inline: 16px;
+    background: var(--well);
+  }
+  .figure {
+    position: relative;
+  }
+  .figure svg:not(.icn) {
+    position: absolute;
+    inset: 0;
+    overflow: visible;
+  }
+  .picturepane[data-stale] .figure {
+    opacity: 0.55;
+  }
+  .figure path[d] {
+    vector-effect: non-scaling-stroke;
+  }
+  .figure > svg > path {
+    fill: none;
+    stroke: #6d7a78;
+    stroke-width: 2;
+  }
+  .figure marker path {
+    fill: #a9b4b2;
+    stroke: none;
+  }
+  .figure > svg path[data-late] {
+    stroke: var(--c);
+    stroke-dasharray: 5 4;
+  }
+  .figure > svg path[data-gift] {
+    stroke: #8d9a98;
+    stroke-width: 1.5;
+    stroke-dasharray: 2 4;
+  }
+  .partbox,
+  .endcard {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 10px 12px;
+    text-align: left;
+    color: #eef1f0;
+    border: 1px solid #56615f;
+    border-radius: var(--r2);
+    overflow: hidden;
+  }
+  .partbox {
+    background: #232829;
+    border-top: 3px solid var(--c);
+  }
+  .partbox:hover {
+    background: #2c3233;
+  }
+  .partbox b,
+  .endcard b {
+    font-size: 14px;
+    line-height: 18px;
+    font-weight: 650;
+  }
+  .partbox span,
+  .endcard span {
+    font-size: 12px;
+    line-height: 16px;
+    color: #c3cccb;
+  }
+  .partbox span {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+    overflow: hidden;
+  }
+  /* more behind it than one part */
+  .partbox[data-kind="group"] {
+    box-shadow:
+      4px 4px 0 -1px #1a1f20,
+      4px 4px 0 0 #56615f;
+  }
+  .partbox:is([data-kind="knob"], [data-kind="input"]) {
+    border-radius: 14px;
+  }
+  .partbox[data-kind="closed"] {
+    border-style: dashed;
+  }
+  .endcard {
+    background: #0f1213;
+    border-color: #3a4344;
+  }
+  .endcard b {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .endcard:hover {
+    background: #191c1d;
+  }
+  .partbox[aria-pressed="true"],
+  .endcard[aria-pressed="true"] {
+    outline: 2px solid #fff;
+    outline-offset: 1px;
+  }
+  .wiretap,
+  .tapnumber,
+  .gift {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    font-size: 12px;
+    line-height: 16px;
+    color: #cfd8d6;
+    background: #0a0c0d;
+    border: 1px solid #56615f;
+    border-radius: var(--r);
+    white-space: nowrap;
+  }
+  .figure > svg path[data-thick] {
+    stroke-width: 7;
+  }
+  .cable {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    padding: 1px 8px;
+    font-size: 12px;
+    line-height: 18px;
+    color: #cfd8d6;
+    background: #0a0c0d;
+    border: 1px solid #56615f;
+    border-radius: var(--r);
+    white-space: nowrap;
+  }
+  .gift,
+  .tapnumber {
+    padding: 1px 6px;
+  }
+  .gift {
+    border-color: transparent;
+  }
+  .wiretap {
+    display: grid;
+    width: 88px;
+    padding: 4px;
+    justify-items: center;
+  }
+  .wiretap canvas {
+    width: 78px;
+    height: 44px;
+  }
+  .wiretap span {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .wiretap .icn {
+    width: 13px;
+    height: 13px;
+  }
+  /* many parts behind each other: the word is said by the button */
+  .figure[data-close] .wiretap {
+    width: 52px;
+  }
+  .figure[data-close] .wiretap canvas {
+    width: 42px;
+  }
+  .figure[data-close] .wiretap span {
+    font-size: 0;
+    gap: 0;
+  }
+  .figure[data-close] .wiretap .icn {
+    width: 16px;
+    height: 16px;
+  }
+  /* what is heard is not what was measured */
+  .figure[data-other] .wiretap canvas {
+    opacity: 0.35;
+  }
+  /* many wires side by side: only their waves */
+  .wiretap[data-tight] {
+    padding: 2px 4px;
+  }
+  .wiretap[data-tight] canvas {
+    height: 24px;
+  }
+  .wiretap[data-tight] span {
+    display: none;
+  }
+  .wiretap:hover {
+    border-color: #eef1f0;
+    background: #191c1d;
+  }
+  .wiretap[aria-pressed="true"] {
+    color: #0a0c0d;
+    background: #eef1f0;
+  }
+  .wiretap[aria-pressed="true"] canvas {
+    background: #0a0c0d;
+  }
+
+  .partbox[data-fault] {
+    border: 2px solid var(--bad);
+  }
+  .mender {
+    display: grid;
+    gap: 10px;
+    padding: 12px 18px;
+    border-left: 3px solid var(--bad);
+    font-size: 14px;
+    line-height: 20px;
+  }
+  .mender .btn {
+    width: auto;
+  }
+  .mender > div {
+    display: grid;
+    justify-items: start;
+    gap: 6px;
+  }
+  .partbox[data-off] {
+    opacity: 0.45;
+    border-style: dashed;
+  }
+  .partbox[data-off] b {
+    text-decoration: line-through;
+  }
+  @keyframes fresh {
+    from {
+      background-color: color-mix(in srgb, var(--c) 60%, #232829);
+    }
+  }
+  .partbox,
+  .here {
+    scroll-margin: 24px 60px 56px;
+  }
+  .partbox[data-fresh] {
+    animation: fresh 2.4s ease-in;
+  }
+  .cm-fresh {
+    animation: freshline 4s ease-in;
+  }
+  @keyframes freshline {
+    from {
+      background-color: color-mix(in srgb, var(--c) 55%, transparent);
+    }
+  }
+  .here {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    padding: 1px 6px;
+    font-size: 12px;
+    line-height: 16px;
+    white-space: nowrap;
+    color: #0a0c0d;
+    background: #eef1f0;
+    border-radius: var(--r);
+    pointer-events: none;
+  }
+  /* a line down to the wire */
+  .here::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 100%;
+    height: 30px;
+    border-left: 2px solid #eef1f0;
+  }
+  .beneath {
+    position: absolute;
+    z-index: 2;
+    transform: translateX(-50%);
+  }
+  .handles {
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    background: #0a0c0d;
+    border: 1px solid #56615f;
+    border-radius: var(--r2);
+  }
+  .handles .btn {
+    white-space: nowrap;
+  }
+
+  /* what is said */
+  .soundpane > .stage.tall {
+    grid-row: 3 / -1;
+  }
+  /* what is said has all the room of the pane, which on a phone is less than the picture of the waves needs */
+  .soundpane:has(> .stage.tall) {
+    grid-template-rows: max-content auto minmax(0, 1fr);
+  }
+  .explain {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+    height: 100%;
+    font-size: 14px;
+    line-height: 20px;
+  }
+  .explain > section {
+    overflow: auto;
+    display: grid;
+    align-content: start;
+    gap: 12px;
+    padding: 14px 18px 20px;
+  }
+  .explain > .wishes {
+    border-left: 1px solid var(--line);
+  }
+  .explain header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .explain h3 {
+    font-size: 17px;
+    line-height: 24px;
+  }
+  .explain h4 {
+    margin: 0;
+    font-size: 13px;
+  }
+  .explain .hints {
+    padding-left: 18px;
+    display: grid;
+    gap: 5px;
+    color: var(--ink2);
+  }
+  .explain .hints li {
+    list-style: disc;
+  }
+  .gives {
+    display: grid;
+    gap: 8px;
+  }
+  .gives dt {
+    font-weight: 600;
+  }
+  .gives code {
+    font: 12px var(--mono);
+    color: var(--ink3);
+  }
+  .compare {
+    display: grid;
+    gap: 8px;
+  }
+  .two {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 10px;
+  }
+  .two canvas {
+    width: 100%;
+    height: 70px;
+    background: var(--well);
+    border-radius: var(--r);
+  }
+  .turns {
+    display: grid;
+    gap: 14px;
+  }
+  .turnrow {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2px 14px;
+    align-items: center;
+  }
+  .turnrow label {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 2px 10px;
+  }
+  .turnrow input {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+  .turnrow output {
+    font-weight: 600;
+  }
+  .moved > header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    scroll-margin-block: 12px;
+  }
+  /* what a slider is for stands below it, over the whole width */
+  .turnrow > .hint {
+    grid-area: 2 / 1 / auto / -1;
+    margin: 0;
+    font-size: 12px;
+  }
+  .ends {
+    grid-row: 2;
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--ink3);
+  }
+  .words {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .words .btn {
+    font-size: 14px;
+    padding-inline: 14px;
+  }
+  .wishes > .btn.quiet {
+    justify-self: start;
+  }
+  .ways {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 14px 22px;
+  }
+  .ways li {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--line);
+    scroll-margin-top: 14px;
+  }
+  /* the names, texts and buttons of neighbours stand on the same lines */
+  .ways:not(.movers, .kept) li {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 4;
+    align-content: start;
+  }
+  .ways.shelf:not(.kept) li {
+    grid-row: span 5;
+  }
+  .ways .try {
+    padding-block: 4px;
+  }
+  .besides {
+    display: grid;
+    align-content: start;
+    gap: 6px;
+  }
+  /* the button of a long form stays at the edge of the pane */
+  .makeone > .row {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    padding-block: 14px 6px;
+    background: linear-gradient(transparent, var(--panel) 12px);
+  }
+  /* (some have a warning, or no place to go to) */
+  .ways.kept {
+    display: block;
+  }
+  .ways.kept li {
+    margin-bottom: 14px;
+  }
+  .ways .row .btn:first-child {
+    min-width: 104px;
+  }
+  .wishes input[type="search"] {
+    width: 100%;
+  }
+  .turnrow .row {
+    justify-content: flex-end;
+  }
+  .movers {
+    grid-column: 1 / -1;
+    display: grid;
+    gap: 10px;
+    padding: 10px 12px;
+    background: var(--bench);
+    border-radius: var(--r);
+  }
+  .movers li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 2px 14px;
+  }
+  .movers li p {
+    margin: 0;
+  }
+  .movers .row {
+    grid-row: 1 / span 2;
+    grid-column: 2;
+  }
+  .morebuild summary {
+    cursor: pointer;
+    padding: 6px 0;
+    font-weight: 600;
+  }
+  .morebuild summary .hint {
+    margin-left: 8px;
+    font-weight: 400;
+  }
+  .morebuild .ways {
+    padding-top: 8px;
+  }
+  .makeone {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .makeone fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .makeone legend,
+  .makeone > label > span {
+    padding: 0 0 6px;
+    font-weight: 600;
+  }
+  .makeone > label {
+    display: grid;
+    max-width: 360px;
+  }
+  .makeone .check {
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+    padding: 4px 0;
+  }
+  .shades {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .shades select {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    width: 100%;
+  }
+  .writes {
+    margin: 0;
+    padding: 6px 10px;
+    background: var(--bench);
+    border-radius: var(--r);
+  }
+  .writes code {
+    display: block;
+    font: 12px / 17px var(--mono);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .writes .hint {
+    font: 12px / 16px var(--font);
+  }
+
+  @media (max-width: 1080px) {
+    .explain {
+      grid-template-columns: minmax(0, 1fr);
+      height: auto;
+    }
+    .explain > section {
+      overflow: visible;
+    }
+    .explain > .wishes {
+      border-left: 0;
+      border-top: 1px solid var(--line);
+    }
+  }
+  @media (max-width: 760px) {
+    /* a slider has the whole width, and its buttons stand below it */
+    .turnrow {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .turnrow .row {
+      justify-content: flex-start;
+    }
+    /* what was done is read over the whole width, below the buttons for it */
+    .picturehead {
+      flex-wrap: wrap;
+    }
+    .picturehead > [role="status"] {
+      order: 1;
+      flex-basis: 100%;
+    }
+  }
+  @media (max-height: 800px) {
+    .work[data-shows="picture"] .canvas {
+      min-height: 0;
+    }
+  }
+  /* (a window that is lower than this, as one that is zoomed to 200 %, has not so much room to keep) */
+  @media (max-height: 640px) {
+    .work,
+    .work:has(.lesson) {
+      --said: 0px;
+    }
+  }
+  @media (max-width: 900px) {
+    .work .split {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .work .grip,
+    .work:not([data-shows="code"]) .codepane,
+    .work[data-shows="code"] .soundpane {
+      display: none;
+    }
+    .picturepane {
+      max-height: none;
+    }
+    .work[data-shows="picture"] .canvas {
+      min-height: 0;
+    }
+    /* the name of the sound can be scrolled away, so that the picture and what is said have all the room */
+    .bench:has(> .work[data-shows="picture"]) {
+      grid-template-rows: auto auto 100%;
+      overflow: auto;
+    }
+    /* the parts stand close behind each other, with a low wave between them */
+    .partbox span,
+    .endcard span {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      overflow: hidden;
+    }
+    .partbox,
+    .endcard {
+      padding-block: 8px;
+      gap: 3px;
+    }
+    .wiretap {
+      width: auto;
+      grid-template-columns: auto auto;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 6px 3px 3px;
+    }
+    .wiretap canvas {
+      width: 62px;
+      height: 26px;
+    }
+    .here {
+      transform: translate(0, -50%);
+    }
+    .here::before {
+      left: auto;
+      right: 100%;
+      top: 50%;
+      width: 8px;
+      height: 0;
+      border: 0;
+      border-top: 2px solid #eef1f0;
+    }
+    .lesson {
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 4px 14px;
+      padding: 6px 12px 8px;
+    }
+    .lesson > div {
+      grid-row: 2;
+      grid-column: 1 / -1;
+    }
+    .work[data-shows="picture"] {
+      grid-template-rows: minmax(0, 1fr) minmax(var(--said), 1fr);
+    }
+  }
+}
+/* (the editor brings styles of its own, which stand above all layers) */
+.editor .cm-foldPlaceholder {
+  padding: 0 8px;
+  color: var(--ink3);
+  background: none;
+  border: 1px solid var(--line2);
+}

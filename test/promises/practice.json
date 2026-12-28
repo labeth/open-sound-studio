@@ -1,0 +1,275 @@
+[
+  {
+    "screen": "practice, the songs",
+    "at": "practice",
+    "changing": ["Exercise"],
+    "lines": [
+      {
+        "control": "Filter / button Keyboard",
+        "shows": ["Filter / button Keyboard = pressed", "Songs / button Ode to Joy Both hands {}"]
+      },
+      {
+        "control": "Filter / button Guitar",
+        "shows": ["Filter / button Guitar = pressed", "Songs / button Ode to Joy Tune {}"]
+      },
+      {
+        "control": "Songs / button Open a song file",
+        "do": "choose two_bars.json",
+        "shows": ["Two Bars is in your songs.", "Your songs / button Two Bars Tune Written for the tests Easy 0:02"]
+      },
+      {
+        "control": "Your songs / button {song}",
+        "as": "Your songs / button Two Bars Tune Written for the tests Easy 0:02",
+        "open": ["Songs / button Open a song file :: choose two_bars.json"],
+        "shows": ["How to play it / button Start"]
+      },
+      {
+        "control": "Your songs / button Remove {song}",
+        "as": "Your songs / button Remove Two Bars",
+        "open": ["Page / button Back to the songs"],
+        "shows": ["no Your songs / button Two Bars Tune Written for the tests Easy 0:02"]
+      },
+      {
+        "control": "Songs / button {song}",
+        "as": "Songs / button Ode to Joy Tune Ludwig van Beethoven, last movement of the Ninth Symphony, 1824 Easy 0:38",
+        "shows": ["How to play it / button Start"]
+      },
+      {
+        "control": "Page / button Back to the songs",
+        "shows": ["What do you want to play?"]
+      },
+      {
+        "control": "Exercises / button {exercise}",
+        "as": "Exercises / button Changing between G, C and D Chords Exercise Easy 0:27",
+        "shows": ["How to play it / button Start"]
+      },
+      {
+        "control": "Strumming patterns / button {pattern}",
+        "open": ["Page / button Back to the songs"],
+        "as": "Strumming patterns / button Campfire The most used of all: the hand passes the strings on 3 without touching them. 1 and 2 and 3 and 4 and Medium 0:09",
+        "shows": ["How to play it / button Start", "no How much / button Every beat"]
+      },
+      {
+        "control": "Today / button {piece}",
+        "open": ["Page / button Back to the songs"],
+        "as": "Today / button Ode to Joy New for you 4 min",
+        "shows": ["How to play it / button Start"]
+      }
+    ]
+  },
+  {
+    "screen": "practice, getting ready",
+    "at": "practice",
+    "open": [
+      "Songs / button Amazing Grace Chords Tune “New Britain”, first printed in 1829 (Columbian Harmony); words by John Newton, 1779 Easy 0:36"
+    ],
+    "lines": [
+      {
+        "control": "Part / button Tune",
+        "shows": ["Part / button Tune = pressed"]
+      },
+      {
+        "control": "Part / button Chords",
+        "shows": ["Part / button Chords = pressed"]
+      },
+      {
+        "control": "How to play it / slider Tempo in percent",
+        "do": "key ArrowRight",
+        "shows": ["How to play it / slider Tempo in percent = 85"]
+      },
+      {
+        "control": "How much / button First beat only",
+        "shows": ["How much / button First beat only = pressed"]
+      },
+      {
+        "control": "How much / button Every beat",
+        "shows": ["How much / button Every beat = pressed"]
+      },
+      {
+        "control": "How much / button Everything",
+        "shows": ["How much / button Everything = pressed"]
+      },
+      {
+        "control": "Bars / button {part}",
+        "as": "Bars / button Was blind",
+        "shows": ["Bars / button Was blind = pressed", "Bars / button Whole song = not pressed"]
+      },
+      {
+        "control": "Bars / button Whole song",
+        "shows": ["Bars / button Whole song = pressed"]
+      },
+      {
+        "control": "Hand / button Left-handed",
+        "shows": ["Hand / button Left-handed = pressed"]
+      },
+      {
+        "control": "Hand / button Right-handed",
+        "shows": ["Hand / button Right-handed = pressed"]
+      },
+      {
+        "control": "Strumming / button {pattern}",
+        "as": "Strumming / button Waltz with ups",
+        "shows": ["Strumming / button Waltz with ups = pressed", "no How much / button Every beat"]
+      },
+      {
+        "control": "Strumming / button As written",
+        "shows": ["Strumming / button As written = pressed", "How much / button Every beat"]
+      },
+      {
+        "control": "Your instrument / button Listen to my guitar",
+        "shows": [
+          "Your instrument / button Stop listening",
+          "Your instrument / button Tune again",
+          "Not measured yet",
+          "Play along with the eight clicks first. Until then this shows an example."
+        ]
+      },
+      {
+        "control": "Your instrument / menu Audio input",
+        "do": "look"
+      },
+      {
+        "control": "Your instrument / menu Channel",
+        "do": "look"
+      },
+      {
+        "control": "Your instrument / option Audio input: {}",
+        "do": "look"
+      },
+      {
+        "control": "Your instrument / option Channel: Channel {#}",
+        "as": "Your instrument / option Channel: Channel 2",
+        "shows": ["Your instrument / menu Channel = Channel 2"]
+      },
+      {
+        "control": "Your instrument / button Play along with eight clicks",
+        "shows": ["Four clicks count in. Then play one string on each click."]
+      },
+      {
+        "control": "Your instrument / button Strum E minor 8 times",
+        "shows": ["Slowly over all strings: four times down, then four times up. Now down: {#} of 4 heard."]
+      },
+      {
+        "control": "Your instrument / button Stop",
+        "shows": ["Your instrument / button Strum E minor 8 times"]
+      },
+      {
+        "control": "Your instrument / button Tune again",
+        "shows": ["Play the open strings one after the other, in any order."]
+      },
+      {
+        "control": "Your instrument / button Stop listening",
+        "shows": ["Your instrument / button Listen to my guitar", "no Not measured yet"]
+      },
+      {
+        "control": "How to play it / button Start",
+        "shows": ["Listen bar / button Pause", "Example: nobody is playing, the marks are made up"]
+      }
+    ],
+    "changing": ["{#}", "D7"]
+  },
+  {
+    "screen": "practice, playing and the result",
+    "at": "practice",
+    "open": [
+      "Songs / button Amazing Grace Chords Tune “New Britain”, first printed in 1829 (Columbian Harmony); words by John Newton, 1779 Easy 0:36",
+      "How to play it / button Start"
+    ],
+    "changing": ["{#}", "D7"],
+    "lines": [
+      {
+        "control": "Listen bar / button Pause",
+        "shows": ["Listen bar / button Go on"]
+      },
+      {
+        "control": "Listen bar / button Go on",
+        "shows": ["Listen bar / button Pause"]
+      },
+      {
+        "control": "Tempo / button Slower",
+        "shows": ["Chords, 70% tempo", "Listen bar / button Pause"]
+      },
+      {
+        "control": "Tempo / button Faster",
+        "shows": ["Chords, 80% tempo", "Listen bar / button Pause"]
+      },
+      {
+        "control": "Listen bar / button Change",
+        "shows": ["How to play it / button Start"]
+      },
+      {
+        "control": "Listen bar / button Finish",
+        "open": ["How to play it / button Start"],
+        "shows": ["How to play it / button Start"]
+      },
+      {
+        "when": "the first chords are marked",
+        "open": ["How to play it / button Start"],
+        "shows": ["of 100 so far"]
+      },
+      {
+        "control": "Listen bar / button Finish",
+        "shows": ["Page / button Play again", "Early and late"]
+      },
+      {
+        "control": "What to do next / button Practise this",
+        "shows": ["Listen bar / button Pause"]
+      },
+      {
+        "when": "the first chords are marked",
+        "shows": ["of 100 so far"]
+      },
+      {
+        "control": "Page / button Play again",
+        "open": ["Listen bar / button Finish"],
+        "shows": ["Listen bar / button Pause"]
+      },
+      {
+        "when": "the first chords are marked",
+        "shows": ["of 100 so far"]
+      },
+      {
+        "control": "Page / button Change",
+        "open": ["Listen bar / button Finish"],
+        "shows": ["How to play it / button Start"]
+      },
+      {
+        "control": "Listen bar / button Back to the songs",
+        "open": ["How to play it / button Start"],
+        "shows": ["What do you want to play?"]
+      }
+    ]
+  },
+  {
+    "screen": "practice, a recording",
+    "at": "practice",
+    "guitar": true,
+    "open": [
+      "Strumming patterns / button Campfire The most used of all: the hand passes the strings on 3 without touching them. 1 and 2 and 3 and 4 and Medium 0:09",
+      "Your instrument / button Listen to my guitar"
+    ],
+    "changing": ["{#}", "{#} of 4", "{#} ms from click to string"],
+    "lines": [
+      {
+        "control": "Your instrument / button Start and record",
+        "shows": ["Recording", "Listen bar / button Pause"]
+      },
+      {
+        "when": "the first strokes are marked",
+        "shows": ["of 100 so far"]
+      },
+      {
+        "control": "Listen bar / button Finish",
+        "shows": ["Your recording / button Throw away", "Your recording, {#} seconds"]
+      },
+      {
+        "control": "Your recording / button Save as a file",
+        "shows": ["strumming-campfire.wav goes to the downloads of your browser"]
+      },
+      {
+        "control": "Your recording / button Throw away",
+        "shows": ["no Your recording / button Save as a file", "Page / button Play again"]
+      }
+    ]
+  }
+]

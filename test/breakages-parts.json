@@ -1,0 +1,121 @@
+[
+  {
+    "requirement": "REQ-SND-990",
+    "what": "a removed part comes back at the end",
+    "file": "src/state/ownparts.ts",
+    "from": "undo: () => put(p, at)",
+    "to": "undo: () => put(p)"
+  },
+  {
+    "requirement": "REQ-SND-990",
+    "what": "another version of a part stands beside the old one",
+    "file": "src/state/ownparts.ts",
+    "from": "  const there = placeOf(p.id);",
+    "to": "  const there = -1;"
+  },
+  {
+    "requirement": "REQ-SND-991",
+    "what": "a part from a file is not marked as a stranger's",
+    "file": "src/lib/partfile.ts",
+    "from": "made: Date.now(), stranger: true }",
+    "to": "made: Date.now() }"
+  },
+  {
+    "requirement": "REQ-SND-991",
+    "what": "a part may use functions in C",
+    "file": "src/lib/partfile.ts",
+    "from": "new Set([\"ffunction\", ",
+    "to": "new Set(["
+  },
+  {
+    "requirement": "REQ-SND-991",
+    "what": "a part may name files by an address",
+    "file": "src/lib/partfile.ts",
+    "from": "  if (!PLAIN.test(file)) throw new Unfit(\"It names a file in a way that the studio does not allow.\");\n",
+    "to": ""
+  },
+  {
+    "requirement": "REQ-SND-991",
+    "what": "a part may bring another standard library of Faust",
+    "file": "src/lib/partfile.ts",
+    "from": "...FAUST_FILES, ...shared]",
+    "to": "...shared]"
+  },
+  {
+    "requirement": "REQ-SND-991",
+    "what": "a part may bring another file of the sound library",
+    "file": "src/lib/partfile.ts",
+    "from": "[...FAUST_FILES, ...shared]",
+    "to": "[...FAUST_FILES]"
+  },
+  {
+    "requirement": "REQ-SND-991",
+    "what": "a part may define more than itself",
+    "file": "src/lib/partfile.ts",
+    "from": "body.length !== 1 || ",
+    "to": ""
+  },
+  {
+    "requirement": "REQ-SND-991",
+    "what": "letters that nobody sees are taken over",
+    "file": "src/lib/partfile.ts",
+    "from": "UNSEEN.test(text)",
+    "to": "false"
+  },
+  {
+    "requirement": "REQ-SND-991",
+    "what": "a part with any number of signals is taken",
+    "file": "src/lib/partfile.ts",
+    "from": "  if (nIn > 2 || nOut < 1 || nOut > 2) throw new Unfit(\"It has other ends than one or two signals.\");\n",
+    "to": ""
+  },
+  {
+    "requirement": "REQ-SND-991",
+    "what": "a harmful part comes in with the player's work",
+    "file": "src/state/ownparts.ts",
+    "from": "  if (!r.ok) return [];",
+    "to": "  if (!r.ok) return [v as OwnPart];"
+  },
+  {
+    "requirement": "REQ-SND-992",
+    "what": "a clash of two files is not told",
+    "file": "src/lib/partfile.ts",
+    "from": "(there.get(f.name) ?? f.text) !== f.text",
+    "to": "there.get(f.name) === \"\""
+  },
+  {
+    "requirement": "REQ-SND-993",
+    "what": "a part without a size counts as nothing",
+    "file": "src/lib/partsizes.ts",
+    "from": "(unknown === 0 || least === \"too much\")",
+    "to": "true"
+  },
+  {
+    "requirement": "REQ-SND-993",
+    "what": "a sum is told as if it was measured",
+    "file": "src/lib/partsizes.ts",
+    "from": "export const OFF = 0.25;",
+    "to": "export const OFF = 0;"
+  },
+  {
+    "requirement": "REQ-SND-993",
+    "what": "a part in the voice of an instrument counts once",
+    "file": "src/lib/partsizes.ts",
+    "from": "cycles: cycles * voices",
+    "to": "cycles"
+  },
+  {
+    "requirement": "REQ-SND-991",
+    "what": "a comment ends at an old line end, as it does for Faust",
+    "file": "src/workshop/lexer.ts",
+    "from": "\\/\\/[^\\n\\r]*|",
+    "to": "\\/\\/[^\\n]*|"
+  },
+  {
+    "requirement": "REQ-SND-991",
+    "what": "notes for a printed page are refused in a part",
+    "file": "src/lib/partfile.ts",
+    "from": "if (text.includes(\"<mdoc>\"))",
+    "to": "if (false)"
+  }
+]

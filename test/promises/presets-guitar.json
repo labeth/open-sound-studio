@@ -1,0 +1,611 @@
+[
+  {
+    "screen": "presets, ready ones",
+    "at": "presets",
+    "lines": [
+      {
+        "control": "Start / button Chime Clean Sparkling clean with a slow chorus",
+        "open": [],
+        "sends": {
+          "sound": {
+            "m": "play",
+            "on": true
+          }
+        },
+        "shows": [
+          "Start / button Chime Clean Sparkling clean with a slow chorus = pressed",
+          "Chime Clean, guitar",
+          "Playing",
+          "Build a rig",
+          "Presets / button Ready presets = pressed",
+          "no Presets / button Chime Clean"
+        ]
+      },
+      {
+        "control": "Start / button Open {name}",
+        "as": "Start / button Open Chime Clean",
+        "sends": {
+          "preset": {
+            "name": "Chime Clean"
+          }
+        },
+        "shows": ["Part / button Guitar 5 = pressed", "Playing", "Presets / button Chime Clean = pressed"]
+      },
+      {
+        "control": "Start / button Edge of Breakup Cleans up when you play softly",
+        "open": ["Presets / button Ready presets"],
+        "sends": {
+          "sound": {
+            "m": "play",
+            "on": true
+          }
+        },
+        "shows": [
+          "Start / button Edge of Breakup Cleans up when you play softly = pressed",
+          "Edge of Breakup, guitar",
+          "Playing",
+          "Build a rig",
+          "Presets / button Ready presets = pressed",
+          "no Presets / button Edge of Breakup"
+        ]
+      },
+      {
+        "control": "Start / button Open {name}",
+        "as": "Start / button Open Edge of Breakup",
+        "sends": {
+          "preset": {
+            "name": "Edge of Breakup"
+          }
+        },
+        "shows": ["Part / button Guitar 5 = pressed", "Playing", "Presets / button Edge of Breakup = pressed"]
+      },
+      {
+        "control": "Start / button Tight Riff Heavy, short and gated",
+        "open": ["Presets / button Ready presets"],
+        "sends": {
+          "sound": {
+            "m": "play",
+            "on": true
+          }
+        },
+        "shows": [
+          "Start / button Tight Riff Heavy, short and gated = pressed",
+          "Tight Riff, guitar",
+          "Playing",
+          "Build a rig",
+          "Presets / button Ready presets = pressed",
+          "no Presets / button Tight Riff"
+        ]
+      },
+      {
+        "control": "Start / button Open {name}",
+        "as": "Start / button Open Tight Riff",
+        "sends": {
+          "preset": {
+            "name": "Tight Riff"
+          }
+        },
+        "shows": ["Part / button Guitar 5 = pressed", "Playing", "Presets / button Tight Riff = pressed"]
+      },
+      {
+        "control": "Start / button Endless Swell Every note fades in and hangs in the air",
+        "open": ["Presets / button Ready presets"],
+        "sends": {
+          "sound": {
+            "m": "play",
+            "on": true
+          }
+        },
+        "shows": [
+          "Start / button Endless Swell Every note fades in and hangs in the air = pressed",
+          "Endless Swell, guitar",
+          "Playing",
+          "Build a rig",
+          "Presets / button Ready presets = pressed",
+          "no Presets / button Endless Swell"
+        ]
+      },
+      {
+        "control": "Start / button Open {name}",
+        "as": "Start / button Open Endless Swell",
+        "sends": {
+          "preset": {
+            "name": "Endless Swell"
+          }
+        },
+        "shows": ["Part / button Guitar 5 = pressed", "Playing", "Presets / button Endless Swell = pressed"]
+      },
+      {
+        "control": "Start / button Late Night Keys Electric piano for your keyboard",
+        "open": ["Presets / button Ready presets"],
+        "sends": {
+          "sound": {
+            "m": "play",
+            "on": true
+          }
+        },
+        "shows": [
+          "Start / button Late Night Keys Electric piano for your keyboard = pressed",
+          "Late Night Keys, keys",
+          "Playing",
+          "Build a rig",
+          "Presets / button Ready presets = pressed",
+          "no Presets / button Late Night Keys"
+        ]
+      },
+      {
+        "control": "Start / button Open {name}",
+        "as": "Start / button Open Late Night Keys",
+        "sends": {
+          "preset": {
+            "name": "Late Night Keys"
+          }
+        },
+        "shows": ["Part / button Keys 3 = pressed", "Playing", "Presets / button Late Night Keys = pressed"]
+      },
+      {
+        "control": "Start / button Club Pulse Analogue drums with a pattern to change",
+        "open": ["Presets / button Ready presets"],
+        "sends": {
+          "sound": {
+            "m": "play",
+            "on": true
+          }
+        },
+        "shows": [
+          "Start / button Club Pulse Analogue drums with a pattern to change = pressed",
+          "Club Pulse, drums",
+          "Playing",
+          "Build a rig",
+          "Presets / button Ready presets = pressed",
+          "no Presets / button Club Pulse"
+        ]
+      },
+      {
+        "control": "Start / button Open {name}",
+        "as": "Start / button Open Club Pulse",
+        "sends": {
+          "preset": {
+            "name": "Club Pulse"
+          }
+        },
+        "shows": ["Part / button Drums 2 = pressed", "Playing", "Presets / button Club Pulse = pressed"]
+      },
+      {
+        "control": "Presets / button Ready presets",
+        "shows": ["Presets / button Ready presets = pressed", "Presets / button Chime Clean", "Build a rig"]
+      },
+      {
+        "when": "the one that plays is pressed again",
+        "open": [
+          "Start / button Chime Clean Sparkling clean with a slow chorus",
+          "Start / button Chime Clean Sparkling clean with a slow chorus"
+        ],
+        "sends": {
+          "sound": {
+            "m": "play",
+            "on": false
+          }
+        },
+        "shows": ["Start / button Chime Clean Sparkling clean with a slow chorus = not pressed", "Stopped"]
+      }
+    ]
+  },
+  {
+    "screen": "presets, guitar",
+    "at": "presets",
+    "lines": [
+      {
+        "when": "there is no preset yet",
+        "shows": ["Build a rig", "no Part / button Guitar"]
+      },
+      {
+        "control": "Start / button New preset",
+        "sends": {
+          "preset": {
+            "name": "New preset",
+            "tempo": 120,
+            "snapshot": 0,
+            "midi_source": {
+              "plays": null,
+              "channel": 0
+            }
+          }
+        },
+        "shows": [
+          "Preset / text Preset name = New preset",
+          "Presets / button New preset = pressed",
+          "Part / button Guitar = pressed",
+          "Guitar",
+          "Add the first sound with the plus. The signal runs from left to right.",
+          "DSP 1",
+          "DSP 2",
+          "0%",
+          "Top / button Undo: New preset",
+          "Signal chain / button Guitar = here"
+        ]
+      },
+      {
+        "control": "Top / button Undo: {step}",
+        "as": "Top / button Undo: New preset",
+        "shows": ["Build a rig", "Top / button Redo: New preset"]
+      },
+      {
+        "control": "Top / button Redo: {step}",
+        "as": "Top / button Redo: New preset",
+        "shows": ["Presets / button New preset = pressed"]
+      },
+      {
+        "control": "Preset / text Preset name",
+        "do": "type Evening",
+        "sends": {
+          "preset": {
+            "name": "Evening"
+          }
+        },
+        "shows": ["Presets / button Evening = pressed"]
+      },
+      {
+        "control": "Preset / text Preset name",
+        "do": "type New preset",
+        "sends": {
+          "preset": {
+            "name": "New preset"
+          }
+        }
+      },
+      {
+        "control": "Preset / number Tempo",
+        "do": "type 96",
+        "sends": {
+          "preset": {
+            "tempo": 96
+          }
+        }
+      },
+      {
+        "when": "the tempo has a least and a most",
+        "open": ["Preset / number Tempo :: type 10"],
+        "sends": {
+          "preset": {
+            "tempo": 20
+          }
+        }
+      },
+      {
+        "when": "the most",
+        "open": ["Preset / number Tempo :: type 999"],
+        "sends": {
+          "preset": {
+            "tempo": 300
+          }
+        }
+      },
+      {
+        "control": "Notes play / button Keys",
+        "sends": {
+          "preset": {
+            "midi_source": {
+              "plays": "keys",
+              "channel": 0
+            }
+          }
+        },
+        "shows": ["Notes play / button Keys = pressed", "Notes play / button Nothing = not pressed"]
+      },
+      {
+        "control": "Notes play / button Drums",
+        "sends": {
+          "preset": {
+            "midi_source": {
+              "plays": "drums",
+              "channel": 0
+            }
+          }
+        },
+        "shows": ["Notes play / button Drums = pressed"]
+      },
+      {
+        "control": "Notes play / button Nothing",
+        "sends": {
+          "preset": {
+            "midi_source": {
+              "plays": null,
+              "channel": 0
+            }
+          }
+        },
+        "shows": ["Notes play / button Nothing = pressed"]
+      },
+      {
+        "control": "Preset / option MIDI out: Channel 1",
+        "sends": {
+          "preset": {
+            "midi_source": {
+              "plays": null,
+              "channel": 1
+            }
+          }
+        },
+        "shows": ["Preset / menu MIDI out = Channel 1"]
+      },
+      {
+        "control": "Preset / option MIDI out: Channel 2",
+        "sends": {
+          "preset": {
+            "midi_source": {
+              "plays": null,
+              "channel": 2
+            }
+          }
+        },
+        "shows": ["Preset / menu MIDI out = Channel 2"]
+      },
+      {
+        "control": "Preset / option MIDI out: Channel 3",
+        "sends": {
+          "preset": {
+            "midi_source": {
+              "plays": null,
+              "channel": 3
+            }
+          }
+        },
+        "shows": ["Preset / menu MIDI out = Channel 3"]
+      },
+      {
+        "control": "Preset / option MIDI out: Channel 4",
+        "sends": {
+          "preset": {
+            "midi_source": {
+              "plays": null,
+              "channel": 4
+            }
+          }
+        },
+        "shows": ["Preset / menu MIDI out = Channel 4"]
+      },
+      {
+        "control": "Preset / option MIDI out: Channel 5",
+        "sends": {
+          "preset": {
+            "midi_source": {
+              "plays": null,
+              "channel": 5
+            }
+          }
+        },
+        "shows": ["Preset / menu MIDI out = Channel 5"]
+      },
+      {
+        "control": "Preset / option MIDI out: Channel 6",
+        "sends": {
+          "preset": {
+            "midi_source": {
+              "plays": null,
+              "channel": 6
+            }
+          }
+        },
+        "shows": ["Preset / menu MIDI out = Channel 6"]
+      },
+      {
+        "control": "Preset / option MIDI out: Channel 7",
+        "sends": {
+          "preset": {
+            "midi_source": {
+              "plays": null,
+              "channel": 7
+            }
+          }
+        },
+        "shows": ["Preset / menu MIDI out = Channel 7"]
+      },
+      {
+        "control": "Preset / option MIDI out: Channel 8",
+        "sends": {
+          "preset": {
+            "midi_source": {
+              "plays": null,
+              "channel": 8
+            }
+          }
+        },
+        "shows": ["Preset / menu MIDI out = Channel 8"]
+      },
+      {
+        "control": "Preset / option MIDI out: Channel 9",
+        "sends": {
+          "preset": {
+            "midi_source": {
+              "plays": null,
+              "channel": 9
+            }
+          }
+        },
+        "shows": ["Preset / menu MIDI out = Channel 9"]
+      },
+      {
+        "control": "Preset / option MIDI out: Channel 10",
+        "sends": {
+          "preset": {
+            "midi_source": {
+              "plays": null,
+              "channel": 10
+            }
+          }
+        },
+        "shows": ["Preset / menu MIDI out = Channel 10"]
+      },
+      {
+        "control": "Preset / option MIDI out: Channel 11",
+        "sends": {
+          "preset": {
+            "midi_source": {
+              "plays": null,
+              "channel": 11
+            }
+          }
+        },
+        "shows": ["Preset / menu MIDI out = Channel 11"]
+      },
+      {
+        "control": "Preset / option MIDI out: Channel 12",
+        "sends": {
+          "preset": {
+            "midi_source": {
+              "plays": null,
+              "channel": 12
+            }
+          }
+        },
+        "shows": ["Preset / menu MIDI out = Channel 12"]
+      },
+      {
+        "control": "Preset / option MIDI out: Channel 13",
+        "sends": {
+          "preset": {
+            "midi_source": {
+              "plays": null,
+              "channel": 13
+            }
+          }
+        },
+        "shows": ["Preset / menu MIDI out = Channel 13"]
+      },
+      {
+        "control": "Preset / option MIDI out: Channel 14",
+        "sends": {
+          "preset": {
+            "midi_source": {
+              "plays": null,
+              "channel": 14
+            }
+          }
+        },
+        "shows": ["Preset / menu MIDI out = Channel 14"]
+      },
+      {
+        "control": "Preset / option MIDI out: Channel 15",
+        "sends": {
+          "preset": {
+            "midi_source": {
+              "plays": null,
+              "channel": 15
+            }
+          }
+        },
+        "shows": ["Preset / menu MIDI out = Channel 15"]
+      },
+      {
+        "control": "Preset / option MIDI out: Channel 16",
+        "sends": {
+          "preset": {
+            "midi_source": {
+              "plays": null,
+              "channel": 16
+            }
+          }
+        },
+        "shows": ["Preset / menu MIDI out = Channel 16"]
+      },
+      {
+        "control": "Preset / option MIDI out: Not sent",
+        "sends": {
+          "preset": {
+            "midi_source": {
+              "plays": null,
+              "channel": 0
+            }
+          }
+        },
+        "shows": ["Preset / menu MIDI out = Not sent"]
+      },
+      {
+        "control": "Preset / menu MIDI out",
+        "do": "key ArrowDown",
+        "sends": {
+          "preset": {
+            "midi_source": {
+              "plays": null,
+              "channel": 1
+            }
+          }
+        }
+      },
+      {
+        "control": "Preset / slider Level",
+        "do": "write -6",
+        "sends": {
+          "preset": {
+            "parts": {
+              "guitar": {
+                "level": -6,
+                "pan": 0,
+                "mute": false
+              },
+              "keys": {
+                "level": 0
+              },
+              "drums": {
+                "level": 0
+              }
+            }
+          }
+        },
+        "shows": ["Preset / slider Level = -6"]
+      },
+      {
+        "control": "Preset / slider Pan",
+        "do": "write -0.5",
+        "sends": {
+          "preset": {
+            "parts": {
+              "guitar": {
+                "pan": -0.5
+              }
+            }
+          }
+        },
+        "shows": ["Preset / slider Pan = -0.5"]
+      },
+      {
+        "control": "Preset / button Mute",
+        "sends": {
+          "preset": {
+            "parts": {
+              "guitar": {
+                "mute": true
+              }
+            }
+          }
+        },
+        "shows": ["Preset / button Mute = pressed"]
+      },
+      {
+        "when": "the button is pressed again",
+        "open": ["Preset / button Mute"],
+        "sends": {
+          "preset": {
+            "parts": {
+              "guitar": {
+                "mute": false
+              }
+            }
+          }
+        },
+        "shows": ["Preset / button Mute = not pressed"]
+      },
+      {
+        "control": "Presets / button {name}",
+        "as": "Presets / button New",
+        "sends": {
+          "preset": {
+            "name": "New preset 2"
+          }
+        },
+        "shows": ["Presets / button New preset 2 = pressed"]
+      }
+    ]
+  }
+]

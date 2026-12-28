@@ -1,0 +1,395 @@
+[
+  {
+    "screen": "unit, connection and contents",
+    "at": "unit",
+    "files": ["boost.ohx"],
+    "lines": [
+      {
+        "when": "an empty trial unit",
+        "shows": [
+          "Trial unit",
+          "A unit in this page’s memory. Everything works as on a real one, except that it makes no sound of its own.",
+          "0 of 256 places",
+          "Nothing added yet",
+          "0 presets stored",
+          "DSP 1",
+          "11%",
+          "The unit has no added sounds",
+          "Connection / button Trial unit In this page, always there = pressed",
+          "Show / button On the unit = pressed",
+          "Find one in the library and press Add to unit."
+        ]
+      },
+      {
+        "control": "Page / button Open the library",
+        "sends": {
+          "at": "#/library"
+        }
+      },
+      {
+        "when": "with a sound",
+        "open": [
+          "Sounds / row Clean Boost",
+          "Selected sound / button Add to unit",
+          "Add Clean Boost? / radio Take the ready program that came in the file",
+          "Add Clean Boost? / button Add to unit",
+          "Main / link Unit"
+        ],
+        "shows": [
+          "1 of 256 places",
+          "Items on the unit / button Clean Boost",
+          "1.0.0",
+          "0.2%",
+          "Not signed",
+          "3 KB in all",
+          "0"
+        ]
+      },
+      {
+        "control": "Items on the unit / button {sound}",
+        "as": "Items on the unit / button Clean Boost",
+        "sends": {
+          "at": "#/library"
+        },
+        "shows": ["Sounds / row Clean Boost = selected"]
+      },
+      {
+        "control": "Items on the unit / button Remove {sound}",
+        "as": "Items on the unit / button Remove Clean Boost",
+        "open": ["Main / link Unit"],
+        "sends": {
+          "unit": {
+            "sounds": []
+          }
+        },
+        "shows": ["Removed Clean Boost from the unit", "0 of 256 places"]
+      },
+      {
+        "control": "Connection / button Disconnect",
+        "sends": {
+          "keeps": {
+            "link": "off"
+          }
+        },
+        "shows": [
+          "No unit is connected",
+          "Choose how to reach one.",
+          "Top / link No unit",
+          "Nothing to show yet",
+          "Connection / button Trial unit In this page, always there = not pressed"
+        ]
+      },
+      {
+        "control": "Top / link No unit",
+        "sends": {
+          "at": "#/unit"
+        }
+      },
+      {
+        "control": "Connection / button Trial unit In this page, always there",
+        "sends": {
+          "keeps": {
+            "link": "practice"
+          }
+        },
+        "shows": ["Top / link Trial unit 0 items"]
+      },
+      {
+        "control": "Connection / text Address of the simulator",
+        "do": "type ws://127.0.0.1:9/other",
+        "shows": ["Connection / text Address of the simulator = ws://127.0.0.1:9/other"]
+      },
+      {
+        "control": "Connection / button Simulator A unit that a developer runs on this computer, at this address",
+        "sends": {
+          "keeps": {
+            "bridge": "ws://127.0.0.1:9/other"
+          }
+        },
+        "shows": [
+          "No connection",
+          "Nothing answers at ws://127.0.0.1:9/other. Start the simulator bridge first.",
+          "Top / link No unit"
+        ]
+      },
+      {
+        "control": "Connection / button Unit on USB Never tried on a real unit: it may damage it",
+        "shows": [
+          "Connect a real unit?",
+          "The studio was never tried on a real unit. It may damage it, and nobody can tell you that it does not.",
+          "The trial unit in this page lets you try the same steps without a real unit."
+        ]
+      },
+      {
+        "control": "Connect a real unit? / button Close",
+        "shows": ["no Connect a real unit?"]
+      },
+      {
+        "control": "Connect a real unit? / button Cancel",
+        "open": ["Connection / button Unit on USB Never tried on a real unit: it may damage it"],
+        "shows": ["no Connect a real unit?"]
+      },
+      {
+        "control": "Connect a real unit? / button Connect all the same",
+        "open": ["Connection / button Unit on USB Never tried on a real unit: it may damage it"],
+        "shows": [
+          "No connection",
+          "No unit was chosen in the window of the browser. If yours was not in its list, check the cable."
+        ]
+      }
+    ]
+  },
+  {
+    "screen": "unit, own files",
+    "at": "unit",
+    "files": ["Room.wav"],
+    "lines": [
+      {
+        "control": "Show / button Impulse responses and models",
+        "shows": ["Show / button Impulse responses and models = pressed", "Room", "10 ms", "Impulse response"]
+      },
+      {
+        "control": "Impulse responses and models / button Add to unit",
+        "sends": {
+          "unit": {
+            "sounds": ["data"]
+          }
+        },
+        "shows": ["On unit", "Added Room to the unit"]
+      },
+      {
+        "control": "Impulse responses and models / button Import files",
+        "do": "choose Nano.nam",
+        "shows": ["Nano", "Amp model", "Added Nano to your amp models: {n}% of a DSP"]
+      },
+      {
+        "control": "Impulse responses and models / button Delete {name}",
+        "as": "Impulse responses and models / button Delete Room",
+        "shows": [
+          "Deleted Room",
+          "no Impulse responses and models / button Delete Room",
+          "Impulse responses and models / button Delete Nano"
+        ]
+      },
+      {
+        "control": "Show / button Makers you trust",
+        "shows": ["Show / button Makers you trust = pressed", "You trust nobody yet"]
+      },
+      {
+        "control": "Show / button On the unit",
+        "shows": ["Show / button On the unit = pressed", "Items on the unit / button Remove Room", "Impulse response"]
+      },
+      {
+        "control": "Page / button Import files",
+        "open": ["Show / button Impulse responses and models", "Impulse responses and models / button Delete Nano"],
+        "do": "look",
+        "shows": ["No impulse responses or models yet"]
+      }
+    ]
+  },
+  {
+    "screen": "unit, update",
+    "at": "unit",
+    "lines": [
+      {
+        "control": "Show / button Update",
+        "shows": [
+          "Show / button Update = pressed",
+          "Practice only: this page does not update a real unit",
+          "Practice package",
+          "Made up of test data, 16 parts",
+          "The parts appear here during a run. The two copies of the main program are written last and one at a time, so that one of them can always start the unit."
+        ]
+      },
+      {
+        "control": "Page / checkbox Switch the power off half-way, to see the recovery",
+        "shows": ["Page / checkbox Switch the power off half-way, to see the recovery = on"]
+      },
+      {
+        "when": "the power stays on again",
+        "open": ["Page / checkbox Switch the power off half-way, to see the recovery"],
+        "shows": ["Page / checkbox Switch the power off half-way, to see the recovery = off"]
+      },
+      {
+        "control": "Page / button Start a practice run",
+        "shows": [
+          "Start a practice run?",
+          "The simulated unit is written from start to end. No USB device is opened, so your unit is not touched, even if it is plugged in."
+        ]
+      },
+      {
+        "control": "Start a practice run? / button Cancel",
+        "shows": ["Page / button Start a practice run"]
+      },
+      {
+        "control": "Start a practice run? / button Close",
+        "open": ["Page / button Start a practice run"],
+        "shows": ["Page / button Start a practice run"]
+      },
+      {
+        "control": "Start a practice run? / button Start",
+        "open": ["Page / button Start a practice run"],
+        "shows": ["Page / button Stop"]
+      },
+      {
+        "control": "Page / button Stop",
+        "shows": ["Page / button Start a practice run", "no Valid"]
+      },
+      {
+        "when": "a run to its end",
+        "open": ["Page / button Start a practice run", "Start a practice run? / button Start"],
+        "shows": ["Done. Every part of the simulated unit is valid.", "Valid", "Check the package"]
+      }
+    ],
+    "changing": ["{n}%", "{n} {step}", "{doing}…"]
+  },
+  {
+    "screen": "unit, one that does not answer",
+    "at": "unit",
+    "unit": {
+      "silent": true
+    },
+    "lines": [
+      {
+        "when": "the player waits",
+        "open": ["Connection / button Simulator A unit that a developer runs on this computer, at this address"],
+        "shows": [
+          "Connecting…",
+          "The simulated unit starts slower than a real one; give it a minute.",
+          "Connection / button Cancel"
+        ]
+      },
+      {
+        "control": "Connection / button Cancel",
+        "shows": ["No unit is connected", "Choose how to reach one."]
+      },
+      {
+        "control": "Top / link Connecting…",
+        "open": ["Connection / button Simulator A unit that a developer runs on this computer, at this address"],
+        "sends": {
+          "at": "#/unit"
+        }
+      }
+    ]
+  },
+  {
+    "screen": "unit, a sound from elsewhere",
+    "at": "unit",
+    "unit": {
+      "holds": "waiting",
+      "refused": [
+        {
+          "file": "old.ohx",
+          "reason": "damaged"
+        }
+      ]
+    },
+    "open": [
+      "Connection / button Simulator A unit that a developer runs on this computer, at this address",
+      "Top / link Simulator 1 item :: look"
+    ],
+    "lines": [
+      {
+        "when": "a file on its drive that it cannot use",
+        "shows": ["The unit does not use a file", "old.ohx: damaged"]
+      },
+      {
+        "when": "a sound that nobody has said yes to",
+        "shows": ["Top / link Simulator 1 item", "Waiting", "Items on the unit / button Allow", "1 of 256 places"]
+      },
+      {
+        "control": "Top / link Simulator {n}",
+        "as": "Top / link Simulator 1 item",
+        "sends": {
+          "at": "#/unit"
+        }
+      },
+      {
+        "control": "Items on the unit / button Allow",
+        "shows": [
+          "Allow Clean Boost?",
+          "A sound is a program. On the unit it can do anything: stop the unit, or make it very loud. Allow only sounds from people you trust, and turn the volume down before you play one for the first time.",
+          "This counts for this one file. The unit asks again for other sounds of the same maker.",
+          "no The unit stopped once"
+        ]
+      },
+      {
+        "control": "Allow Clean Boost? / button Cancel",
+        "shows": ["Waiting", "no Allow Clean Boost? / button Cancel"]
+      },
+      {
+        "control": "Allow Clean Boost? / button Close",
+        "open": ["Items on the unit / button Allow"],
+        "shows": ["Waiting", "no Allow Clean Boost? / button Close"]
+      },
+      {
+        "control": "Allow Clean Boost? / button Allow",
+        "open": ["Items on the unit / button Allow"],
+        "shows": ["no Waiting", "no Items on the unit / button Allow", "Not signed"]
+      }
+    ]
+  },
+  {
+    "screen": "unit, a sound that stopped it",
+    "at": "unit",
+    "files": ["boost.ohx"],
+    "unit": {
+      "holds": "held",
+      "trouble": "Clean Boost stopped a DSP and is held back.",
+      "refused": [
+        {
+          "file": "a.ohx",
+          "reason": "damaged"
+        },
+        {
+          "file": "b.ohx",
+          "reason": "too large"
+        }
+      ]
+    },
+    "open": [
+      "Connection / button Simulator A unit that a developer runs on this computer, at this address",
+      "Top / link Simulator 0 items :: look"
+    ],
+    "lines": [
+      {
+        "when": "it reports the trouble",
+        "shows": [
+          "Clean Boost stopped a DSP and is held back.",
+          "The unit does not use 2 files",
+          "a.ohx: damaged",
+          "b.ohx: too large"
+        ]
+      },
+      {
+        "when": "a sound that is held back",
+        "open": [
+          "Main / link Library",
+          "Sounds / row Clean Boost",
+          "Selected sound / button Add to unit",
+          "Add Clean Boost? / radio Take the ready program that came in the file",
+          "Add Clean Boost? / button Add to unit",
+          "Main / link Unit"
+        ],
+        "shows": [
+          "Held back",
+          "Added Clean Boost to the unit. It waits there until you allow it",
+          "Items on the unit / button Allow",
+          "no Waiting"
+        ]
+      },
+      {
+        "when": "the player allows it",
+        "open": ["Items on the unit / button Allow"],
+        "shows": [
+          "The unit stopped once",
+          "This sound was playing when it happened, and the unit has held it back since."
+        ]
+      },
+      {
+        "control": "Allow Clean Boost? / button Allow it all the same",
+        "shows": ["no Held back", "Not signed"]
+      }
+    ]
+  }
+]

@@ -1,0 +1,43 @@
+{
+  "format": 1,
+  "arrangement": "open-helixlt contributors",
+  "license": "GPL-3.0-or-later",
+  "origin": "Exercise",
+  "title": "Changing between G, C and D",
+  "key": "G",
+  "tempo": 70,
+  "beats": 4,
+  "chords": [[0, "G"], [4, "C"], [8, "G"], [12, "C"], [16, "D"], [20, "G"], [24, "D"], [28, "G"]],
+  "sections": [["G and C", 0, 4], ["D and G", 4, 8]],
+  "fingers": {
+    "320003": "21xxx3",
+    "x32010": "x32x1x",
+    "xx0232": "xxx132"
+  },
+  "parts": [
+    {
+      "id": "chords",
+      "name": "Chords",
+      "instrument": "guitar",
+      "level": 1,
+      "events": [
+        [0, 1, "320003"],
+        [2, 1, "320003"],
+        [4, 1, "x32010"],
+        [6, 1, "x32010"],
+        [8, 1, "320003"],
+        [10, 1, "320003"],
+        [12, 1, "x32010"],
+        [14, 1, "x32010"],
+        [16, 1, "xx0232"],
+        [18, 1, "xx0232"],
+        [20, 1, "320003"],
+        [22, 1, "320003"],
+        [24, 1, "xx0232"],
+        [26, 1, "xx0232"],
+        [28, 1, "320003"],
+        [30, 1, "320003"]
+      ]
+    }
+  ]
+}

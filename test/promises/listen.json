@@ -1,0 +1,1324 @@
+[
+  {
+    "screen": "listening to an effect",
+    "at": "library",
+    "open": ["Sounds / row Buzz Distortion"],
+    "lines": [
+      {
+        "when": "a sound is chosen",
+        "shows": ["Press play to hear it", "Listen bar / button Play"]
+      },
+      {
+        "control": "Listen bar / button Play",
+        "sends": {
+          "sound": {
+            "m": "play",
+            "on": true
+          }
+        },
+        "shows": ["Playing", "Listen bar / button Stop"]
+      },
+      {
+        "control": "Listen bar / button Stop",
+        "sends": {
+          "sound": {
+            "m": "play",
+            "on": false
+          }
+        },
+        "shows": ["Stopped", "Listen bar / button Play"]
+      },
+      {
+        "when": "a drive is tried with a riff",
+        "sends": {
+          "sound": [
+            {
+              "m": "phrase",
+              "t": "audio",
+              "seconds": 8.57
+            }
+          ]
+        },
+        "shows": ["Listen bar / menu Source = Guitar riff", "no Listen bar / option Source: Arpeggio"]
+      },
+      {
+        "control": "Listen bar / option Source: Sine 220 Hz",
+        "sends": {
+          "sound": {
+            "m": "phrase",
+            "t": "audio",
+            "seconds": 2,
+            "hz": 220
+          }
+        },
+        "shows": ["Listen bar / menu Source = Sine 220 Hz"]
+      },
+      {
+        "control": "Listen bar / option Source: Sine sweep",
+        "sends": {
+          "sound": {
+            "m": "phrase",
+            "t": "audio",
+            "seconds": 8
+          }
+        },
+        "shows": ["Listen bar / menu Source = Sine sweep"]
+      },
+      {
+        "control": "Listen bar / option Source: Pink noise",
+        "sends": {
+          "sound": {
+            "m": "phrase",
+            "t": "audio",
+            "seconds": 6
+          }
+        },
+        "shows": ["Listen bar / menu Source = Pink noise"]
+      },
+      {
+        "control": "Listen bar / option Source: Drum loop",
+        "sends": {
+          "sound": {
+            "m": "phrase",
+            "t": "audio",
+            "seconds": 4.44
+          }
+        },
+        "shows": ["Listen bar / menu Source = Drum loop"]
+      },
+      {
+        "control": "Listen bar / option Source: Bass line",
+        "sends": {
+          "sound": {
+            "m": "phrase",
+            "t": "audio",
+            "seconds": 9.23
+          }
+        },
+        "shows": ["Listen bar / menu Source = Bass line"]
+      },
+      {
+        "control": "Listen bar / option Source: Guitar lead",
+        "sends": {
+          "sound": {
+            "m": "phrase",
+            "t": "audio",
+            "seconds": 7.5
+          }
+        },
+        "shows": ["Listen bar / menu Source = Guitar lead"]
+      },
+      {
+        "control": "Listen bar / option Source: Guitar low notes",
+        "sends": {
+          "sound": {
+            "m": "phrase",
+            "t": "audio",
+            "seconds": 4.8
+          }
+        },
+        "shows": ["Listen bar / menu Source = Guitar low notes"]
+      },
+      {
+        "control": "Listen bar / option Source: Guitar chords",
+        "sends": {
+          "sound": {
+            "m": "phrase",
+            "t": "audio",
+            "seconds": 5.22
+          }
+        },
+        "shows": ["Listen bar / menu Source = Guitar chords"]
+      },
+      {
+        "control": "Listen bar / option Source: Guitar riff",
+        "sends": {
+          "sound": {
+            "m": "phrase",
+            "t": "audio",
+            "seconds": 8.57
+          }
+        },
+        "shows": ["Listen bar / menu Source = Guitar riff"]
+      },
+      {
+        "control": "Listen bar / option Source: Live input",
+        "sends": {
+          "sound": {
+            "m": "live",
+            "on": true
+          }
+        },
+        "shows": ["Listen bar / menu Source = Live input"]
+      },
+      {
+        "control": "Listen bar / menu Source",
+        "do": "look"
+      },
+      {
+        "control": "Listen bar / option Source: Audio file…",
+        "do": "file Room.wav",
+        "sends": {
+          "sound": {
+            "m": "phrase",
+            "t": "audio",
+            "seconds": 0.01
+          }
+        },
+        "shows": ["Listen bar / menu Source = Room.wav", "Listen bar / button Choose another audio file"]
+      },
+      {
+        "control": "Listen bar / button Choose another audio file",
+        "do": "choose damaged.ohx",
+        "shows": ["damaged.ohx could not be read as audio.", "Listen bar / menu Source = Room.wav"]
+      },
+      {
+        "control": "Listen bar / option Source: {file}",
+        "as": "Listen bar / option Source: Room.wav",
+        "do": "look"
+      },
+      {
+        "control": "Listen bar / number Tempo",
+        "do": "type 90",
+        "sends": {
+          "sound": {
+            "m": "tempo",
+            "bpm": 90
+          }
+        }
+      },
+      {
+        "when": "slower than there is",
+        "open": ["Listen bar / number Tempo :: type 5"],
+        "sends": {
+          "sound": {
+            "m": "tempo",
+            "bpm": 20
+          }
+        },
+        "shows": ["Listen bar / number Tempo = 20"]
+      },
+      {
+        "control": "Listen bar / slider Volume",
+        "do": "write 0.5",
+        "sends": {
+          "sound": {
+            "m": "gain",
+            "v": 0.25
+          },
+          "keeps": {
+            "volume": "0.5"
+          }
+        }
+      },
+      {
+        "control": "Compare / button Without the effect",
+        "sends": {
+          "sound": {
+            "m": "bypass",
+            "on": true
+          }
+        },
+        "shows": ["Compare / button Without the effect = pressed"]
+      },
+      {
+        "when": "the sound is on again",
+        "open": ["Compare / button Without the effect"],
+        "sends": {
+          "sound": {
+            "m": "bypass",
+            "on": false
+          }
+        },
+        "shows": ["Compare / button Without the effect = not pressed"]
+      },
+      {
+        "control": "Compare / checkbox Same loudness",
+        "sends": {
+          "sound": {
+            "m": "match",
+            "on": false
+          },
+          "keeps": {
+            "match": "off"
+          }
+        },
+        "shows": ["Compare / checkbox Same loudness = off"]
+      },
+      {
+        "when": "level is matched again",
+        "open": ["Compare / checkbox Same loudness"],
+        "sends": {
+          "sound": {
+            "m": "match",
+            "on": true
+          },
+          "keeps": {
+            "match": "on"
+          }
+        }
+      },
+      {
+        "control": "Listen bar / button Keyboard",
+        "shows": ["Listen bar / button Keyboard = open", "Keyboard / button Octave down"]
+      },
+      {
+        "control": "Keyboard / button Close the keyboard",
+        "shows": ["Listen bar / button Keyboard = closed", "no Keyboard / button Octave down"]
+      }
+    ],
+    "changing": ["{db} dB", "Clip"]
+  },
+  {
+    "screen": "the keyboard",
+    "at": "library",
+    "open": ["Sounds / row Marimba", "Listen bar / button Keyboard"],
+    "lines": [
+      {
+        "when": "the keyboard starts at C3, which is note 48",
+        "shows": [
+          "Piano keys. A to ; on the computer keyboard play them. / key C3",
+          "Piano keys. A to ; on the computer keyboard play them. / key C4",
+          "3",
+          "Listen bar / menu Source = Held chords",
+          "Compare / button Without the effect = disabled"
+        ]
+      },
+      {
+        "control": "Piano keys. A to ; on the computer keyboard play them. / key W",
+        "sends": {
+          "sound": [
+            {
+              "m": "note",
+              "e": {
+                "t": "on",
+                "note": 49
+              }
+            },
+            {
+              "m": "note",
+              "e": {
+                "t": "off",
+                "note": 49
+              }
+            }
+          ],
+          "output": "a sound"
+        }
+      },
+      {
+        "control": "Piano keys. A to ; on the computer keyboard play them. / key S",
+        "sends": {
+          "sound": [
+            {
+              "m": "note",
+              "e": {
+                "t": "on",
+                "note": 50
+              }
+            },
+            {
+              "m": "note",
+              "e": {
+                "t": "off",
+                "note": 50
+              }
+            }
+          ]
+        }
+      },
+      {
+        "control": "Piano keys. A to ; on the computer keyboard play them. / key E",
+        "sends": {
+          "sound": [
+            {
+              "m": "note",
+              "e": {
+                "t": "on",
+                "note": 51
+              }
+            },
+            {
+              "m": "note",
+              "e": {
+                "t": "off",
+                "note": 51
+              }
+            }
+          ]
+        }
+      },
+      {
+        "control": "Piano keys. A to ; on the computer keyboard play them. / key D",
+        "sends": {
+          "sound": [
+            {
+              "m": "note",
+              "e": {
+                "t": "on",
+                "note": 52
+              }
+            },
+            {
+              "m": "note",
+              "e": {
+                "t": "off",
+                "note": 52
+              }
+            }
+          ]
+        }
+      },
+      {
+        "control": "Piano keys. A to ; on the computer keyboard play them. / key F",
+        "sends": {
+          "sound": [
+            {
+              "m": "note",
+              "e": {
+                "t": "on",
+                "note": 53
+              }
+            },
+            {
+              "m": "note",
+              "e": {
+                "t": "off",
+                "note": 53
+              }
+            }
+          ]
+        }
+      },
+      {
+        "control": "Piano keys. A to ; on the computer keyboard play them. / key T",
+        "sends": {
+          "sound": [
+            {
+              "m": "note",
+              "e": {
+                "t": "on",
+                "note": 54
+              }
+            },
+            {
+              "m": "note",
+              "e": {
+                "t": "off",
+                "note": 54
+              }
+            }
+          ]
+        }
+      },
+      {
+        "control": "Piano keys. A to ; on the computer keyboard play them. / key G",
+        "sends": {
+          "sound": [
+            {
+              "m": "note",
+              "e": {
+                "t": "on",
+                "note": 55
+              }
+            },
+            {
+              "m": "note",
+              "e": {
+                "t": "off",
+                "note": 55
+              }
+            }
+          ]
+        }
+      },
+      {
+        "control": "Piano keys. A to ; on the computer keyboard play them. / key Y",
+        "sends": {
+          "sound": [
+            {
+              "m": "note",
+              "e": {
+                "t": "on",
+                "note": 56
+              }
+            },
+            {
+              "m": "note",
+              "e": {
+                "t": "off",
+                "note": 56
+              }
+            }
+          ]
+        }
+      },
+      {
+        "control": "Piano keys. A to ; on the computer keyboard play them. / key H",
+        "sends": {
+          "sound": [
+            {
+              "m": "note",
+              "e": {
+                "t": "on",
+                "note": 57
+              }
+            },
+            {
+              "m": "note",
+              "e": {
+                "t": "off",
+                "note": 57
+              }
+            }
+          ]
+        }
+      },
+      {
+        "control": "Piano keys. A to ; on the computer keyboard play them. / key U",
+        "sends": {
+          "sound": [
+            {
+              "m": "note",
+              "e": {
+                "t": "on",
+                "note": 58
+              }
+            },
+            {
+              "m": "note",
+              "e": {
+                "t": "off",
+                "note": 58
+              }
+            }
+          ]
+        }
+      },
+      {
+        "control": "Piano keys. A to ; on the computer keyboard play them. / key J",
+        "sends": {
+          "sound": [
+            {
+              "m": "note",
+              "e": {
+                "t": "on",
+                "note": 59
+              }
+            },
+            {
+              "m": "note",
+              "e": {
+                "t": "off",
+                "note": 59
+              }
+            }
+          ]
+        }
+      },
+      {
+        "control": "Piano keys. A to ; on the computer keyboard play them. / key O",
+        "sends": {
+          "sound": [
+            {
+              "m": "note",
+              "e": {
+                "t": "on",
+                "note": 61
+              }
+            },
+            {
+              "m": "note",
+              "e": {
+                "t": "off",
+                "note": 61
+              }
+            }
+          ]
+        }
+      },
+      {
+        "control": "Piano keys. A to ; on the computer keyboard play them. / key L",
+        "sends": {
+          "sound": [
+            {
+              "m": "note",
+              "e": {
+                "t": "on",
+                "note": 62
+              }
+            },
+            {
+              "m": "note",
+              "e": {
+                "t": "off",
+                "note": 62
+              }
+            }
+          ]
+        }
+      },
+      {
+        "control": "Piano keys. A to ; on the computer keyboard play them. / key P",
+        "sends": {
+          "sound": [
+            {
+              "m": "note",
+              "e": {
+                "t": "on",
+                "note": 63
+              }
+            },
+            {
+              "m": "note",
+              "e": {
+                "t": "off",
+                "note": 63
+              }
+            }
+          ]
+        }
+      },
+      {
+        "control": "Piano keys. A to ; on the computer keyboard play them. / key ;",
+        "sends": {
+          "sound": [
+            {
+              "m": "note",
+              "e": {
+                "t": "on",
+                "note": 64
+              }
+            },
+            {
+              "m": "note",
+              "e": {
+                "t": "off",
+                "note": 64
+              }
+            }
+          ]
+        }
+      },
+      {
+        "control": "Piano keys. A to ; on the computer keyboard play them. / key C{octave}",
+        "as": "Piano keys. A to ; on the computer keyboard play them. / key C4",
+        "sends": {
+          "sound": [
+            {
+              "m": "note",
+              "e": {
+                "t": "on",
+                "note": 60
+              }
+            },
+            {
+              "m": "note",
+              "e": {
+                "t": "off",
+                "note": 60
+              }
+            }
+          ]
+        }
+      },
+      {
+        "when": "the lowest C",
+        "open": ["Piano keys. A to ; on the computer keyboard play them. / key C3"],
+        "sends": {
+          "sound": [
+            {
+              "m": "note",
+              "e": {
+                "t": "on",
+                "note": 48
+              }
+            },
+            {
+              "m": "note",
+              "e": {
+                "t": "off",
+                "note": 48
+              }
+            }
+          ]
+        }
+      },
+      {
+        "when": "the letters play the keys that show them",
+        "open": ["Keyboard / button Octave down :: key a"],
+        "sends": {
+          "sound": [
+            {
+              "m": "note",
+              "e": {
+                "t": "on",
+                "note": 48
+              }
+            },
+            {
+              "m": "note",
+              "e": {
+                "t": "off",
+                "note": 48
+              }
+            }
+          ]
+        }
+      },
+      {
+        "when": "the last letter",
+        "open": ["Keyboard / button Octave down :: key ;"],
+        "sends": {
+          "sound": [
+            {
+              "m": "note",
+              "e": {
+                "t": "on",
+                "note": 64
+              }
+            },
+            {
+              "m": "note",
+              "e": {
+                "t": "off",
+                "note": 64
+              }
+            }
+          ]
+        }
+      },
+      {
+        "control": "Keyboard / button Octave down",
+        "sends": {},
+        "shows": ["2", "Piano keys. A to ; on the computer keyboard play them. / key C2"]
+      },
+      {
+        "when": "an octave lower C3 is still note 48",
+        "open": ["Piano keys. A to ; on the computer keyboard play them. / key C3"],
+        "sends": {
+          "sound": [
+            {
+              "m": "note",
+              "e": {
+                "t": "on",
+                "note": 48
+              }
+            },
+            {
+              "m": "note",
+              "e": {
+                "t": "off",
+                "note": 48
+              }
+            }
+          ]
+        }
+      },
+      {
+        "control": "Keyboard / button Octave up",
+        "shows": ["3", "no Piano keys. A to ; on the computer keyboard play them. / key C2"]
+      },
+      {
+        "when": "X goes up and Z goes down",
+        "open": ["Keyboard / button Octave up :: key x x"],
+        "shows": ["5", "Piano keys. A to ; on the computer keyboard play them. / key C5"]
+      },
+      {
+        "when": "down again",
+        "open": ["Keyboard / button Octave up :: key z"],
+        "shows": ["4", "Piano keys. A to ; on the computer keyboard play them. / key C4"]
+      },
+      {
+        "control": "Keyboard / slider Velocity",
+        "do": "write 0.3",
+        "shows": ["Keyboard / slider Velocity = 0.3"]
+      },
+      {
+        "when": "a note is as strong as the velocity",
+        "open": ["Piano keys. A to ; on the computer keyboard play them. / key C4"],
+        "sends": {
+          "sound": [
+            {
+              "m": "note",
+              "e": {
+                "t": "on",
+                "note": 60,
+                "vel": 0.3
+              }
+            },
+            {
+              "m": "note",
+              "e": {
+                "t": "off",
+                "note": 60
+              }
+            }
+          ]
+        }
+      },
+      {
+        "control": "Keyboard / button Use a MIDI keyboard",
+        "shows": ["MIDI is on. Plug in a keyboard."]
+      },
+      {
+        "control": "Listen bar / option Source: Keyboard only",
+        "sends": {
+          "sound": {
+            "m": "phrase",
+            "t": "none"
+          }
+        },
+        "shows": ["Listen bar / menu Source = Keyboard only"]
+      },
+      {
+        "control": "Listen bar / option Source: Bass notes",
+        "sends": {
+          "sound": {
+            "m": "phrase",
+            "t": "notes",
+            "seconds": 4.29
+          }
+        },
+        "shows": ["Listen bar / menu Source = Bass notes"]
+      },
+      {
+        "control": "Listen bar / option Source: Drum pattern",
+        "sends": {
+          "sound": {
+            "m": "phrase",
+            "t": "notes",
+            "seconds": 4.8
+          }
+        },
+        "shows": ["Listen bar / menu Source = Drum pattern"]
+      },
+      {
+        "control": "Listen bar / option Source: Arpeggio",
+        "sends": {
+          "sound": {
+            "m": "phrase",
+            "t": "notes",
+            "seconds": 8.57
+          }
+        },
+        "shows": ["Listen bar / menu Source = Arpeggio"]
+      },
+      {
+        "control": "Listen bar / option Source: Held chords",
+        "sends": {
+          "sound": {
+            "m": "phrase",
+            "t": "notes",
+            "seconds": 10
+          }
+        },
+        "shows": ["Listen bar / menu Source = Held chords"]
+      }
+    ]
+  },
+  {
+    "screen": "the keyboard of a kit",
+    "at": "library",
+    "open": ["Sounds / row Marimba", "Listen bar / button Keyboard", "Sounds / row Studio Kit"],
+    "lines": [
+      {
+        "when": "the keys of a kit show its drums",
+        "shows": [
+          "Piano keys. A to ; on the computer keyboard play them. / key Kick",
+          "Piano keys. A to ; on the computer keyboard play them. / key Snare",
+          "Piano keys. A to ; on the computer keyboard play them. / key Closed Hat",
+          "Piano keys. A to ; on the computer keyboard play them. / key Crash",
+          "Piano keys. A to ; on the computer keyboard play them. / key Ride",
+          "no Piano keys. A to ; on the computer keyboard play them. / key C4",
+          "no Piano keys. A to ; on the computer keyboard play them. / key A"
+        ]
+      },
+      {
+        "control": "Piano keys. A to ; on the computer keyboard play them. / key Kick",
+        "sends": {
+          "sound": [
+            {
+              "m": "note",
+              "e": {
+                "t": "on",
+                "note": 35
+              }
+            },
+            {
+              "m": "note",
+              "e": {
+                "t": "off",
+                "note": 35
+              }
+            }
+          ],
+          "output": "a sound"
+        }
+      },
+      {
+        "control": "Piano keys. A to ; on the computer keyboard play them. / key {drum} ({n})",
+        "as": "Piano keys. A to ; on the computer keyboard play them. / key Kick (2)",
+        "sends": {
+          "sound": [
+            {
+              "m": "note",
+              "e": {
+                "t": "on",
+                "note": 36
+              }
+            },
+            {
+              "m": "note",
+              "e": {
+                "t": "off",
+                "note": 36
+              }
+            }
+          ]
+        }
+      },
+      {
+        "control": "Piano keys. A to ; on the computer keyboard play them. / key Stick",
+        "sends": {
+          "sound": [
+            {
+              "m": "note",
+              "e": {
+                "t": "on",
+                "note": 37
+              }
+            },
+            {
+              "m": "note",
+              "e": {
+                "t": "off",
+                "note": 37
+              }
+            }
+          ]
+        }
+      },
+      {
+        "control": "Piano keys. A to ; on the computer keyboard play them. / key Snare",
+        "sends": {
+          "sound": [
+            {
+              "m": "note",
+              "e": {
+                "t": "on",
+                "note": 38
+              }
+            },
+            {
+              "m": "note",
+              "e": {
+                "t": "off",
+                "note": 38
+              }
+            }
+          ]
+        }
+      },
+      {
+        "control": "Piano keys. A to ; on the computer keyboard play them. / key Clap",
+        "sends": {
+          "sound": [
+            {
+              "m": "note",
+              "e": {
+                "t": "on",
+                "note": 39
+              }
+            },
+            {
+              "m": "note",
+              "e": {
+                "t": "off",
+                "note": 39
+              }
+            }
+          ]
+        }
+      },
+      {
+        "control": "Piano keys. A to ; on the computer keyboard play them. / key Tom 1",
+        "sends": {
+          "sound": [
+            {
+              "m": "note",
+              "e": {
+                "t": "on",
+                "note": 41
+              }
+            },
+            {
+              "m": "note",
+              "e": {
+                "t": "off",
+                "note": 41
+              }
+            }
+          ]
+        }
+      },
+      {
+        "control": "Piano keys. A to ; on the computer keyboard play them. / key Closed Hat",
+        "sends": {
+          "sound": [
+            {
+              "m": "note",
+              "e": {
+                "t": "on",
+                "note": 42
+              }
+            },
+            {
+              "m": "note",
+              "e": {
+                "t": "off",
+                "note": 42
+              }
+            }
+          ]
+        }
+      },
+      {
+        "control": "Piano keys. A to ; on the computer keyboard play them. / key Tom 2",
+        "sends": {
+          "sound": [
+            {
+              "m": "note",
+              "e": {
+                "t": "on",
+                "note": 43
+              }
+            },
+            {
+              "m": "note",
+              "e": {
+                "t": "off",
+                "note": 43
+              }
+            }
+          ]
+        }
+      },
+      {
+        "control": "Piano keys. A to ; on the computer keyboard play them. / key Pedal Hat",
+        "sends": {
+          "sound": [
+            {
+              "m": "note",
+              "e": {
+                "t": "on",
+                "note": 44
+              }
+            },
+            {
+              "m": "note",
+              "e": {
+                "t": "off",
+                "note": 44
+              }
+            }
+          ]
+        }
+      },
+      {
+        "control": "Piano keys. A to ; on the computer keyboard play them. / key Tom 3",
+        "sends": {
+          "sound": [
+            {
+              "m": "note",
+              "e": {
+                "t": "on",
+                "note": 45
+              }
+            },
+            {
+              "m": "note",
+              "e": {
+                "t": "off",
+                "note": 45
+              }
+            }
+          ]
+        }
+      },
+      {
+        "control": "Piano keys. A to ; on the computer keyboard play them. / key Open Hat",
+        "sends": {
+          "sound": [
+            {
+              "m": "note",
+              "e": {
+                "t": "on",
+                "note": 46
+              }
+            },
+            {
+              "m": "note",
+              "e": {
+                "t": "off",
+                "note": 46
+              }
+            }
+          ]
+        }
+      },
+      {
+        "control": "Piano keys. A to ; on the computer keyboard play them. / key Tom 4",
+        "sends": {
+          "sound": [
+            {
+              "m": "note",
+              "e": {
+                "t": "on",
+                "note": 47
+              }
+            },
+            {
+              "m": "note",
+              "e": {
+                "t": "off",
+                "note": 47
+              }
+            }
+          ]
+        }
+      },
+      {
+        "control": "Piano keys. A to ; on the computer keyboard play them. / key Tom 5",
+        "sends": {
+          "sound": [
+            {
+              "m": "note",
+              "e": {
+                "t": "on",
+                "note": 48
+              }
+            },
+            {
+              "m": "note",
+              "e": {
+                "t": "off",
+                "note": 48
+              }
+            }
+          ]
+        }
+      },
+      {
+        "control": "Piano keys. A to ; on the computer keyboard play them. / key Crash",
+        "sends": {
+          "sound": [
+            {
+              "m": "note",
+              "e": {
+                "t": "on",
+                "note": 49
+              }
+            },
+            {
+              "m": "note",
+              "e": {
+                "t": "off",
+                "note": 49
+              }
+            }
+          ]
+        }
+      },
+      {
+        "control": "Piano keys. A to ; on the computer keyboard play them. / key Tom 6",
+        "sends": {
+          "sound": [
+            {
+              "m": "note",
+              "e": {
+                "t": "on",
+                "note": 50
+              }
+            },
+            {
+              "m": "note",
+              "e": {
+                "t": "off",
+                "note": 50
+              }
+            }
+          ]
+        }
+      },
+      {
+        "control": "Piano keys. A to ; on the computer keyboard play them. / key Ride",
+        "sends": {
+          "sound": [
+            {
+              "m": "note",
+              "e": {
+                "t": "on",
+                "note": 51
+              }
+            },
+            {
+              "m": "note",
+              "e": {
+                "t": "off",
+                "note": 51
+              }
+            }
+          ]
+        }
+      },
+      {
+        "control": "Piano keys. A to ; on the computer keyboard play them. / key China",
+        "sends": {
+          "sound": [
+            {
+              "m": "note",
+              "e": {
+                "t": "on",
+                "note": 52
+              }
+            },
+            {
+              "m": "note",
+              "e": {
+                "t": "off",
+                "note": 52
+              }
+            }
+          ]
+        }
+      },
+      {
+        "control": "Piano keys. A to ; on the computer keyboard play them. / key Ride Bell",
+        "sends": {
+          "sound": [
+            {
+              "m": "note",
+              "e": {
+                "t": "on",
+                "note": 53
+              }
+            },
+            {
+              "m": "note",
+              "e": {
+                "t": "off",
+                "note": 53
+              }
+            }
+          ]
+        }
+      },
+      {
+        "control": "Piano keys. A to ; on the computer keyboard play them. / key Tambourine",
+        "sends": {
+          "sound": [
+            {
+              "m": "note",
+              "e": {
+                "t": "on",
+                "note": 54
+              }
+            },
+            {
+              "m": "note",
+              "e": {
+                "t": "off",
+                "note": 54
+              }
+            }
+          ]
+        }
+      },
+      {
+        "control": "Piano keys. A to ; on the computer keyboard play them. / key Splash",
+        "sends": {
+          "sound": [
+            {
+              "m": "note",
+              "e": {
+                "t": "on",
+                "note": 55
+              }
+            },
+            {
+              "m": "note",
+              "e": {
+                "t": "off",
+                "note": 55
+              }
+            }
+          ]
+        }
+      },
+      {
+        "control": "Piano keys. A to ; on the computer keyboard play them. / key Cowbell",
+        "sends": {
+          "sound": [
+            {
+              "m": "note",
+              "e": {
+                "t": "on",
+                "note": 56
+              }
+            },
+            {
+              "m": "note",
+              "e": {
+                "t": "off",
+                "note": 56
+              }
+            }
+          ]
+        }
+      },
+      {
+        "control": "Piano keys. A to ; on the computer keyboard play them. / key Large Crash",
+        "sends": {
+          "sound": [
+            {
+              "m": "note",
+              "e": {
+                "t": "on",
+                "note": 57
+              }
+            },
+            {
+              "m": "note",
+              "e": {
+                "t": "off",
+                "note": 57
+              }
+            }
+          ]
+        }
+      },
+      {
+        "control": "Piano keys. A to ; on the computer keyboard play them. / key Vibraslap",
+        "sends": {
+          "sound": [
+            {
+              "m": "note",
+              "e": {
+                "t": "on",
+                "note": 58
+              }
+            },
+            {
+              "m": "note",
+              "e": {
+                "t": "off",
+                "note": 58
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+]

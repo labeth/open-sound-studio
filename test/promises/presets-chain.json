@@ -1,0 +1,498 @@
+[
+  {
+    "screen": "presets, chain",
+    "at": "presets",
+    "open": ["Start / button New preset"],
+    "lines": [
+      {
+        "control": "Signal chain / button Add a sound at place {n}",
+        "as": "Signal chain / button Add a sound at place 1",
+        "shows": [
+          "Add a sound",
+          "Add a sound / button Drive = not pressed",
+          "Add a sound / button Barking Lead {about}",
+          "no Add a sound / button Marimba {about}"
+        ]
+      },
+      {
+        "control": "Add a sound / button Drive",
+        "shows": [
+          "Add a sound / button Drive = pressed",
+          "Add a sound / button Buzz Distortion {about}",
+          "no Add a sound / button Barking Lead {about}"
+        ]
+      },
+      {
+        "control": "Add a sound / button Amp",
+        "shows": [
+          "Add a sound / button Amp = pressed",
+          "Add a sound / button Barking Lead {about}",
+          "no Add a sound / button Buzz Distortion {about}"
+        ]
+      },
+      {
+        "control": "Add a sound / button Cabinet",
+        "shows": [
+          "Add a sound / button Cabinet = pressed",
+          "Add a sound / button Your Cabinet {about}",
+          "no Add a sound / button Barking Lead {about}"
+        ]
+      },
+      {
+        "control": "Add a sound / button Delay",
+        "shows": [
+          "Add a sound / button Delay = pressed",
+          "Add a sound / button Three Head Echo {about}",
+          "no Add a sound / button Barking Lead {about}"
+        ]
+      },
+      {
+        "control": "Add a sound / button Pitch",
+        "shows": [
+          "Add a sound / button Pitch = pressed",
+          "Add a sound / button Pitch Pedal {about}",
+          "no Add a sound / button Barking Lead {about}"
+        ]
+      },
+      {
+        "control": "Add a sound / button Utility",
+        "shows": [
+          "Add a sound / button Utility = pressed",
+          "Add a sound / button Gain and Pan {about}",
+          "no Add a sound / button Barking Lead {about}"
+        ]
+      },
+      {
+        "control": "Add a sound / button MIDI",
+        "shows": [
+          "Add a sound / button MIDI = pressed",
+          "Add a sound / button Guitar to MIDI {about}",
+          "no Add a sound / button Barking Lead {about}"
+        ]
+      },
+      {
+        "control": "Add a sound / button MIDI",
+        "shows": ["Add a sound / button MIDI = not pressed", "Add a sound / button Barking Lead {about}"]
+      },
+      {
+        "control": "Add a sound / search Search sounds",
+        "do": "write echo",
+        "shows": ["Add a sound / button Three Head Echo {about}", "no Add a sound / button Barking Lead {about}"]
+      },
+      {
+        "when": "nothing has the words",
+        "open": ["Add a sound / search Search sounds :: write nosuchsound"],
+        "shows": ["No sound matches."]
+      },
+      {
+        "control": "Add a sound / button Play {sound}",
+        "as": "Add a sound / button Play Buzz Distortion",
+        "open": ["Add a sound / search Search sounds :: write buzz"],
+        "sends": {
+          "sound": {
+            "m": "play",
+            "on": true
+          }
+        },
+        "shows": ["Add a sound / button Stop Buzz Distortion"]
+      },
+      {
+        "control": "Add a sound / button Stop {sound}",
+        "as": "Add a sound / button Stop Buzz Distortion",
+        "sends": {
+          "sound": {
+            "m": "play",
+            "on": false
+          }
+        }
+      },
+      {
+        "when": "a sound that cannot be heard here",
+        "open": ["Add a sound / search Search sounds :: write guitar to midi"],
+        "shows": ["Add a sound / button Play Guitar to MIDI = disabled"]
+      },
+      {
+        "control": "Add a sound / button Close",
+        "shows": ["no Add a sound / search Search sounds"]
+      },
+      {
+        "control": "Add a sound / button {sound}",
+        "as": "Add a sound / button Buzz Distortion Heavy clipping between two resonant peaks, at 90 Hz and 1 kHz: a wall of buzz –",
+        "open": ["Signal chain / button Add a sound at place 1"],
+        "sends": {
+          "preset": {
+            "parts": {
+              "guitar": {
+                "blocks": [
+                  {
+                    "module": "org.openhelix.drive.buzz",
+                    "on": true,
+                    "values": [8, 8, 8, 0, 3]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "shows": [
+          "Signal chain / button Buzz Distortion – = here",
+          "Signal chain / switch Buzz Distortion on = on",
+          "Buzz Distortion",
+          "Footswitches and pedals / button Footswitch 1: Buzz Distortion. Change",
+          "Top / button Undo: Add Buzz Distortion",
+          "Buzz Distortion is not on the unit yet",
+          "not known yet",
+          "Part / button Guitar 1 = pressed"
+        ]
+      },
+      {
+        "control": "Part / button Guitar {n}",
+        "as": "Part / button Guitar 1",
+        "shows": ["Notes play / button Nothing"]
+      },
+      {
+        "control": "Signal chain / button {sound} {cost}",
+        "as": "Signal chain / button Buzz Distortion –",
+        "shows": ["Signal chain / button Buzz Distortion – = here"]
+      },
+      {
+        "control": "Controls / slider {control}",
+        "as": "Controls / slider Distortion",
+        "do": "key Home",
+        "sends": {
+          "preset": {
+            "snapshots": [
+              {
+                "values": [["guitar", 0, 0, 0]]
+              },
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {}
+            ]
+          }
+        },
+        "shows": ["Controls / slider Distortion = 0.0"]
+      },
+      {
+        "control": "Controls / button {value}",
+        "as": "Controls / button 3.0",
+        "shows": ["Controls / text Tight value = 3"]
+      },
+      {
+        "control": "Controls / text {control} value",
+        "as": "Controls / text Tight value",
+        "do": "type 7.5",
+        "sends": {
+          "preset": {
+            "snapshots": [
+              {
+                "values": [["guitar", 0, 0, 0], ["guitar", 0, 4, 7.5]]
+              },
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {}
+            ]
+          }
+        },
+        "shows": ["Controls / slider Tight = 7.5"]
+      },
+      {
+        "control": "Chosen sound / menu Settings",
+        "do": "key ArrowDown",
+        "shows": [
+          "Controls / slider Distortion = 10.0",
+          "Controls / slider Level = −5.0 dB",
+          "Chosen sound / menu Settings = Load…"
+        ]
+      },
+      {
+        "control": "Chosen sound / option Settings: {name}",
+        "as": "Chosen sound / option Settings: Low Tuned",
+        "shows": ["Chosen sound / menu Settings = Load…"]
+      },
+      {
+        "control": "Signal chain / switch {sound} on",
+        "as": "Signal chain / switch Buzz Distortion on",
+        "sends": {
+          "preset": {
+            "snapshots": [
+              {
+                "on": []
+              },
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {}
+            ]
+          }
+        },
+        "shows": ["Signal chain / switch Buzz Distortion on = off"]
+      },
+      {
+        "when": "the footswitch of the sound",
+        "open": ["Footswitches and pedals / button Press footswitch 1, Buzz Distortion"],
+        "sends": {
+          "preset": {
+            "snapshots": [
+              {
+                "on": [["guitar", 0]]
+              },
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {}
+            ]
+          }
+        },
+        "shows": ["Signal chain / switch Buzz Distortion on = on"]
+      },
+      {
+        "control": "Footswitches and pedals / option Moves: {sound}: {control}",
+        "as": "Footswitches and pedals / option Moves: Buzz Distortion: Level",
+        "sends": {
+          "preset": {
+            "pedals": [
+              {
+                "do": "param",
+                "at": ["guitar", 0],
+                "param": 3,
+                "heel": 0,
+                "toe": 1
+              },
+              {
+                "do": "none"
+              }
+            ]
+          }
+        },
+        "shows": [
+          "Footswitches and pedals / menu Moves = Buzz Distortion: Level",
+          "Footswitches and pedals / slider Heel down = −24.0 dB",
+          "Footswitches and pedals / slider Toe down = 12.0 dB"
+        ]
+      },
+      {
+        "control": "Footswitches and pedals / slider Heel down",
+        "do": "write 0.5",
+        "sends": {
+          "preset": {
+            "pedals": [
+              {
+                "do": "param",
+                "at": ["guitar", 0],
+                "param": 3,
+                "heel": 0.5,
+                "toe": 1
+              },
+              {
+                "do": "none"
+              }
+            ]
+          }
+        },
+        "shows": ["Footswitches and pedals / slider Heel down = −6.0 dB"]
+      },
+      {
+        "control": "Footswitches and pedals / slider Toe down",
+        "do": "write 0.25",
+        "sends": {
+          "preset": {
+            "pedals": [
+              {
+                "do": "param",
+                "at": ["guitar", 0],
+                "param": 3,
+                "heel": 0.5,
+                "toe": 0.25
+              },
+              {
+                "do": "none"
+              }
+            ]
+          }
+        },
+        "shows": ["Footswitches and pedals / slider Toe down = −15.0 dB"]
+      },
+      {
+        "control": "Pedal / button Pedal 2",
+        "shows": ["Pedal / button Pedal 2 = pressed", "Footswitches and pedals / menu Moves = Nothing"]
+      },
+      {
+        "control": "Footswitches and pedals / menu Moves",
+        "do": "key ArrowDown",
+        "sends": {
+          "preset": {
+            "pedals": [
+              {
+                "do": "param"
+              },
+              {
+                "do": "param",
+                "at": ["guitar", 0],
+                "param": 0,
+                "heel": 0,
+                "toe": 1
+              }
+            ]
+          }
+        }
+      },
+      {
+        "control": "Footswitches and pedals / option Moves: Nothing",
+        "sends": {
+          "preset": {
+            "pedals": [
+              {
+                "do": "param"
+              },
+              {
+                "do": "none"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "control": "Pedal / button Pedal 1",
+        "shows": ["Pedal / button Pedal 1 = pressed", "Footswitches and pedals / menu Moves = Buzz Distortion: Level"]
+      },
+      {
+        "control": "Signal chain / button {sound} {cost}",
+        "as": "Signal chain / button Buzz Distortion –",
+        "shows": ["Signal chain / button Buzz Distortion – = here", "Chosen sound / menu Settings"]
+      },
+      {
+        "control": "Chosen sound / button More for this sound",
+        "shows": ["Chosen sound / button More for this sound = open", "Menu / menuitem Remove from preset"]
+      },
+      {
+        "control": "Menu / menuitem Use these settings in all snapshots",
+        "sends": {
+          "preset": {
+            "snapshots": [
+              {
+                "values": [
+                  ["guitar", 0, 0, 9],
+                  ["guitar", 0, 1, 7],
+                  ["guitar", 0, 2, 9],
+                  ["guitar", 0, 3, -5],
+                  ["guitar", 0, 4, 8]
+                ]
+              },
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {
+                "values": [
+                  ["guitar", 0, 0, 9],
+                  ["guitar", 0, 1, 7],
+                  ["guitar", 0, 2, 9],
+                  ["guitar", 0, 3, -5],
+                  ["guitar", 0, 4, 8]
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "control": "Menu / menuitem Replace with another sound",
+        "open": ["Chosen sound / button More for this sound"],
+        "shows": ["Replace the sound", "Replace the sound / button Drive = not pressed"]
+      },
+      {
+        "control": "Replace the sound / search Search sounds",
+        "do": "write barking",
+        "shows": ["Replace the sound / button Barking Lead {about}", "no Replace the sound / button Marimba {about}"]
+      },
+      {
+        "control": "Replace the sound / button {sound}",
+        "as": "Replace the sound / button Barking Lead Master-volume head: a cold-biased extra stage gives tight, barking hard rock –",
+        "shows": [
+          "Signal chain / button Barking Lead – = here",
+          "no Signal chain / button Buzz Distortion –",
+          "Top / button Undo: Change to Barking Lead",
+          "Barking Lead",
+          "Barking Lead is not on the unit yet"
+        ]
+      },
+      {
+        "control": "Menu / menuitem Remove from preset",
+        "open": ["Chosen sound / button More for this sound"],
+        "sends": {
+          "preset": {
+            "parts": {
+              "guitar": {
+                "blocks": []
+              }
+            },
+            "footswitches": [
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              }
+            ],
+            "pedals": [
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              }
+            ]
+          }
+        },
+        "shows": ["no Signal chain / button Barking Lead –", "no DSP 9"]
+      }
+    ]
+  }
+]

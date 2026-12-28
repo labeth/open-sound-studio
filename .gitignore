@@ -1,0 +1,15 @@
+node_modules
+dist/
+public/library/
+public/faust/
+public/unit/
+test-results/
+playwright-report/
+.cache/
+src-tauri/target/
+src-tauri/gen/
+wasm/target/
+public/screen/
+public/tools/
+public/THIRD-PARTY.txt
+unit/target/

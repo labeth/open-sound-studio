@@ -1,0 +1,218 @@
+[
+  {
+    "screen": "create, the shelf",
+    "at": "create",
+    "open": [
+      "Page / button Change the sound of my guitar Your guitar goes in, something new comes out. Begins with a warm, rough sound."
+    ],
+    "lines": [
+      {
+        "control": "What should change? / button Borrow a part from another sound",
+        "shows": ["What should change? / button Close the shelf", "What should change? / search Look for a part"]
+      },
+      {
+        "control": "What it does / button Rough",
+        "shows": ["What it does / button Rough = pressed", "What should change? / button Hear it: A valve"]
+      },
+      {
+        "control": "What it does / button Tone",
+        "shows": ["What it does / button Tone = pressed", "What should change? / button Hear it: {}"]
+      },
+      {
+        "control": "What it does / button Echo",
+        "shows": ["What it does / button Echo = pressed", "What should change? / button Hear it: {}"]
+      },
+      {
+        "control": "What it does / button Movement",
+        "shows": ["What it does / button Movement = pressed", "What should change? / button Hear it: {}"]
+      },
+      {
+        "control": "What it does / button Other notes",
+        "shows": ["What it does / button Other notes = pressed", "What should change? / button Hear it: {}"]
+      },
+      {
+        "control": "What it does / button Room",
+        "shows": ["What it does / button Room = pressed", "What should change? / button Hear it: {}"]
+      },
+      {
+        "control": "What it does / button Whole effects",
+        "shows": ["What it does / button Whole effects = pressed", "What should change? / button Hear it: {}"]
+      },
+      {
+        "control": "What should change? / button Show all",
+        "shows": ["no What should change? / button Show all"]
+      },
+      {
+        "control": "What it does / button Speaker",
+        "shows": ["What it does / button Speaker = pressed", "What should change? / button Hear it: Speaker"]
+      },
+      {
+        "control": "What should change? / button Hear it: Speaker",
+        "shows": ["You hear a trial: Speaker", "What should change? / button Hear it as it was: Speaker"]
+      },
+      {
+        "control": "What should change? / button A brighter one: {thing}",
+        "as": "What should change? / button A brighter one: Speaker",
+        "shows": ["What should change? / button Hear it as it was: Speaker"]
+      },
+      {
+        "control": "What should change? / button A darker one: {thing}",
+        "as": "What should change? / button A darker one: Speaker",
+        "shows": ["What should change? / button Hear it as it was: Speaker"]
+      },
+      {
+        "control": "What should change? / menu Which one: {thing}",
+        "do": "look"
+      },
+      {
+        "control": "What should change? / option Which one: {}",
+        "as": "What should change? / option Which one: Speaker: Dark Lead 4x12",
+        "shows": ["What should change? / menu Which one: Speaker = Dark Lead 4x12"]
+      },
+      {
+        "control": "What should change? / search Look for a part",
+        "do": "write nothing like it",
+        "shows": ["No part is called that and fits here."]
+      },
+      {
+        "control": "What should change? / button Close the shelf",
+        "shows": [
+          "What should change? / button Borrow a part from another sound",
+          "What should change? / button Darker"
+        ]
+      },
+      {
+        "control": "What should change? / button Take it: {thing}",
+        "as": "What should change? / button Take it: Speaker",
+        "open": [
+          "What should change? / button Borrow a part from another sound",
+          "What should change? / search Look for a part :: write speaker"
+        ],
+        "shows": ["Picture of the sound / button Undo", "What should change? / button Borrow a part from another sound"]
+      },
+      {
+        "control": "What it does / button Yours",
+        "open": ["What should change? / button Borrow a part from another sound"],
+        "shows": ["What it does / button Yours = pressed", "What should change? / button Open a part from a file"]
+      },
+      {
+        "control": "What should change? / button Open a part from a file",
+        "do": "choose damaged.ohx",
+        "shows": ["damaged.ohx was not opened. {why}"]
+      }
+    ],
+    "changing": [
+      "Compiling…",
+      "Playing",
+      "Getting the shelf…",
+      "{}–{#} dB{}",
+      "{#} dB {}",
+      "Goes in {}",
+      "Comes out {}",
+      "Now {}",
+      "With it {}",
+      "{#} of {#}",
+      "{}Hz{}"
+    ]
+  },
+  {
+    "screen": "create, more ways to build",
+    "at": "create",
+    "open": [
+      "Page / button Change the sound of my guitar Your guitar goes in, something new comes out. Begins with a warm, rough sound.",
+      "Picture of the sound / button Soften the edge Holds back the sharp top, as the loudspeaker of an amplifier does."
+    ],
+    "lines": [
+      {
+        "control": "Turn it / button Moved by…: {name}",
+        "as": "Turn it / button Moved by…: Edge",
+        "shows": ["Turn it / button Moved by…: Edge = open", "Turn it / button Hear it: How hard you play for Edge"]
+      },
+      {
+        "control": "Turn it / button Hear it: {what} for {name}",
+        "as": "Turn it / button Hear it: How hard you play for Edge",
+        "shows": ["Turn it / button Hear it as it was: How hard you play for Edge"]
+      },
+      {
+        "control": "Turn it / button Hear it as it was: {what} for {name}",
+        "as": "Turn it / button Hear it as it was: How hard you play for Edge",
+        "shows": ["Turn it / button Hear it: How hard you play for Edge"]
+      },
+      {
+        "control": "Turn it / button Take it: {what} for {name}",
+        "as": "Turn it / button Take it: How hard you play for Edge",
+        "shows": ["Taken: “How hard you play” moves “Edge” now.", "Picture of the sound / button Undo"]
+      },
+      {
+        "control": "What moves it / button Stop moving this: {name}",
+        "as": "What moves it / button Stop moving this: Edge",
+        "shows": ["“Edge” is moved by nothing but its knob again.", "Turn it / button Moved by…: Edge"]
+      },
+      {
+        "control": "What should change? / summary More ways to build two ways at once, an echo around this part, your own part",
+        "open": [
+          "Picture of the sound / button Undo",
+          "Picture of the sound / button Undo",
+          "Picture of the sound / button Make it rough Pushes the guitar against a soft ceiling."
+        ],
+        "shows": [
+          "What should change? / button Take it: Side by side",
+          "What should change? / button Take it: Around again"
+        ]
+      },
+      {
+        "control": "What should change? / button Choose the parts",
+        "shows": [
+          "What should change? / button Make it rough = pressed",
+          "What should change? / button Soften the edge = pressed"
+        ]
+      },
+      {
+        "control": "What should change? / button Cancel",
+        "shows": ["What should change? / button Borrow a part from another sound"]
+      },
+      {
+        "control": "What should change? / button {part}",
+        "as": "What should change? / button Loudness",
+        "open": [
+          "What should change? / summary More ways to build two ways at once, an echo around this part, your own part",
+          "What should change? / button Choose the parts"
+        ],
+        "shows": ["What should change? / button Loudness = pressed"]
+      },
+      {
+        "control": "What should change? / checkbox {}",
+        "as": "What should change? / checkbox How sharp the limit is Soften the edge",
+        "shows": ["no What should change? / checkbox How sharp the limit is Soften the edge = on"]
+      },
+      {
+        "control": "What should change? / text What is it called?",
+        "do": "write Warm push",
+        "shows": ["no What should change? / button Make it one part = disabled"]
+      },
+      {
+        "control": "What should change? / button Make it one part",
+        "shows": ["Taken: “Warm push” is one part now.", "Picture of the sound / button Undo"]
+      },
+      {
+        "control": "Explanation / button Keep it for other sounds",
+        "shows": [
+          "Kept in this browser: “Warm push” is on the shelf now, under “Yours”.",
+          "Picture of the sound / button Undo"
+        ]
+      },
+      {
+        "control": "What should change? / button Save as a file: {part}",
+        "as": "What should change? / button Save as a file: Warm push",
+        "open": ["What should change? / button Borrow a part from another sound", "What it does / button Yours"],
+        "shows": ["warm-push.part.json goes to the downloads of your browser"]
+      },
+      {
+        "control": "What should change? / button Throw away: {part}",
+        "as": "What should change? / button Throw away: Warm push",
+        "shows": ["Top / button Undo: Throw away Warm push"]
+      }
+    ],
+    "changing": ["Compiling…", "Playing", "{}–{#} dB{}", "{#} dB {}", "Goes in {}", "Comes out {}", "{}Hz{}"]
+  }
+]

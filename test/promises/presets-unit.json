@@ -1,0 +1,449 @@
+[
+  {
+    "screen": "presets, to and from the unit",
+    "at": "presets",
+    "files": ["Wide.ohx", "Box.ohx"],
+    "open": ["Start / button New preset"],
+    "lines": [
+      {
+        "when": "nothing can be stored yet",
+        "shows": ["Preset / button Store on unit = disabled"]
+      },
+      {
+        "control": "Signal chain / button Add a sound at place {n}",
+        "as": "Signal chain / button Add a sound at place 1",
+        "do": "look"
+      },
+      {
+        "control": "Preset / button Add it",
+        "open": ["Presets / button Import a preset file :: choose behind.json", "Preset / button Take out Box"],
+        "shows": [
+          "Wide is not on the unit yet",
+          "Add Wide?",
+          "Somebody else made this sound",
+          "Wide by open-helixlt contributors, says the file. It is not signed, so nobody can tell whether that is true."
+        ]
+      },
+      {
+        "control": "Add Wide? / button Add to unit",
+        "open": ["Add Wide? / radio Take the ready program that came in the file"],
+        "sends": {
+          "unit": {
+            "sounds": ["test.Wide 1.0.0"]
+          }
+        },
+        "shows": ["no Wide is not on the unit yet", "Added Wide to the unit"]
+      },
+      {
+        "control": "Preset / button Store on unit",
+        "shows": [
+          "Preset / button Store on unit = open",
+          "Slot, 1 to 128",
+          "This slot is empty.",
+          "Slot / number Slot = 1"
+        ]
+      },
+      {
+        "control": "Slot / number Slot",
+        "do": "type 7",
+        "shows": ["Slot / button Store in slot 7"]
+      },
+      {
+        "control": "Slot / button Store in slot {n}",
+        "as": "Slot / button Store in slot 7",
+        "sends": {
+          "unit": {
+            "presets": {
+              "7": "Behind"
+            }
+          }
+        },
+        "shows": ["Stored Behind in slot 7"]
+      },
+      {
+        "when": "a slot that is in use",
+        "open": ["Preset / button Store on unit", "Slot / number Slot :: type 7"],
+        "shows": ["Replaces “Behind”."]
+      },
+      {
+        "when": "a slot that the unit does not have",
+        "open": ["Slot / number Slot :: type 500"],
+        "shows": ["Type a number from 1 to 128.", "no Slot / button Store in slot 7"]
+      },
+      {
+        "control": "Slot / button Store",
+        "open": ["Slot / number Slot :: type 500"],
+        "do": "look",
+        "shows": ["Slot / button Store = disabled"]
+      },
+      {
+        "control": "Preset / button More for this preset",
+        "shows": ["Preset / button More for this preset = open", "Menu / menuitem Copy"]
+      },
+      {
+        "control": "Menu / menuitem Copy",
+        "shows": ["Presets / button Behind copy = pressed"]
+      },
+      {
+        "control": "Menu / menuitem Delete",
+        "open": ["Preset / button More for this preset"],
+        "shows": ["Deleted Behind copy", "no Presets / button Behind copy"]
+      },
+      {
+        "control": "Menu / menuitem Save as a file",
+        "open": ["Preset / button More for this preset"],
+        "shows": ["no Menu / menuitem Copy"]
+      },
+      {
+        "control": "Menu / menuitem Read the unit’s current preset",
+        "open": ["Preset / button More for this preset"],
+        "do": "look"
+      }
+    ]
+  },
+  {
+    "screen": "presets, sounds that do not fit",
+    "at": "presets",
+    "files": ["Wide.ohx", "Hot.ohx", "Box.ohx", "Whale.ohx"],
+    "open": ["Start / button New preset"],
+    "lines": [
+      {
+        "when": "a preset that fits, with little room beside it",
+        "open": ["Presets / button Import a preset file :: choose tight.json"],
+        "shows": [
+          "This preset fills one of the two DSPs",
+          "Beside it there is room for the tuner, the looper, the metronome and effects that take up to {n}% of a DSP."
+        ]
+      },
+      {
+        "control": "Presets / button Import a preset file",
+        "do": "choose twice.json",
+        "shows": [
+          "Preset / text Preset name = Twice",
+          "These sounds do not fit into the unit together",
+          "Too much processor time (111%). Any one of these is enough:",
+          "Preset / button Take out Hot",
+          "Preset / button Take out Wide",
+          "Preset / button Store on unit = disabled"
+        ]
+      },
+      {
+        "control": "Preset / button Set {sound}'s input to Mono",
+        "as": "Preset / button Set Hot's input to Mono",
+        "sends": {
+          "preset": {
+            "parts": {
+              "guitar": {
+                "blocks": [
+                  {
+                    "module": "test.Wide"
+                  },
+                  {
+                    "module": "test.Hot"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "shows": [
+          "no These sounds do not fit into the unit together",
+          "56%",
+          "Hot mixes stereo to mono",
+          "What Wide spreads to the left and the right becomes one here. Behind it, it stays wide."
+        ]
+      },
+      {
+        "control": "Input / button Stereo (runs twice)",
+        "open": ["Signal chain / button Hot mono 55%"],
+        "shows": [
+          "There is no room to run it twice. Take something out first.",
+          "Input / button Mono = pressed",
+          "Stereo (runs twice) takes 55% more"
+        ]
+      },
+      {
+        "control": "Input / button Mono",
+        "do": "look"
+      },
+      {
+        "control": "Preset / button Move {sound} after it",
+        "as": "Preset / button Move Wide after it",
+        "sends": {
+          "preset": {
+            "parts": {
+              "guitar": {
+                "blocks": [
+                  {
+                    "module": "test.Hot"
+                  },
+                  {
+                    "module": "test.Wide"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "shows": ["no Hot mixes stereo to mono"]
+      },
+      {
+        "control": "Preset / button Move {sound} behind {sound}",
+        "as": "Preset / button Move Wide behind Box",
+        "open": ["Presets / button Import a preset file :: choose behind.json"],
+        "sends": {
+          "preset": {
+            "parts": {
+              "guitar": {
+                "blocks": [
+                  {
+                    "module": "test.Box"
+                  },
+                  {
+                    "module": "test.Wide"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "shows": ["no These sounds do not fit into the unit together"]
+      },
+      {
+        "control": "Preset / button Take out {sound}",
+        "as": "Preset / button Take out Wide",
+        "open": ["Presets / button Import a preset file :: choose behind.json"],
+        "sends": {
+          "preset": {
+            "parts": {
+              "guitar": {
+                "blocks": [
+                  {
+                    "module": "test.Box"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "shows": ["no These sounds do not fit into the unit together"]
+      },
+      {
+        "when": "more than one has to go",
+        "open": ["Presets / button Import a preset file :: choose crowd.json"],
+        "shows": ["Too much processor time (111%). More than one has to go; begin with the largest."]
+      },
+      {
+        "control": "Preset / button Add them",
+        "open": ["Presets / button Import a preset file :: choose twice.json"],
+        "shows": ["2 sounds are not on the unit yet", "Add Wide?"]
+      },
+      {
+        "control": "Add Wide? / button Close",
+        "do": "look"
+      },
+      {
+        "control": "Add Wide? / button Cancel",
+        "shows": ["Add Hot?"]
+      },
+      {
+        "control": "Add Hot? / button Cancel",
+        "sends": {},
+        "shows": ["no Add Hot? / button Close", "2 sounds are not on the unit yet"]
+      },
+      {
+        "control": "Add Hot? / button Close",
+        "open": ["Preset / button Add them", "Add Wide? / button Cancel"],
+        "do": "look"
+      },
+      {
+        "control": "Add Hot? / button Add to unit",
+        "open": ["Add Hot? / radio Take the ready program that came in the file"],
+        "sends": {
+          "unit": {
+            "sounds": ["test.Hot 1.0.0"]
+          }
+        },
+        "shows": ["Added Hot to the unit", "Wide is not on the unit yet"]
+      },
+      {
+        "when": "a sound that nobody has is told before anything is stored",
+        "open": ["Presets / button Import a preset file :: choose gone.json"],
+        "shows": [
+          "A sound is missing",
+          "The preset asks for org.gone. Until then it cannot be stored on the unit.",
+          "Preset / button Store on unit = disabled",
+          "Preset / button Import it"
+        ]
+      },
+      {
+        "control": "Preset / button Import it",
+        "do": "look"
+      },
+      {
+        "control": "Preset / button Remove it",
+        "sends": {
+          "preset": {
+            "parts": {
+              "guitar": {
+                "blocks": []
+              }
+            }
+          }
+        },
+        "shows": ["no A sound is missing", "Top / button Undo: Remove missing sounds"]
+      },
+      {
+        "when": "a sound that is not here",
+        "open": ["Top / button Undo: Remove missing sounds", "Signal chain / button Missing sound org.gone"],
+        "shows": [
+          "This sound is not in your library",
+          "The preset asks for org.gone, version 1.0.0. Import its file to hear it. Its settings are kept."
+        ]
+      },
+      {
+        "control": "Preset / button Remove from preset",
+        "sends": {
+          "preset": {
+            "parts": {
+              "guitar": {
+                "blocks": []
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "screen": "presets, own files",
+    "at": "unit",
+    "files": ["Room.wav"],
+    "lines": [
+      {
+        "control": "Controls / option {control}: No impulse response",
+        "as": "Controls / option Response: No impulse response",
+        "open": [
+          "Main / link Presets",
+          "Start / button New preset",
+          "Signal chain / button Add a sound at place 1",
+          "Add a sound / button Your Cabinet Plays your own impulse response, up to 40 ms, without latency; a general speaker voice until one is chosen –"
+        ],
+        "do": "look"
+      },
+      {
+        "control": "Chosen sound / button Load a response",
+        "do": "choose Room.wav",
+        "sends": {
+          "preset": {
+            "parts": {
+              "guitar": {
+                "blocks": [
+                  {
+                    "data": [
+                      {
+                        "param": 0,
+                        "name": "Room"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "shows": [
+          "Controls / menu Response = Room (10 ms, 5.6%)",
+          "no Load the cabinet or the room that you want to hear"
+        ]
+      },
+      {
+        "control": "Controls / option {control}: {file} ({length}, {cost}%)",
+        "as": "Controls / option Response: Room (10 ms, 5.6%)",
+        "sends": {
+          "preset": {
+            "parts": {
+              "guitar": {
+                "blocks": [
+                  {
+                    "data": [
+                      {
+                        "param": 0,
+                        "name": "Room"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "shows": ["1 of 10 impulse responses"]
+      },
+      {
+        "control": "Controls / option {control}: Import a file…",
+        "as": "Controls / option Response: Import a file…",
+        "do": "file Room.wav",
+        "shows": [
+          "Added Room to your impulse responses: 10 ms, 5.6% of a DSP",
+          "Controls / menu Response = Room (10 ms, 5.6%)"
+        ]
+      },
+      {
+        "when": "the choice is taken back",
+        "open": ["Controls / option Response: No impulse response"],
+        "sends": {
+          "preset": {
+            "parts": {
+              "guitar": {
+                "blocks": [
+                  {
+                    "module": "org.openhelix.cab.ircab"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "shows": ["Controls / menu Response = No impulse response"]
+      },
+      {
+        "control": "Controls / menu {control}",
+        "as": "Controls / menu Response",
+        "do": "key ArrowDown",
+        "sends": {
+          "preset": {
+            "parts": {
+              "guitar": {
+                "blocks": [
+                  {
+                    "data": [
+                      {
+                        "param": 0,
+                        "name": "Room"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      {
+        "control": "Controls / option {control}: No model",
+        "as": "Controls / option Model: No model",
+        "open": [
+          "Signal chain / button Add a sound at place 2",
+          "Add a sound / button Neural Amp Plays your own neural capture of an amplifier or pedal, with input level and tone controls –"
+        ],
+        "do": "look"
+      },
+      {
+        "control": "Chosen sound / button Load a model",
+        "do": "choose Nano.nam",
+        "shows": ["no Load the amplifier that you want to play"]
+      }
+    ]
+  }
+]

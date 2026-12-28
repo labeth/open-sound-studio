@@ -1,0 +1,122 @@
+[
+  {
+    "id": "quarters",
+    "name": "All down",
+    "about": "One stroke on each beat. The hand swings like a pendulum.",
+    "level": 1,
+    "beats": 4,
+    "steps": 2,
+    "strokes": "D-D-D-D-",
+    "accents": "        ",
+    "slow": 60,
+    "tempo": 100
+  },
+  {
+    "id": "eighths",
+    "name": "Down and up",
+    "about": "Down on the beat, up between the beats: the hand never stops.",
+    "level": 1,
+    "beats": 4,
+    "steps": 2,
+    "strokes": "DUDUDUDU",
+    "accents": "        ",
+    "slow": 60,
+    "tempo": 100
+  },
+  {
+    "id": "waltz",
+    "name": "Waltz",
+    "about": "Three beats, with weight on the first.",
+    "level": 1,
+    "beats": 3,
+    "steps": 2,
+    "strokes": "D-D-D-",
+    "accents": ">     ",
+    "slow": 70,
+    "tempo": 110
+  },
+  {
+    "id": "waltz-ups",
+    "name": "Waltz with ups",
+    "about": "The waltz with an up after the second and the third beat.",
+    "level": 2,
+    "beats": 3,
+    "steps": 2,
+    "strokes": "D-DUDU",
+    "accents": ">     ",
+    "slow": 65,
+    "tempo": 105
+  },
+  {
+    "id": "folk",
+    "name": "Folk",
+    "about": "Down, down-up, down, down-up.",
+    "level": 2,
+    "beats": 4,
+    "steps": 2,
+    "strokes": "D-DUD-DU",
+    "accents": "        ",
+    "slow": 60,
+    "tempo": 110
+  },
+  {
+    "id": "campfire",
+    "name": "Campfire",
+    "about": "The most used of all: the hand passes the strings on 3 without touching them.",
+    "level": 3,
+    "beats": 4,
+    "steps": 2,
+    "strokes": "D-DU-UDU",
+    "accents": "        ",
+    "slow": 55,
+    "tempo": 110
+  },
+  {
+    "id": "rock",
+    "name": "Rock",
+    "about": "Eight strokes down, with weight on 2 and 4.",
+    "level": 2,
+    "beats": 4,
+    "steps": 2,
+    "strokes": "DDDDDDDD",
+    "accents": "  >   > ",
+    "slow": 55,
+    "tempo": 100
+  },
+  {
+    "id": "backbeat",
+    "name": "Backbeat with chucks",
+    "about": "On 2 and 4 the strings are damped: a click like a snare drum.",
+    "level": 3,
+    "beats": 4,
+    "steps": 2,
+    "strokes": "D-dUD-dU",
+    "accents": "  >   > ",
+    "slow": 55,
+    "tempo": 100
+  },
+  {
+    "id": "reggae",
+    "name": "Off-beats",
+    "about": "Short strokes on 2 and 4 only, as in reggae. The first beat stays empty.",
+    "level": 3,
+    "beats": 4,
+    "steps": 2,
+    "strokes": "--D---D-",
+    "accents": "        ",
+    "slow": 60,
+    "tempo": 80
+  },
+  {
+    "id": "sixteenths",
+    "name": "Sixteenths",
+    "about": "Four steps in a beat; the hand goes twice as fast as the foot.",
+    "level": 4,
+    "beats": 4,
+    "steps": 4,
+    "strokes": "D-DUD-DUD-DUD-DU",
+    "accents": "                ",
+    "slow": 45,
+    "tempo": 80
+  }
+]

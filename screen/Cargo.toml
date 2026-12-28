@@ -1,0 +1,20 @@
+# The unit's module page renderer as WebAssembly for the studio's unit screen (tools/build-wasm.mjs).
+[workspace]
+
+[package]
+name = "studio-screen"
+description = "WebAssembly wrapper around the unit's module page renderer"
+edition = "2021"
+license = "GPL-3.0-or-later"
+version = "0.1.0"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+ohfw-screen = { path = "../../../open-helixlt-firmware/host/crates/ohfw-screen" }
+
+[profile.release]
+opt-level = "s"
+lto = true
+panic = "abort"

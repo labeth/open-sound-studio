@@ -1,0 +1,1866 @@
+[
+  {
+    "screen": "presets, footswitches and snapshots",
+    "at": "presets",
+    "open": ["Start / button New preset"],
+    "lines": [
+      {
+        "control": "Footswitches and pedals / button Footswitch 1: {job}. Change",
+        "as": "Footswitches and pedals / button Footswitch 1: Free. Change",
+        "shows": [
+          "Footswitch 1",
+          "Footswitches and pedals / button Footswitch 1: Free. Change = open",
+          "Footswitches and pedals / menu Job of footswitch 1 = No job"
+        ]
+      },
+      {
+        "when": "footswitch 1 gets a job",
+        "open": ["Footswitches and pedals / option Job of footswitch 1: Tuner"],
+        "sends": {
+          "preset": {
+            "footswitches": [
+              {
+                "do": "tuner"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              }
+            ]
+          }
+        },
+        "shows": ["Footswitches and pedals / button Footswitch 1: Tuner. Change"]
+      },
+      {
+        "when": "footswitch 1 is free again",
+        "open": ["Footswitches and pedals / option Job of footswitch 1: No job"],
+        "sends": {
+          "preset": {
+            "footswitches": [
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              }
+            ]
+          }
+        },
+        "shows": ["Footswitches and pedals / button Press footswitch 1, Free = disabled"]
+      },
+      {
+        "control": "Footswitches and pedals / button Footswitch 2: {job}. Change",
+        "as": "Footswitches and pedals / button Footswitch 2: Free. Change",
+        "shows": [
+          "Footswitch 2",
+          "Footswitches and pedals / button Footswitch 2: Free. Change = open",
+          "Footswitches and pedals / menu Job of footswitch 2 = No job"
+        ]
+      },
+      {
+        "when": "footswitch 2 gets a job",
+        "open": ["Footswitches and pedals / option Job of footswitch 2: Next preset"],
+        "sends": {
+          "preset": {
+            "footswitches": [
+              {
+                "do": "none"
+              },
+              {
+                "do": "preset_up"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              }
+            ]
+          }
+        },
+        "shows": ["Footswitches and pedals / button Footswitch 2: Next preset. Change"]
+      },
+      {
+        "when": "footswitch 2 is free again",
+        "open": ["Footswitches and pedals / option Job of footswitch 2: No job"],
+        "sends": {
+          "preset": {
+            "footswitches": [
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              }
+            ]
+          }
+        },
+        "shows": ["Footswitches and pedals / button Press footswitch 2, Free = disabled"]
+      },
+      {
+        "control": "Footswitches and pedals / button Footswitch 3: {job}. Change",
+        "as": "Footswitches and pedals / button Footswitch 3: Free. Change",
+        "shows": [
+          "Footswitch 3",
+          "Footswitches and pedals / button Footswitch 3: Free. Change = open",
+          "Footswitches and pedals / menu Job of footswitch 3 = No job"
+        ]
+      },
+      {
+        "when": "footswitch 3 gets a job",
+        "open": ["Footswitches and pedals / option Job of footswitch 3: Previous preset"],
+        "sends": {
+          "preset": {
+            "footswitches": [
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "preset_down"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              }
+            ]
+          }
+        },
+        "shows": ["Footswitches and pedals / button Footswitch 3: Previous preset. Change"]
+      },
+      {
+        "when": "footswitch 3 is free again",
+        "open": ["Footswitches and pedals / option Job of footswitch 3: No job"],
+        "sends": {
+          "preset": {
+            "footswitches": [
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              }
+            ]
+          }
+        },
+        "shows": ["Footswitches and pedals / button Press footswitch 3, Free = disabled"]
+      },
+      {
+        "control": "Footswitches and pedals / button Footswitch 4: {job}. Change",
+        "as": "Footswitches and pedals / button Footswitch 4: Free. Change",
+        "shows": [
+          "Footswitch 4",
+          "Footswitches and pedals / button Footswitch 4: Free. Change = open",
+          "Footswitches and pedals / menu Job of footswitch 4 = No job"
+        ]
+      },
+      {
+        "when": "footswitch 4 gets a job",
+        "open": ["Footswitches and pedals / option Job of footswitch 4: Start or stop the drums"],
+        "sends": {
+          "preset": {
+            "footswitches": [
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "play"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              }
+            ]
+          }
+        },
+        "shows": ["Footswitches and pedals / button Footswitch 4: Start or stop the drums. Change"]
+      },
+      {
+        "when": "footswitch 4 is free again",
+        "open": ["Footswitches and pedals / option Job of footswitch 4: No job"],
+        "sends": {
+          "preset": {
+            "footswitches": [
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              }
+            ]
+          }
+        },
+        "shows": ["Footswitches and pedals / button Press footswitch 4, Free = disabled"]
+      },
+      {
+        "control": "Footswitches and pedals / button Footswitch 5: {job}. Change",
+        "as": "Footswitches and pedals / button Footswitch 5: Free. Change",
+        "shows": [
+          "Footswitch 5",
+          "Footswitches and pedals / button Footswitch 5: Free. Change = open",
+          "Footswitches and pedals / menu Job of footswitch 5 = No job"
+        ]
+      },
+      {
+        "when": "footswitch 5 gets a job",
+        "open": ["Footswitches and pedals / option Job of footswitch 5: Tap tempo"],
+        "sends": {
+          "preset": {
+            "footswitches": [
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "tap"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              }
+            ]
+          }
+        },
+        "shows": ["Footswitches and pedals / button Footswitch 5: Tap tempo. Change"]
+      },
+      {
+        "when": "footswitch 5 is free again",
+        "open": ["Footswitches and pedals / option Job of footswitch 5: No job"],
+        "sends": {
+          "preset": {
+            "footswitches": [
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              }
+            ]
+          }
+        },
+        "shows": ["Footswitches and pedals / button Press footswitch 5, Free = disabled"]
+      },
+      {
+        "control": "Footswitches and pedals / button Footswitch 7: {job}. Change",
+        "as": "Footswitches and pedals / button Footswitch 7: Free. Change",
+        "shows": [
+          "Footswitch 7",
+          "Footswitches and pedals / button Footswitch 7: Free. Change = open",
+          "Footswitches and pedals / menu Job of footswitch 7 = No job"
+        ]
+      },
+      {
+        "when": "footswitch 7 gets a job",
+        "open": ["Footswitches and pedals / option Job of footswitch 7: Next preset"],
+        "sends": {
+          "preset": {
+            "footswitches": [
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "preset_up"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              }
+            ]
+          }
+        },
+        "shows": ["Footswitches and pedals / button Footswitch 7: Next preset. Change"]
+      },
+      {
+        "when": "footswitch 7 is free again",
+        "open": ["Footswitches and pedals / option Job of footswitch 7: No job"],
+        "sends": {
+          "preset": {
+            "footswitches": [
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              }
+            ]
+          }
+        },
+        "shows": ["Footswitches and pedals / button Press footswitch 7, Free = disabled"]
+      },
+      {
+        "control": "Footswitches and pedals / button Footswitch 8: {job}. Change",
+        "as": "Footswitches and pedals / button Footswitch 8: Free. Change",
+        "shows": [
+          "Footswitch 8",
+          "Footswitches and pedals / button Footswitch 8: Free. Change = open",
+          "Footswitches and pedals / menu Job of footswitch 8 = No job"
+        ]
+      },
+      {
+        "when": "footswitch 8 gets a job",
+        "open": ["Footswitches and pedals / option Job of footswitch 8: Previous preset"],
+        "sends": {
+          "preset": {
+            "footswitches": [
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "preset_down"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              }
+            ]
+          }
+        },
+        "shows": ["Footswitches and pedals / button Footswitch 8: Previous preset. Change"]
+      },
+      {
+        "when": "footswitch 8 is free again",
+        "open": ["Footswitches and pedals / option Job of footswitch 8: No job"],
+        "sends": {
+          "preset": {
+            "footswitches": [
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              }
+            ]
+          }
+        },
+        "shows": ["Footswitches and pedals / button Press footswitch 8, Free = disabled"]
+      },
+      {
+        "control": "Footswitches and pedals / button Footswitch 9: {job}. Change",
+        "as": "Footswitches and pedals / button Footswitch 9: Free. Change",
+        "shows": [
+          "Footswitch 9",
+          "Footswitches and pedals / button Footswitch 9: Free. Change = open",
+          "Footswitches and pedals / menu Job of footswitch 9 = No job"
+        ]
+      },
+      {
+        "when": "footswitch 9 gets a job",
+        "open": ["Footswitches and pedals / option Job of footswitch 9: Start or stop the drums"],
+        "sends": {
+          "preset": {
+            "footswitches": [
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "play"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              }
+            ]
+          }
+        },
+        "shows": ["Footswitches and pedals / button Footswitch 9: Start or stop the drums. Change"]
+      },
+      {
+        "when": "footswitch 9 is free again",
+        "open": ["Footswitches and pedals / option Job of footswitch 9: No job"],
+        "sends": {
+          "preset": {
+            "footswitches": [
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              }
+            ]
+          }
+        },
+        "shows": ["Footswitches and pedals / button Press footswitch 9, Free = disabled"]
+      },
+      {
+        "control": "Footswitches and pedals / button Footswitch 10: {job}. Change",
+        "as": "Footswitches and pedals / button Footswitch 10: Free. Change",
+        "shows": [
+          "Footswitch 10",
+          "Footswitches and pedals / button Footswitch 10: Free. Change = open",
+          "Footswitches and pedals / menu Job of footswitch 10 = No job"
+        ]
+      },
+      {
+        "when": "footswitch 10 gets a job",
+        "open": ["Footswitches and pedals / option Job of footswitch 10: Tap tempo"],
+        "sends": {
+          "preset": {
+            "footswitches": [
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "tap"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              }
+            ]
+          }
+        },
+        "shows": ["Footswitches and pedals / button Footswitch 10: Tap tempo. Change"]
+      },
+      {
+        "when": "footswitch 10 is free again",
+        "open": ["Footswitches and pedals / option Job of footswitch 10: No job"],
+        "sends": {
+          "preset": {
+            "footswitches": [
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              }
+            ]
+          }
+        },
+        "shows": ["Footswitches and pedals / button Press footswitch 10, Free = disabled"]
+      },
+      {
+        "control": "Footswitches and pedals / button Footswitch 11: {job}. Change",
+        "as": "Footswitches and pedals / button Footswitch 11: Free. Change",
+        "shows": [
+          "Footswitch 11",
+          "Footswitches and pedals / button Footswitch 11: Free. Change = open",
+          "Footswitches and pedals / menu Job of footswitch 11 = No job"
+        ]
+      },
+      {
+        "when": "footswitch 11 gets a job",
+        "open": ["Footswitches and pedals / option Job of footswitch 11: Tuner"],
+        "sends": {
+          "preset": {
+            "footswitches": [
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "tuner"
+              },
+              {
+                "do": "none"
+              }
+            ]
+          }
+        },
+        "shows": ["Footswitches and pedals / button Footswitch 11: Tuner. Change"]
+      },
+      {
+        "when": "footswitch 11 is free again",
+        "open": ["Footswitches and pedals / option Job of footswitch 11: No job"],
+        "sends": {
+          "preset": {
+            "footswitches": [
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              }
+            ]
+          }
+        },
+        "shows": ["Footswitches and pedals / button Press footswitch 11, Free = disabled"]
+      },
+      {
+        "control": "Footswitches and pedals / menu Job of footswitch {n}",
+        "as": "Footswitches and pedals / menu Job of footswitch 11",
+        "do": "key ArrowDown",
+        "sends": {
+          "preset": {
+            "footswitches": [
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "tap"
+              },
+              {
+                "do": "none"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "control": "Footswitches and pedals / option Job of footswitch {n}: Tap tempo",
+        "as": "Footswitches and pedals / option Job of footswitch 11: Tap tempo",
+        "sends": {
+          "preset": {
+            "footswitches": [
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "tap"
+              },
+              {
+                "do": "none"
+              }
+            ]
+          }
+        },
+        "shows": ["Footswitches and pedals / button Press footswitch 11, Tap tempo = disabled"]
+      },
+      {
+        "control": "Footswitches and pedals / option Job of footswitch {n}: Tuner",
+        "as": "Footswitches and pedals / option Job of footswitch 11: Tuner",
+        "sends": {
+          "preset": {
+            "footswitches": [
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "tuner"
+              },
+              {
+                "do": "none"
+              }
+            ]
+          }
+        },
+        "shows": ["Footswitches and pedals / button Press footswitch 11, Tuner = disabled"]
+      },
+      {
+        "control": "Footswitches and pedals / option Job of footswitch {n}: Next preset",
+        "as": "Footswitches and pedals / option Job of footswitch 11: Next preset",
+        "sends": {
+          "preset": {
+            "footswitches": [
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "preset_up"
+              },
+              {
+                "do": "none"
+              }
+            ]
+          }
+        },
+        "shows": ["Footswitches and pedals / button Press footswitch 11, Next preset = disabled"]
+      },
+      {
+        "control": "Footswitches and pedals / option Job of footswitch {n}: Previous preset",
+        "as": "Footswitches and pedals / option Job of footswitch 11: Previous preset",
+        "sends": {
+          "preset": {
+            "footswitches": [
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "preset_down"
+              },
+              {
+                "do": "none"
+              }
+            ]
+          }
+        },
+        "shows": ["Footswitches and pedals / button Press footswitch 11, Previous preset = disabled"]
+      },
+      {
+        "control": "Footswitches and pedals / option Job of footswitch {n}: Start or stop the drums",
+        "as": "Footswitches and pedals / option Job of footswitch 11: Start or stop the drums",
+        "sends": {
+          "preset": {
+            "footswitches": [
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "play"
+              },
+              {
+                "do": "none"
+              }
+            ]
+          }
+        },
+        "shows": ["Footswitches and pedals / button Press footswitch 11, Start or stop the drums = disabled"]
+      },
+      {
+        "control": "Footswitches and pedals / option Job of footswitch {n}: No job",
+        "as": "Footswitches and pedals / option Job of footswitch 11: No job",
+        "sends": {
+          "preset": {
+            "footswitches": [
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "control": "Footswitches and pedals / option Job of footswitch {n}: Snapshot 1",
+        "as": "Footswitches and pedals / option Job of footswitch 11: Snapshot 1",
+        "sends": {
+          "preset": {
+            "footswitches": [
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "snapshot",
+                "n": 0
+              },
+              {
+                "do": "none"
+              }
+            ]
+          }
+        },
+        "shows": ["Footswitches and pedals / button Footswitch 11: Snapshot 1. Change"]
+      },
+      {
+        "control": "Footswitches and pedals / option Job of footswitch {n}: Snapshot 2",
+        "as": "Footswitches and pedals / option Job of footswitch 11: Snapshot 2",
+        "sends": {
+          "preset": {
+            "footswitches": [
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "snapshot",
+                "n": 1
+              },
+              {
+                "do": "none"
+              }
+            ]
+          }
+        },
+        "shows": ["Footswitches and pedals / button Footswitch 11: Snapshot 2. Change"]
+      },
+      {
+        "control": "Footswitches and pedals / option Job of footswitch {n}: Snapshot 3",
+        "as": "Footswitches and pedals / option Job of footswitch 11: Snapshot 3",
+        "sends": {
+          "preset": {
+            "footswitches": [
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "snapshot",
+                "n": 2
+              },
+              {
+                "do": "none"
+              }
+            ]
+          }
+        },
+        "shows": ["Footswitches and pedals / button Footswitch 11: Snapshot 3. Change"]
+      },
+      {
+        "control": "Footswitches and pedals / option Job of footswitch {n}: Snapshot 4",
+        "as": "Footswitches and pedals / option Job of footswitch 11: Snapshot 4",
+        "sends": {
+          "preset": {
+            "footswitches": [
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "snapshot",
+                "n": 3
+              },
+              {
+                "do": "none"
+              }
+            ]
+          }
+        },
+        "shows": ["Footswitches and pedals / button Footswitch 11: Snapshot 4. Change"]
+      },
+      {
+        "control": "Footswitches and pedals / option Job of footswitch {n}: Snapshot 5",
+        "as": "Footswitches and pedals / option Job of footswitch 11: Snapshot 5",
+        "sends": {
+          "preset": {
+            "footswitches": [
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "snapshot",
+                "n": 4
+              },
+              {
+                "do": "none"
+              }
+            ]
+          }
+        },
+        "shows": ["Footswitches and pedals / button Footswitch 11: Snapshot 5. Change"]
+      },
+      {
+        "control": "Footswitches and pedals / option Job of footswitch {n}: Snapshot 6",
+        "as": "Footswitches and pedals / option Job of footswitch 11: Snapshot 6",
+        "sends": {
+          "preset": {
+            "footswitches": [
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "snapshot",
+                "n": 5
+              },
+              {
+                "do": "none"
+              }
+            ]
+          }
+        },
+        "shows": ["Footswitches and pedals / button Footswitch 11: Snapshot 6. Change"]
+      },
+      {
+        "control": "Footswitches and pedals / option Job of footswitch {n}: Snapshot 7",
+        "as": "Footswitches and pedals / option Job of footswitch 11: Snapshot 7",
+        "sends": {
+          "preset": {
+            "footswitches": [
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "snapshot",
+                "n": 6
+              },
+              {
+                "do": "none"
+              }
+            ]
+          }
+        },
+        "shows": ["Footswitches and pedals / button Footswitch 11: Snapshot 7. Change"]
+      },
+      {
+        "control": "Footswitches and pedals / option Job of footswitch {n}: Snapshot 8",
+        "as": "Footswitches and pedals / option Job of footswitch 11: Snapshot 8",
+        "sends": {
+          "preset": {
+            "footswitches": [
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "none"
+              },
+              {
+                "do": "snapshot",
+                "n": 7
+              },
+              {
+                "do": "none"
+              }
+            ]
+          }
+        },
+        "shows": ["Footswitches and pedals / button Footswitch 11: Snapshot 8. Change"]
+      },
+      {
+        "control": "Footswitches and pedals / button Press footswitch {n}, {job}",
+        "as": "Footswitches and pedals / button Press footswitch 11, Snapshot 8",
+        "sends": {
+          "preset": {
+            "snapshot": 7
+          }
+        },
+        "shows": ["Snapshots / button 8 Snapshot 8 = pressed"]
+      },
+      {
+        "control": "Footswitches and pedals / button Back to the pedals",
+        "shows": [
+          "Footswitches and pedals / menu Moves = Nothing",
+          "no Footswitches and pedals / menu Job of footswitch 11",
+          "Pedal / button Pedal 1 = pressed"
+        ]
+      },
+      {
+        "when": "two footswitches belong to the unit",
+        "shows": [
+          "Mode",
+          "Tap / Tuner",
+          "Footswitches and pedals / button Press footswitch 6, Mode = disabled",
+          "Footswitches and pedals / button Press footswitch 12, Tap / Tuner = disabled"
+        ]
+      },
+      {
+        "control": "Snapshots / button 7 {name}",
+        "as": "Snapshots / button 7 Free",
+        "sends": {
+          "preset": {
+            "snapshot": 6
+          }
+        },
+        "shows": ["Snapshots / button 7 Snapshot 7 = pressed", "Snapshots / button 8 Snapshot 8 = not pressed"]
+      },
+      {
+        "control": "Snapshots / button 6 {name}",
+        "as": "Snapshots / button 6 Free",
+        "sends": {
+          "preset": {
+            "snapshot": 5
+          }
+        },
+        "shows": ["Snapshots / button 6 Snapshot 6 = pressed", "Snapshots / button 8 Snapshot 8 = not pressed"]
+      },
+      {
+        "control": "Snapshots / button 5 {name}",
+        "as": "Snapshots / button 5 Free",
+        "sends": {
+          "preset": {
+            "snapshot": 4
+          }
+        },
+        "shows": ["Snapshots / button 5 Snapshot 5 = pressed", "Snapshots / button 8 Snapshot 8 = not pressed"]
+      },
+      {
+        "control": "Snapshots / button 4 {name}",
+        "as": "Snapshots / button 4 Free",
+        "sends": {
+          "preset": {
+            "snapshot": 3
+          }
+        },
+        "shows": ["Snapshots / button 4 Snapshot 4 = pressed", "Snapshots / button 8 Snapshot 8 = not pressed"]
+      },
+      {
+        "control": "Snapshots / button 3 {name}",
+        "as": "Snapshots / button 3 Free",
+        "sends": {
+          "preset": {
+            "snapshot": 2
+          }
+        },
+        "shows": ["Snapshots / button 3 Snapshot 3 = pressed", "Snapshots / button 8 Snapshot 8 = not pressed"]
+      },
+      {
+        "control": "Snapshots / button 2 {name}",
+        "as": "Snapshots / button 2 Free",
+        "sends": {
+          "preset": {
+            "snapshot": 1
+          }
+        },
+        "shows": ["Snapshots / button 2 Snapshot 2 = pressed", "Snapshots / button 8 Snapshot 8 = not pressed"]
+      },
+      {
+        "control": "Snapshots / button 1 {name}",
+        "as": "Snapshots / button 1 Snapshot 1",
+        "sends": {
+          "preset": {
+            "snapshot": 0
+          }
+        },
+        "shows": ["Snapshots / button 1 Snapshot 1 = pressed", "Snapshots / button 8 Snapshot 8 = not pressed"]
+      },
+      {
+        "control": "Snapshots / button 8 {name}",
+        "as": "Snapshots / button 8 Snapshot 8",
+        "sends": {
+          "preset": {
+            "snapshot": 7
+          }
+        }
+      },
+      {
+        "control": "Snapshots / button Rename this snapshot",
+        "shows": ["Snapshots / text Snapshot name = Snapshot 8"]
+      },
+      {
+        "control": "Snapshots / text Snapshot name",
+        "do": "type Solo",
+        "shows": ["Snapshots / button 8 Solo = pressed", "no Snapshots / text Snapshot name"]
+      }
+    ]
+  }
+]

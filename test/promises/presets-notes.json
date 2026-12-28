@@ -1,0 +1,34 @@
+[
+  {
+    "screen": "presets, notes of a guitar",
+    "at": "presets",
+    "open": [
+      "Start / button New preset",
+      "Signal chain / button Add a sound at place 1",
+      "Add a sound / button Guitar to MIDI Plays any instrument from a guitar or bass, one note at a time. Unfinished: about 14 extra notes for 100 played in scales on an electric guitar; in music with chords about every third note starts wrong \u2013"
+    ],
+    "lines": [
+      {
+        "when": "the notes go nowhere",
+        "open": ["Listen bar / button Play"],
+        "shows": ["Listen bar / menu Source = Guitar lead", "No part plays these notes."]
+      },
+      {
+        "control": "Why it is quiet / button Play them on Keys",
+        "sends": {
+          "preset": {
+            "midi_source": {
+              "plays": "keys",
+              "channel": 0
+            }
+          }
+        },
+        "shows": ["Notes play / button Keys = pressed", "No part plays these notes: the keys part has no sound yet."]
+      },
+      {
+        "control": "Why it is quiet / button Go to Keys",
+        "shows": ["Part / button Keys = pressed", "no Why it is quiet / button Go to Keys"]
+      }
+    ]
+  }
+]

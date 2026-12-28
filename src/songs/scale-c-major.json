@@ -1,0 +1,63 @@
+{
+  "format": 1,
+  "arrangement": "open-helixlt contributors",
+  "license": "GPL-3.0-or-later",
+  "origin": "Exercise",
+  "title": "C major, up and down",
+  "key": "C",
+  "tempo": 80,
+  "beats": 4,
+  "chords": [],
+  "sections": [["Up", 0, 2], ["Down", 2, 4]],
+  "fingers": {},
+  "parts": [
+    {
+      "id": "tune",
+      "name": "One octave",
+      "instrument": "guitar",
+      "level": 1,
+      "events": [
+        [0, 1, "x3xxxx"],
+        [1, 1, "xx0xxx"],
+        [2, 1, "xx2xxx"],
+        [3, 1, "xx3xxx"],
+        [4, 1, "xxx0xx"],
+        [5, 1, "xxx2xx"],
+        [6, 1, "xxxx0x"],
+        [7, 1, "xxxx1x"],
+        [8, 1, "xxxx1x"],
+        [9, 1, "xxxx0x"],
+        [10, 1, "xxx2xx"],
+        [11, 1, "xxx0xx"],
+        [12, 1, "xx3xxx"],
+        [13, 1, "xx2xxx"],
+        [14, 1, "xx0xxx"],
+        [15, 1, "x3xxxx"]
+      ]
+    },
+    {
+      "id": "keys",
+      "name": "Right hand",
+      "instrument": "keys",
+      "level": 1,
+      "events": [
+        [0, 1, "R1", "C4"],
+        [1, 1, "R2", "D4"],
+        [2, 1, "R3", "E4"],
+        [3, 1, "R1", "F4"],
+        [4, 1, "R2", "G4"],
+        [5, 1, "R3", "A4"],
+        [6, 1, "R4", "B4"],
+        [7, 1, "R5", "C5"],
+        [8, 1, "R5", "C5"],
+        [9, 1, "R4", "B4"],
+        [10, 1, "R3", "A4"],
+        [11, 1, "R2", "G4"],
+        [12, 1, "R1", "F4"],
+        [13, 1, "R3", "E4"],
+        [14, 1, "R2", "D4"],
+        [15, 1, "R1", "C4"]
+      ]
+    }
+  ]
+}

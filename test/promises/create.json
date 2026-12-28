@@ -1,0 +1,670 @@
+[
+  {
+    "screen": "create, a sound of each kind",
+    "at": "create",
+    "lines": [
+      {
+        "control": "Page / button Drive",
+        "open": ["Page / summary Begin with a sound of a certain kind (for those who write code)"],
+        "shows": [
+          "Page / button New Drive",
+          "Faust, kept here",
+          "Code / textbox Faust source = {}helix_class \"drive\"{}"
+        ]
+      },
+      {
+        "control": "Page / button Amp",
+        "open": [
+          "Page / button Close this sound",
+          "Page / summary Begin with a sound of a certain kind (for those who write code)"
+        ],
+        "shows": ["Page / button New Amp", "Faust, kept here", "Code / textbox Faust source = {}helix_class \"amp\"{}"]
+      },
+      {
+        "control": "Page / button Cabinet",
+        "open": [
+          "Page / button Close this sound",
+          "Page / summary Begin with a sound of a certain kind (for those who write code)"
+        ],
+        "shows": ["Page / button New Cab", "Faust, kept here", "Code / textbox Faust source = {}helix_class \"cab\"{}"]
+      },
+      {
+        "control": "Page / button Dynamics",
+        "open": [
+          "Page / button Close this sound",
+          "Page / summary Begin with a sound of a certain kind (for those who write code)"
+        ],
+        "shows": [
+          "Page / button New Compressor",
+          "Faust, kept here",
+          "Code / textbox Faust source = {}helix_class \"dynamics\"{}"
+        ]
+      },
+      {
+        "control": "Page / button EQ and filter",
+        "open": [
+          "Page / button Close this sound",
+          "Page / summary Begin with a sound of a certain kind (for those who write code)"
+        ],
+        "shows": ["Page / button New EQ", "Faust, kept here", "Code / textbox Faust source = {}helix_class \"eq\"{}"]
+      },
+      {
+        "control": "Page / button Modulation",
+        "open": [
+          "Page / button Close this sound",
+          "Page / summary Begin with a sound of a certain kind (for those who write code)"
+        ],
+        "shows": [
+          "Page / button New Tremolo",
+          "Faust, kept here",
+          "Code / textbox Faust source = {}helix_class \"modulation\"{}"
+        ]
+      },
+      {
+        "control": "Page / button Delay",
+        "open": [
+          "Page / button Close this sound",
+          "Page / summary Begin with a sound of a certain kind (for those who write code)"
+        ],
+        "shows": [
+          "Page / button New Delay",
+          "Faust, kept here",
+          "Code / textbox Faust source = {}helix_class \"delay\"{}"
+        ]
+      },
+      {
+        "control": "Page / button Reverb",
+        "open": [
+          "Page / button Close this sound",
+          "Page / summary Begin with a sound of a certain kind (for those who write code)"
+        ],
+        "shows": [
+          "Page / button New Reverb",
+          "Faust, kept here",
+          "Code / textbox Faust source = {}helix_class \"reverb\"{}"
+        ]
+      },
+      {
+        "control": "Page / button Pitch",
+        "open": [
+          "Page / button Close this sound",
+          "Page / summary Begin with a sound of a certain kind (for those who write code)"
+        ],
+        "shows": [
+          "Page / button New Octaver",
+          "Faust, kept here",
+          "Code / textbox Faust source = {}helix_class \"pitch\"{}"
+        ]
+      },
+      {
+        "control": "Page / button Synth",
+        "open": [
+          "Page / button Close this sound",
+          "Page / summary Begin with a sound of a certain kind (for those who write code)"
+        ],
+        "shows": [
+          "Page / button New Synth",
+          "Faust, kept here",
+          "Code / textbox Faust source = {}helix_class \"synth\"{}"
+        ]
+      },
+      {
+        "control": "Page / button Keys",
+        "open": [
+          "Page / button Close this sound",
+          "Page / summary Begin with a sound of a certain kind (for those who write code)"
+        ],
+        "shows": [
+          "Page / button New Keys",
+          "Faust, kept here",
+          "Code / textbox Faust source = {}helix_class \"keys\"{}"
+        ]
+      },
+      {
+        "control": "Page / button Drums",
+        "open": [
+          "Page / button Close this sound",
+          "Page / summary Begin with a sound of a certain kind (for those who write code)"
+        ],
+        "shows": [
+          "Page / button New Drum Kit",
+          "Faust, kept here",
+          "Code / textbox Faust source = {}helix_class \"drums\"{}"
+        ]
+      },
+      {
+        "control": "Page / button Utility",
+        "open": [
+          "Page / button Close this sound",
+          "Page / summary Begin with a sound of a certain kind (for those who write code)"
+        ],
+        "shows": [
+          "Page / button New Utility",
+          "Faust, kept here",
+          "Code / textbox Faust source = {}helix_class \"utility\"{}"
+        ]
+      },
+      {
+        "control": "Page / button MIDI",
+        "open": [
+          "Page / button Close this sound",
+          "Page / summary Begin with a sound of a certain kind (for those who write code)"
+        ],
+        "shows": [
+          "Page / button New Guitar to MIDI",
+          "C, kept here",
+          "Code / textbox C source = {}helix_class \"midi\"{}"
+        ]
+      },
+      {
+        "control": "Code / textbox C source",
+        "do": "look"
+      },
+      {
+        "control": "Code / textbox Control panel description",
+        "open": ["File / button Control panel"],
+        "do": "look"
+      },
+      {
+        "control": "File / button Control panel",
+        "shows": ["File / button Control panel = pressed", "Code / textbox Control panel description = {}Sensitivity{}"]
+      },
+      {
+        "control": "File / button Program",
+        "shows": ["File / button Program = pressed", "Code / textbox C source = {}"]
+      },
+      {
+        "control": "Page / button Close this sound",
+        "sends": {
+          "at": "#/create"
+        },
+        "shows": ["What do you want to make?", "My sounds"]
+      }
+    ],
+    "changing": ["Compiling…"]
+  },
+  {
+    "screen": "create, about the sound",
+    "at": "create",
+    "open": ["Page / summary Begin with a sound of a certain kind (for those who write code)", "Page / button Drive"],
+    "lines": [
+      {
+        "when": "a drive is open",
+        "shows": ["Page / button New Drive", "Faust, kept here", "Works. Compiled in {n} ms"]
+      },
+      {
+        "control": "Page / button Save",
+        "sends": {
+          "sounds": [
+            {
+              "title": "New Drive",
+              "cls": "drive"
+            }
+          ]
+        },
+        "shows": ["Saved to My sounds", "Faust, in My sounds", "Page / button Save = disabled"]
+      },
+      {
+        "control": "Notices / button Dismiss",
+        "shows": ["no Saved to My sounds"]
+      },
+      {
+        "control": "Page / button {name}",
+        "as": "Page / button New Drive",
+        "shows": [
+          "About this sound",
+          "About this sound / text Name = New Drive",
+          "About this sound / menu Kind = Drive"
+        ]
+      },
+      {
+        "control": "About this sound / summary For sharing: maker, version, tags, licence",
+        "shows": ["About this sound / text Made by = me", "About this sound / text Version = 1.0.0"]
+      },
+      {
+        "control": "About this sound / text Name",
+        "do": "type Red Box",
+        "shows": ["About this sound / text Name = Red Box"]
+      },
+      {
+        "control": "About this sound / text Made by",
+        "do": "type Ada",
+        "shows": ["About this sound / text Made by = Ada"]
+      },
+      {
+        "control": "About this sound / text Version",
+        "do": "type 2.1.0",
+        "shows": ["About this sound / text Version = 2.1.0"]
+      },
+      {
+        "control": "About this sound / text Tags, with commas",
+        "do": "type one,two",
+        "shows": ["About this sound / text Tags, with commas = one,two"]
+      },
+      {
+        "control": "About this sound / text Licence (SPDX)",
+        "do": "type MIT",
+        "shows": ["About this sound / text Licence (SPDX) = MIT"]
+      },
+      {
+        "control": "About this sound / text Description",
+        "do": "type Loud",
+        "shows": ["About this sound / text Description = Loud"]
+      },
+      {
+        "control": "About this sound / text Module name: stays the same in every version, so that presets find it",
+        "do": "type org.ada.red",
+        "shows": [
+          "About this sound / text Module name: stays the same in every version, so that presets find it = org.ada.red"
+        ]
+      },
+      {
+        "control": "About this sound / button Apply",
+        "sends": {},
+        "shows": [
+          "Red Box",
+          "no About this sound / button Close",
+          "Code / textbox Faust source = {}declare name \"Red Box\"{}",
+          "Code / textbox Faust source = {}declare author \"Ada\"{}",
+          "Code / textbox Faust source = {}declare version \"2.1.0\"{}",
+          "Code / textbox Faust source = {}declare tags \"one,two\"{}",
+          "Code / textbox Faust source = {}declare license \"MIT\"{}",
+          "Code / textbox Faust source = {}declare description \"Loud\"{}",
+          "Code / textbox Faust source = {}declare helix_module \"org.ada.red\"{}"
+        ]
+      },
+      {
+        "when": "a version that is none",
+        "open": [
+          "Page / button Red Box",
+          "About this sound / summary For sharing: maker, version, tags, licence",
+          "About this sound / text Version :: type 2"
+        ],
+        "shows": ["A version has three numbers, such as 1.2.0.", "About this sound / button Apply = disabled"]
+      },
+      {
+        "control": "About this sound / button Cancel",
+        "shows": ["no About this sound / button Close", "Code / textbox Faust source = {}declare version \"2.1.0\"{}"]
+      },
+      {
+        "control": "About this sound / button Close",
+        "open": ["Page / button Red Box"],
+        "shows": ["no About this sound / button Close"]
+      },
+      {
+        "control": "About this sound / menu Kind",
+        "open": ["Page / button Red Box"],
+        "do": "look"
+      },
+      {
+        "control": "About this sound / menu Room on the unit",
+        "open": ["About this sound / summary For sharing: maker, version, tags, licence"],
+        "do": "look"
+      },
+      {
+        "when": "nothing is changed",
+        "open": ["About this sound / button Cancel"],
+        "shows": ["no About this sound / button Close"]
+      },
+      {
+        "control": "About this sound / option Kind: Drive",
+        "open": ["Page / button Red Box"],
+        "do": "confirm About this sound / button Apply",
+        "shows": ["Code / textbox Faust source = {}declare helix_class \"drive\"{}"]
+      },
+      {
+        "control": "About this sound / option Kind: Amp",
+        "open": ["Page / button Red Box"],
+        "do": "confirm About this sound / button Apply",
+        "shows": ["Code / textbox Faust source = {}declare helix_class \"amp\"{}"]
+      },
+      {
+        "control": "About this sound / option Kind: Cabinet",
+        "open": ["Page / button Red Box"],
+        "do": "confirm About this sound / button Apply",
+        "shows": ["Code / textbox Faust source = {}declare helix_class \"cab\"{}"]
+      },
+      {
+        "control": "About this sound / option Kind: Dynamics",
+        "open": ["Page / button Red Box"],
+        "do": "confirm About this sound / button Apply",
+        "shows": ["Code / textbox Faust source = {}declare helix_class \"dynamics\"{}"]
+      },
+      {
+        "control": "About this sound / option Kind: EQ and filter",
+        "open": ["Page / button Red Box"],
+        "do": "confirm About this sound / button Apply",
+        "shows": ["Code / textbox Faust source = {}declare helix_class \"eq\"{}"]
+      },
+      {
+        "control": "About this sound / option Kind: Modulation",
+        "open": ["Page / button Red Box"],
+        "do": "confirm About this sound / button Apply",
+        "shows": ["Code / textbox Faust source = {}declare helix_class \"modulation\"{}"]
+      },
+      {
+        "control": "About this sound / option Kind: Delay",
+        "open": ["Page / button Red Box"],
+        "do": "confirm About this sound / button Apply",
+        "shows": ["Code / textbox Faust source = {}declare helix_class \"delay\"{}"]
+      },
+      {
+        "control": "About this sound / option Kind: Reverb",
+        "open": ["Page / button Red Box"],
+        "do": "confirm About this sound / button Apply",
+        "shows": ["Code / textbox Faust source = {}declare helix_class \"reverb\"{}"]
+      },
+      {
+        "control": "About this sound / option Kind: Pitch",
+        "open": ["Page / button Red Box"],
+        "do": "confirm About this sound / button Apply",
+        "shows": ["Code / textbox Faust source = {}declare helix_class \"pitch\"{}"]
+      },
+      {
+        "control": "About this sound / option Kind: Synth",
+        "open": ["Page / button Red Box"],
+        "do": "confirm About this sound / button Apply",
+        "shows": ["Code / textbox Faust source = {}declare helix_class \"synth\"{}"]
+      },
+      {
+        "control": "About this sound / option Kind: Keys",
+        "open": ["Page / button Red Box"],
+        "do": "confirm About this sound / button Apply",
+        "shows": ["Code / textbox Faust source = {}declare helix_class \"keys\"{}"]
+      },
+      {
+        "control": "About this sound / option Kind: Drums",
+        "open": ["Page / button Red Box"],
+        "do": "confirm About this sound / button Apply",
+        "shows": ["Code / textbox Faust source = {}declare helix_class \"drums\"{}"]
+      },
+      {
+        "control": "About this sound / option Kind: Utility",
+        "open": ["Page / button Red Box"],
+        "do": "confirm About this sound / button Apply",
+        "shows": ["Code / textbox Faust source = {}declare helix_class \"utility\"{}"]
+      },
+      {
+        "control": "About this sound / option Kind: MIDI",
+        "open": ["Page / button Red Box"],
+        "do": "confirm About this sound / button Apply",
+        "shows": ["Code / textbox Faust source = {}declare helix_class \"midi\"{}"]
+      },
+      {
+        "control": "About this sound / option Room on the unit: Large: has one of the two DSPs for itself",
+        "open": ["Page / button Red Box", "About this sound / summary For sharing: maker, version, tags, licence"],
+        "do": "confirm About this sound / button Apply",
+        "shows": ["Code / textbox Faust source = {}declare helix_size \"large\"{}"]
+      },
+      {
+        "control": "About this sound / option Room on the unit: Whole unit: uses both DSPs, nothing runs beside it",
+        "open": ["Page / button Red Box", "About this sound / summary For sharing: maker, version, tags, licence"],
+        "do": "confirm About this sound / button Apply",
+        "shows": ["Code / textbox Faust source = {}declare helix_size \"unit\"{}"]
+      },
+      {
+        "control": "About this sound / option Room on the unit: Normal: shares a DSP with other sounds",
+        "open": ["Page / button Red Box", "About this sound / summary For sharing: maker, version, tags, licence"],
+        "do": "confirm About this sound / button Apply",
+        "shows": ["Code / textbox Faust source = {}declare helix_size \"normal\"{}"]
+      },
+      {
+        "control": "Notices / button Change the name",
+        "open": ["Page / button Save"],
+        "shows": ["About this sound", "About this sound / text Name = Red Box"]
+      }
+    ]
+  },
+  {
+    "screen": "create, the sound",
+    "at": "create",
+    "open": [
+      "Page / summary Begin with a sound of a certain kind (for those who write code)",
+      "Page / button Drive",
+      "Listen bar / button Play"
+    ],
+    "lines": [
+      {
+        "control": "View / button Unit screen",
+        "shows": [
+          "View / button Unit screen = pressed",
+          "Page 1 of 1",
+          "Sound / button Page back = disabled",
+          "Sound / button Page on = disabled"
+        ]
+      },
+      {
+        "control": "Sound / slider Knob {n}: {control}",
+        "as": "Sound / slider Knob 1: Drive",
+        "do": "key End",
+        "sends": {
+          "sound": {
+            "m": "param",
+            "node": 0,
+            "i": 0
+          }
+        },
+        "shows": ["Top / button Undo: Set Drive"]
+      },
+      {
+        "control": "Sound / button Page back",
+        "do": "look"
+      },
+      {
+        "control": "Sound / button Page on",
+        "do": "look"
+      },
+      {
+        "control": "View / button Controls",
+        "shows": ["View / button Controls = pressed"]
+      },
+      {
+        "control": "Sound / button Knobs back to start",
+        "shows": ["Sound / button Knobs back to start = disabled", "Top / button Undo: Put all knobs back to start"]
+      },
+      {
+        "control": "Scope view / button Wave",
+        "shows": ["Scope view / button Wave = pressed"]
+      },
+      {
+        "control": "Scope view / button Spectrum",
+        "shows": ["Scope view / button Spectrum = pressed"]
+      },
+      {
+        "control": "Compare / button Keep to compare",
+        "shows": [
+          "Compare / button Kept",
+          "Compare / button Forget the kept one",
+          "Sound / button Go back to the kept one"
+        ]
+      },
+      {
+        "control": "Compare / button Kept",
+        "sends": {
+          "sound": {
+            "m": "side",
+            "side": 1
+          }
+        },
+        "shows": ["Compare / button Kept = pressed", "Compare / button Now = not pressed"]
+      },
+      {
+        "control": "Compare / button Now",
+        "sends": {
+          "sound": {
+            "m": "side",
+            "side": 0
+          }
+        },
+        "shows": ["Compare / button Now = pressed", "Compare / button Kept = not pressed"]
+      },
+      {
+        "control": "Sound / button Go back to the kept one",
+        "shows": ["Top / button Undo: Go back to the kept one"]
+      },
+      {
+        "control": "Compare / button Forget the kept one",
+        "shows": ["no Compare / button Kept", "Compare / button Keep to compare"]
+      },
+      {
+        "control": "Page / separator Width of the code",
+        "do": "key ArrowRight",
+        "sends": {
+          "keeps": {
+            "split": "44"
+          }
+        },
+        "shows": ["Page / separator Width of the code = 44"]
+      },
+      {
+        "control": "Page / button More",
+        "shows": ["Page / button More = open", "Menu / menuitem New sound"]
+      },
+      {
+        "control": "Menu / menuitem Save the source (.dsp)",
+        "shows": ["no Menu / menuitem New sound"]
+      },
+      {
+        "control": "Menu / menuitem New sound",
+        "open": ["Page / button More"],
+        "shows": ["New sound"]
+      },
+      {
+        "control": "Menu / menuitem Share as a file",
+        "open": ["New sound / button Close", "Page / button More"],
+        "shows": ["Share New Drive", "Share New Drive / checkbox Include the source code = on"]
+      },
+      {
+        "control": "Share New Drive / button {answer}",
+        "as": "Share New Drive / button Cancel",
+        "shows": ["no Share New Drive / button Close"]
+      },
+      {
+        "control": "Share New Drive / checkbox Include the source code",
+        "open": ["Page / button More", "Menu / menuitem Share as a file"],
+        "shows": ["The source code will be missing"]
+      }
+    ],
+    "changing": ["Press play to see the signal"]
+  },
+  {
+    "screen": "create, a mistake",
+    "at": "create",
+    "open": ["Page / summary Begin with a sound of a certain kind (for those who write code)", "Page / button Drive"],
+    "lines": [
+      {
+        "when": "it works at first",
+        "shows": ["Works. Compiled in {n} ms"]
+      },
+      {
+        "control": "Code / textbox Faust source",
+        "do": "write process = nosuch;",
+        "shows": [
+          "Code / button nosuch is not defined. Check the spelling, or the prefix of the library (fi. for filters, os. for oscillators). Line 1",
+          "Page / button Add to unit = disabled",
+          "Last version that worked"
+        ]
+      },
+      {
+        "control": "Code / button {problem} Line {n}",
+        "as": "Code / button nosuch is not defined. Check the spelling, or the prefix of the library (fi. for filters, os. for oscillators). Line 1",
+        "do": "look"
+      },
+      {
+        "when": "a sound that does not compile is not stored",
+        "open": ["Page / button Save"],
+        "sends": {
+          "sounds": []
+        },
+        "shows": ["Fix the errors first: a sound is stored when it compiles."]
+      },
+      {
+        "when": "nor when it is closed",
+        "open": ["Page / button Close this sound"],
+        "sends": {
+          "sounds": []
+        },
+        "shows": ["Closed without being stored, because it does not compile."]
+      },
+      {
+        "control": "Notices / button Open again",
+        "shows": ["Code / textbox Faust source = process = nosuch;"]
+      },
+      {
+        "when": "closed again, it is offered among the texts that are not stored",
+        "open": ["Page / button Close this sound"],
+        "shows": ["Not stored yet", "Page / button Delete the text of Untitled"]
+      },
+      {
+        "control": "Page / button Delete the text of Untitled",
+        "shows": ["Top / button Undo: Delete the text of Untitled"]
+      }
+    ]
+  },
+  {
+    "screen": "create, a sound without numbers",
+    "at": "create",
+    "open": [
+      "Page / summary Begin with a sound of a certain kind (for those who write code)",
+      "Page / button Drive",
+      "Code / textbox Faust source :: write declare helix_class \"drive\"; process = _ + log(1 - 2 * ((1 : + ~ _) > 96000));",
+      "Listen bar / button Play"
+    ],
+    "lines": [
+      {
+        "when": "a sound that goes wrong while it plays",
+        "shows": [
+          "The sound was stopped",
+          "This sound got out of control and was stopped. It made values that are not numbers. In a sound of your own, look for a division by zero or a filter that is not stable."
+        ]
+      },
+      {
+        "control": "Notices / button Start again",
+        "sends": {
+          "sound": {
+            "m": "play",
+            "on": true
+          }
+        },
+        "shows": ["The sound was stopped"]
+      }
+    ]
+  },
+  {
+    "screen": "create, building",
+    "at": "create",
+    "open": ["Page / summary Begin with a sound of a certain kind (for those who write code)", "Page / button Utility"],
+    "lines": [
+      {
+        "control": "Page / button Check the size",
+        "shows": ["{n}%"]
+      },
+      {
+        "control": "Page / button Add to unit",
+        "sends": {
+          "unit": {
+            "sounds": ["org.player.utility.new-utility 1.0.0"]
+          }
+        },
+        "shows": ["Added New Utility to the unit", "Page / button Update on unit"]
+      },
+      {
+        "control": "Page / button Update on unit",
+        "do": "look"
+      },
+      {
+        "control": "Menu / menuitem Build without limits, as experimental",
+        "open": ["Page / button More"],
+        "shows": ["Experimental"]
+      }
+    ],
+    "changing": [
+      "Preparing, {n} s",
+      "Building, {n} s",
+      "Measuring it, {n}%",
+      "Building{}",
+      "Measuring{}",
+      "Sending, {n}%"
+    ]
+  }
+]

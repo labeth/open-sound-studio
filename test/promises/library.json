@@ -1,0 +1,1189 @@
+[
+  {
+    "screen": "library, filters and list",
+    "at": "library",
+    "files": ["boost.ohx"],
+    "lines": [
+      {
+        "control": "Sounds / row {sound}",
+        "as": "Sounds / row Barking Lead",
+        "shows": [
+          "Sounds / row Barking Lead = selected",
+          "Sounds / row Buzz Distortion = #1",
+          "Barking Lead",
+          "Selected sound / button Play Barking Lead",
+          "Mono in, mono out",
+          "Not measured yet"
+        ]
+      },
+      {
+        "control": "Filter / button Drive {n}",
+        "as": "Filter / button Drive 1",
+        "shows": ["Filter / button Drive 1 = pressed", "Sounds / row Buzz Distortion", "Sounds / grid 1 sounds"]
+      },
+      {
+        "control": "Filter / button Amp {n}",
+        "as": "Filter / button Amp 2",
+        "shows": ["Filter / button Amp 2 = pressed", "Sounds / row Barking Lead", "Sounds / grid 2 sounds"]
+      },
+      {
+        "control": "Filter / button Cabinet {n}",
+        "as": "Filter / button Cabinet 1",
+        "shows": ["Filter / button Cabinet 1 = pressed", "Sounds / row Your Cabinet", "Sounds / grid 1 sounds"]
+      },
+      {
+        "control": "Filter / button Dynamics {n}",
+        "as": "Filter / button Dynamics 0",
+        "shows": ["Filter / button Dynamics 0 = pressed", "No sound matches", "Nothing here has all of these filters."]
+      },
+      {
+        "control": "Filter / button EQ and filter {n}",
+        "as": "Filter / button EQ and filter 0",
+        "shows": [
+          "Filter / button EQ and filter 0 = pressed",
+          "No sound matches",
+          "Nothing here has all of these filters."
+        ]
+      },
+      {
+        "control": "Filter / button Modulation {n}",
+        "as": "Filter / button Modulation 0",
+        "shows": [
+          "Filter / button Modulation 0 = pressed",
+          "No sound matches",
+          "Nothing here has all of these filters."
+        ]
+      },
+      {
+        "control": "Filter / button Delay {n}",
+        "as": "Filter / button Delay 1",
+        "shows": ["Filter / button Delay 1 = pressed", "Sounds / row Three Head Echo", "Sounds / grid 1 sounds"]
+      },
+      {
+        "control": "Filter / button Reverb {n}",
+        "as": "Filter / button Reverb 0",
+        "shows": ["Filter / button Reverb 0 = pressed", "No sound matches", "Nothing here has all of these filters."]
+      },
+      {
+        "control": "Filter / button Pitch {n}",
+        "as": "Filter / button Pitch 1",
+        "shows": ["Filter / button Pitch 1 = pressed", "Sounds / row Pitch Pedal", "Sounds / grid 1 sounds"]
+      },
+      {
+        "control": "Filter / button Synth {n}",
+        "as": "Filter / button Synth 0",
+        "shows": ["Filter / button Synth 0 = pressed", "No sound matches", "Nothing here has all of these filters."]
+      },
+      {
+        "control": "Filter / button Keys {n}",
+        "as": "Filter / button Keys 1",
+        "shows": ["Filter / button Keys 1 = pressed", "Sounds / row Marimba", "Sounds / grid 1 sounds"]
+      },
+      {
+        "control": "Filter / button Drums {n}",
+        "as": "Filter / button Drums 1",
+        "shows": ["Filter / button Drums 1 = pressed", "Sounds / row Studio Kit", "Sounds / grid 1 sounds"]
+      },
+      {
+        "control": "Filter / button Utility {n}",
+        "as": "Filter / button Utility 2",
+        "shows": ["Filter / button Utility 2 = pressed", "Sounds / row Clean Boost", "Sounds / grid 2 sounds"]
+      },
+      {
+        "control": "Filter / button MIDI {n}",
+        "as": "Filter / button MIDI 1",
+        "shows": ["Filter / button MIDI 1 = pressed", "Sounds / row Guitar to MIDI", "Sounds / grid 1 sounds"]
+      },
+      {
+        "control": "Sounds / button Clear the filters",
+        "open": ["Filter / button Synth 0"],
+        "shows": ["Sounds / grid 11 sounds", "Filter / button All kinds 11 = pressed"]
+      },
+      {
+        "control": "Filter / button All kinds {n}",
+        "as": "Filter / button All kinds 11",
+        "open": ["Filter / button Drive 1"],
+        "shows": ["Sounds / grid 11 sounds", "Filter / button Drive 1 = not pressed"]
+      },
+      {
+        "control": "Filter / button My sounds {n}",
+        "as": "Filter / button My sounds 0",
+        "shows": ["Make your first sound", "Filter / button My sounds 0 = pressed", "Filter / button All kinds 0"]
+      },
+      {
+        "control": "Filter / button Received {n}",
+        "as": "Filter / button Received 1",
+        "shows": ["Sounds / grid 1 sounds", "Sounds / row Clean Boost", "Filter / button Received 1 = pressed"]
+      },
+      {
+        "control": "Filter / button Favourites {n}",
+        "as": "Filter / button Favourites 0",
+        "shows": ["No favourites yet", "Press the star on a sound to keep it here."]
+      },
+      {
+        "control": "Filter / button On the unit {n}",
+        "as": "Filter / button On the unit 0",
+        "shows": ["The unit has no added sounds", "Press Add to unit on any sound."]
+      },
+      {
+        "control": "Filter / button Everything {n}",
+        "as": "Filter / button Everything 11",
+        "shows": ["Sounds / grid 11 sounds", "Filter / button Everything 11 = pressed"]
+      },
+      {
+        "when": "another kind has what is looked for",
+        "open": ["Filter / button Keys 1", "Sounds / search Search sounds :: write buzz"],
+        "shows": ["Nothing in Keys", "Other kinds of sound have what you look for."]
+      },
+      {
+        "control": "Sounds / button {n} in {kind}",
+        "as": "Sounds / button 1 in Drive",
+        "shows": ["Sounds / row Buzz Distortion", "Sounds / grid 1 sounds", "Filter / button Drive 1 = pressed"]
+      },
+      {
+        "when": "the words are taken away",
+        "open": ["Filter / button All kinds 1", "Sounds / search Search sounds :: write "],
+        "shows": ["Sounds / grid 11 sounds"]
+      },
+      {
+        "control": "Sounds / option Sort: By name",
+        "shows": ["Sounds / menu Sort = By name", "Sounds / row Barking Lead = #1", "Sounds / row Your Cabinet = #11"]
+      },
+      {
+        "control": "Sounds / option Sort: Newest first",
+        "shows": ["Sounds / row Clean Boost = #1"]
+      },
+      {
+        "control": "Sounds / option Sort: By kind",
+        "shows": ["Sounds / row Buzz Distortion = #1", "Sounds / row Guitar to MIDI = #11"]
+      },
+      {
+        "control": "Sounds / menu Sort",
+        "do": "key ArrowDown",
+        "shows": ["Sounds / menu Sort = By name"]
+      },
+      {
+        "control": "Sounds / grid {n} sounds",
+        "as": "Sounds / grid 11 sounds",
+        "open": ["Sounds / row Barking Lead"],
+        "do": "key ArrowDown",
+        "shows": ["Sounds / row Buzz Distortion = selected", "Buzz Distortion"]
+      },
+      {
+        "when": "up in the list",
+        "open": ["Sounds / grid 11 sounds :: key ArrowUp"],
+        "shows": ["Sounds / row Barking Lead = selected"]
+      },
+      {
+        "when": "the end of the list",
+        "open": ["Sounds / grid 11 sounds :: key End"],
+        "shows": ["Sounds / row Your Cabinet = selected"]
+      },
+      {
+        "when": "its start",
+        "open": ["Sounds / grid 11 sounds :: key Home"],
+        "shows": ["Sounds / row Barking Lead = selected"]
+      },
+      {
+        "control": "Sounds / button Favourite {sound}",
+        "as": "Sounds / button Favourite Barking Lead",
+        "sends": {
+          "keeps": {
+            "favourites": "[\"lib:amp-barking\"]"
+          }
+        },
+        "shows": ["Sounds / button Favourite Barking Lead = pressed", "Filter / button Favourites 1"]
+      },
+      {
+        "when": "F does the same",
+        "open": ["Sounds / grid 11 sounds :: key f"],
+        "sends": {
+          "keeps": {
+            "favourites": "[]"
+          }
+        },
+        "shows": ["Sounds / button Favourite Barking Lead = not pressed", "Filter / button Favourites 0"]
+      },
+      {
+        "control": "Tags / button {tag}",
+        "as": "Tags / button rock",
+        "shows": [
+          "Tags / button rock = pressed",
+          "Sounds / row Barking Lead",
+          "Sounds / row Studio Kit",
+          "Sounds / grid 2 sounds"
+        ]
+      },
+      {
+        "when": "the tag is chosen again",
+        "open": ["Tags / button rock"],
+        "shows": ["Sounds / grid 11 sounds", "Tags / button rock = not pressed"]
+      },
+      {
+        "control": "Sounds / search Search sounds",
+        "do": "write tape vintage",
+        "shows": ["Sounds / row Three Head Echo = #1", "Sounds / grid 1 sounds"]
+      },
+      {
+        "when": "nothing has the words",
+        "open": ["Sounds / search Search sounds :: write nosuchsound"],
+        "shows": ["No sound matches", "Nothing here is called “nosuchsound” or tagged with it."]
+      }
+    ]
+  },
+  {
+    "screen": "library, a sound",
+    "at": "library",
+    "lines": [
+      {
+        "control": "Selected sound / button Play {sound}",
+        "as": "Selected sound / button Play Buzz Distortion",
+        "open": ["Sounds / row Buzz Distortion"],
+        "sends": {
+          "sound": [
+            {
+              "m": "chain",
+              "side": 0,
+              "mods": [
+                {
+                  "on": true,
+                  "values": [8, 8, 8, 0, 3]
+                }
+              ]
+            },
+            {
+              "m": "chain",
+              "side": 1,
+              "mods": []
+            }
+          ]
+        },
+        "shows": ["Playing", "Selected sound / button Stop Buzz Distortion", "Sounds / button Stop Buzz Distortion"]
+      },
+      {
+        "when": "a control that is turned is heard",
+        "open": ["Controls / slider Level :: key End"],
+        "sends": {
+          "sound": [
+            {
+              "m": "param",
+              "i": 0,
+              "v": 8
+            },
+            {
+              "m": "param",
+              "i": 1,
+              "v": 8
+            },
+            {
+              "m": "param",
+              "i": 2,
+              "v": 8
+            },
+            {
+              "m": "param",
+              "i": 3,
+              "v": 12
+            },
+            {
+              "m": "param",
+              "i": 4,
+              "v": 3
+            }
+          ]
+        },
+        "shows": ["Controls / slider Level = 12.0 dB", "Top / button Undo: Set Level"]
+      },
+      {
+        "control": "Selected sound / option Ready-made settings: {name}",
+        "as": "Selected sound / option Ready-made settings: Low Tuned",
+        "sends": {
+          "sound": [
+            {
+              "m": "param",
+              "node": 0,
+              "i": 0
+            },
+            {
+              "m": "param",
+              "node": 0,
+              "i": 1
+            },
+            {
+              "m": "param",
+              "node": 0,
+              "i": 2
+            },
+            {
+              "m": "param",
+              "node": 0,
+              "i": 3
+            },
+            {
+              "m": "param",
+              "node": 0,
+              "i": 4
+            }
+          ]
+        },
+        "shows": ["Selected sound / menu Ready-made settings = Low Tuned"]
+      },
+      {
+        "control": "Selected sound / menu Ready-made settings",
+        "do": "key Home",
+        "sends": {
+          "sound": [
+            {
+              "m": "param",
+              "i": 0,
+              "v": 8
+            },
+            {
+              "m": "param",
+              "i": 1,
+              "v": 8
+            },
+            {
+              "m": "param",
+              "i": 2,
+              "v": 8
+            },
+            {
+              "m": "param",
+              "i": 3,
+              "v": 0
+            },
+            {
+              "m": "param",
+              "i": 4,
+              "v": 3
+            }
+          ]
+        },
+        "shows": ["Controls / slider Level = 0.0 dB"]
+      },
+      {
+        "control": "Selected sound / option Ready-made settings: Default",
+        "do": "look"
+      },
+      {
+        "control": "Selected sound / button Stop {sound}",
+        "as": "Selected sound / button Stop Buzz Distortion",
+        "sends": {
+          "sound": {
+            "m": "play",
+            "on": false
+          }
+        },
+        "shows": ["Stopped"]
+      },
+      {
+        "control": "Sounds / button Play {sound}",
+        "as": "Sounds / button Play Marimba",
+        "sends": {
+          "sound": {
+            "m": "play",
+            "on": true
+          }
+        },
+        "shows": ["Marimba", "Sounds / button Stop Marimba", "Sounds / row Marimba = selected"]
+      },
+      {
+        "control": "Sounds / button Stop {sound}",
+        "as": "Sounds / button Stop Marimba",
+        "sends": {
+          "sound": {
+            "m": "play",
+            "on": false
+          }
+        }
+      },
+      {
+        "when": "a sound that only sends notes is not played by itself",
+        "open": ["Sounds / row Guitar to MIDI"],
+        "shows": [
+          "Selected sound / button Play Guitar to MIDI: This sound makes notes and no sound of its own. Add it to a preset, and choose there what its notes play. = disabled",
+          "Sounds / button Play Guitar to MIDI = disabled"
+        ]
+      },
+      {
+        "when": "a sound that plays a file of the player's",
+        "open": ["Sounds / row Neural Amp"],
+        "shows": ["Chosen in a preset"]
+      },
+      {
+        "control": "Selected sound / button {tag}",
+        "as": "Selected sound / button capture",
+        "shows": ["Tags / button capture = pressed", "Sounds / grid 1 sounds"]
+      },
+      {
+        "control": "Selected sound / button Add to preset",
+        "open": ["Tags / button capture", "Sounds / row Buzz Distortion", "Controls / slider Level :: key End"],
+        "sends": {
+          "preset": {
+            "name": "New preset",
+            "parts": {
+              "guitar": {
+                "blocks": [
+                  {
+                    "module": "org.openhelix.drive.buzz",
+                    "values": [8, 8, 8, 12, 3]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "shows": ["Added Buzz Distortion to New preset"]
+      },
+      {
+        "control": "Notices / button Show",
+        "sends": {
+          "at": "#/presets"
+        },
+        "shows": ["Signal chain / button Buzz Distortion – = here"]
+      },
+      {
+        "control": "Menu / menuitem A new preset",
+        "open": ["Main / link Library", "Sounds / row Marimba", "Selected sound / button Add to preset"],
+        "sends": {
+          "preset": {
+            "name": "New preset 2"
+          }
+        },
+        "shows": ["Added Marimba to New preset 2"]
+      },
+      {
+        "control": "Selected sound / button Edit a copy",
+        "open": ["Main / link Library", "Sounds / row Buzz Distortion"],
+        "sends": {
+          "at": "#/create"
+        },
+        "shows": ["Kept here, not in My sounds yet", "Buzz Distortion copy"]
+      }
+    ],
+    "changing": ["{n} ms"]
+  },
+  {
+    "screen": "library, a received sound",
+    "at": "library",
+    "files": ["boost.ohx"],
+    "lines": [
+      {
+        "when": "a received sound says who made it, how large it is and how it may be used",
+        "shows": [
+          "Clean Boost",
+          "Plain gain, for the tests of the studio",
+          "Not signed",
+          "GPL-3.0-or-later",
+          "1.0.0",
+          "Normal: up to 0.2% of what a DSP has for sounds",
+          "open-helixlt contributors",
+          "Sounds / row Clean Boost = 0.2%"
+        ]
+      },
+      {
+        "control": "Selected sound / button Share as a file",
+        "shows": ["Share Clean Boost", "Share Clean Boost / checkbox Include the source code = on"]
+      },
+      {
+        "control": "Share Clean Boost / checkbox Include the source code",
+        "shows": [
+          "The source code will be missing",
+          "This sound is under GPL-3.0-or-later: whoever gets the file has the right to its source. If you share the file without it, you have to give them the source yourself, or tell them where it is. The file will not say so."
+        ]
+      },
+      {
+        "control": "Share Clean Boost / button Save the file",
+        "shows": ["clean-boost.ohx goes to the downloads of your browser", "no Share Clean Boost / button Close"]
+      },
+      {
+        "control": "Share Clean Boost / button Cancel",
+        "open": ["Selected sound / button Share as a file"],
+        "shows": ["no Share Clean Boost / button Close"]
+      },
+      {
+        "control": "Share Clean Boost / button Close",
+        "open": ["Selected sound / button Share as a file"],
+        "shows": ["no Share Clean Boost / button Cancel"]
+      },
+      {
+        "control": "Selected sound / button Add to unit",
+        "shows": [
+          "Add Clean Boost?",
+          "Somebody else made this sound",
+          "Clean Boost by open-helixlt contributors, says the file. It is not signed, so nobody can tell whether that is true."
+        ]
+      },
+      {
+        "control": "Add {sound}? / radio Take the ready program that came in the file",
+        "as": "Add Clean Boost? / radio Take the ready program that came in the file",
+        "shows": [
+          "Add Clean Boost? / radio Take the ready program that came in the file = on",
+          "Add Clean Boost? / radio Build it here from its source, which you can read = off"
+        ]
+      },
+      {
+        "control": "Add {sound}? / radio Build it here from its source, which you can read",
+        "as": "Add Clean Boost? / radio Build it here from its source, which you can read",
+        "shows": [
+          "Add Clean Boost? / radio Build it here from its source, which you can read = on",
+          "Add Clean Boost? / radio Take the ready program that came in the file = off"
+        ]
+      },
+      {
+        "control": "Add Clean Boost? / button Add to unit",
+        "open": ["Add Clean Boost? / radio Take the ready program that came in the file"],
+        "sends": {
+          "unit": {
+            "sounds": ["org.open-helixlt.test.clean-boost 1.0.0"]
+          }
+        },
+        "shows": [
+          "Added Clean Boost to the unit",
+          "Top / link Trial unit 1 item",
+          "Selected sound / button Remove from unit",
+          "Sounds / row Clean Boost = On unit",
+          "Top / link Trial unit 1 item",
+          "Filter / button On the unit 1",
+          "no Selected sound / button Update on unit"
+        ]
+      },
+      {
+        "control": "Notices / button Undo",
+        "sends": {
+          "unit": {
+            "sounds": []
+          }
+        },
+        "shows": ["Removed Clean Boost from the unit", "Selected sound / button Add to unit"]
+      },
+      {
+        "when": "its way back",
+        "open": ["Notices / button Undo"],
+        "sends": {
+          "unit": {
+            "sounds": ["org.open-helixlt.test.clean-boost 1.0.0"]
+          }
+        },
+        "shows": ["Added Clean Boost to the unit"]
+      },
+      {
+        "control": "Selected sound / button Remove from unit",
+        "sends": {
+          "unit": {
+            "sounds": []
+          }
+        },
+        "shows": [
+          "Selected sound / button Add to unit",
+          "Top / link Trial unit 0 items",
+          "Filter / button On the unit 0"
+        ]
+      },
+      {
+        "control": "Selected sound / button Delete {sound}",
+        "as": "Selected sound / button Delete Clean Boost",
+        "sends": {
+          "sounds": []
+        },
+        "shows": [
+          "Deleted Clean Boost",
+          "Filter / button Received 0",
+          "Top / button Undo: Delete Clean Boost",
+          "Ready presets to start from. Or choose a sound in the list to hear it and turn its controls.",
+          "Play something"
+        ]
+      },
+      {
+        "when": "nothing is received any more",
+        "open": ["Filter / button Received 0"],
+        "shows": ["Nothing received yet"]
+      }
+    ]
+  },
+  {
+    "screen": "library, another file of the same name on the unit",
+    "at": "library",
+    "files": ["boost.ohx"],
+    "open": [
+      "Selected sound / button Add to unit",
+      "Add Clean Boost? / radio Take the ready program that came in the file",
+      "Add Clean Boost? / button Add to unit",
+      "Sounds / button Import :: choose boost-newer.ohx",
+      "Filter / button Received 2"
+    ],
+    "lines": [
+      {
+        "when": "the name alone does not make it the sound on the unit",
+        "sends": {
+          "unit": {
+            "sounds": ["org.open-helixlt.test.clean-boost 1.0.0"]
+          }
+        },
+        "shows": ["1.1.0", "Selected sound / button Add to unit", "no Selected sound / button Remove from unit"]
+      },
+      {
+        "when": "the player is asked what becomes of the one that is there",
+        "open": ["Selected sound / button Add to unit"],
+        "shows": [
+          "Add Clean Boost?",
+          "Clean Boost is on the unit already",
+          "Both say that they are the sound org.open-helixlt.test.clean-boost. One of them is not signed, so nobody can tell whether they are by the same maker.",
+          "No preset plays the one that is there"
+        ]
+      },
+      {
+        "control": "Add Clean Boost? / radio Keep both",
+        "shows": ["Add Clean Boost? / radio Keep both = on", "Add Clean Boost? / radio Remove the old one = off"]
+      },
+      {
+        "control": "Add Clean Boost? / radio Remove the old one",
+        "shows": ["Add Clean Boost? / radio Remove the old one = on", "Add Clean Boost? / radio Keep both = off"]
+      },
+      {
+        "when": "the new one alone is there",
+        "open": [
+          "Add Clean Boost? / radio Take the ready program that came in the file",
+          "Add Clean Boost? / button Add to unit"
+        ],
+        "sends": {
+          "unit": {
+            "sounds": ["org.open-helixlt.test.clean-boost 1.1.0"]
+          }
+        },
+        "shows": ["The new Clean Boost is on the unit", "Selected sound / button Remove from unit"]
+      }
+    ]
+  },
+  {
+    "screen": "library, a sound of a stranger",
+    "at": "library",
+    "files": ["boost-signed.ohx"],
+    "lines": [
+      {
+        "when": "a sound of a stranger is asked about",
+        "open": ["Selected sound / button Add to unit"],
+        "shows": [
+          "Add Clean Boost?",
+          "You have not trusted this maker so far",
+          "Clean Boost by open-helixlt contributors, says the file. It is signed with the key {key}. Ask the maker whether that is the right key.",
+          "You hear the source here. The studio has not compared the ready program with it: it can be something else.",
+          "A sound is a program. On the unit it can do anything: stop the unit, or make it very loud. Add only sounds from people you trust, and turn the volume down before you play one for the first time.",
+          "The unit looks at the form of a file, not at what the program in it does. If a sound ever stops the unit, hold footswitch 1 while you switch it on: it then starts without added sounds."
+        ]
+      },
+      {
+        "control": "Add Clean Boost? / checkbox Do not ask again for sounds signed with this key",
+        "shows": ["Add Clean Boost? / checkbox Do not ask again for sounds signed with this key = on"]
+      },
+      {
+        "control": "Add Clean Boost? / button Cancel",
+        "sends": {
+          "unit": {
+            "sounds": []
+          }
+        },
+        "shows": ["Selected sound / button Add to unit"]
+      },
+      {
+        "control": "Add Clean Boost? / button Close",
+        "open": ["Selected sound / button Add to unit"],
+        "sends": {
+          "unit": {
+            "sounds": []
+          }
+        }
+      },
+      {
+        "control": "Add Clean Boost? / button Add to unit",
+        "open": [
+          "Selected sound / button Add to unit",
+          "Add Clean Boost? / radio Take the ready program that came in the file"
+        ],
+        "sends": {
+          "unit": {
+            "sounds": ["org.open-helixlt.test.clean-boost 1.0.0"]
+          }
+        },
+        "shows": ["Added Clean Boost to the unit"]
+      }
+    ]
+  },
+  {
+    "screen": "library, an unfinished sound",
+    "at": "library",
+    "files": ["boost-unfinished.ohx"],
+    "lines": [
+      {
+        "when": "an unfinished sound is asked about",
+        "open": ["Selected sound / button Add to unit"],
+        "shows": [
+          "Add Clean Boost?",
+          "This sound is unfinished",
+          "Its maker says that it does not do yet all that it should. Plain gain, for the tests of the studio",
+          "Unfinished"
+        ]
+      },
+      {
+        "control": "Add Clean Boost? / button Cancel",
+        "sends": {
+          "unit": {
+            "sounds": []
+          }
+        },
+        "shows": ["Selected sound / button Add to unit"]
+      },
+      {
+        "control": "Add Clean Boost? / button Close",
+        "open": ["Selected sound / button Add to unit"],
+        "sends": {
+          "unit": {
+            "sounds": []
+          }
+        }
+      },
+      {
+        "control": "Add Clean Boost? / button Add to unit",
+        "open": [
+          "Selected sound / button Add to unit",
+          "Add Clean Boost? / radio Take the ready program that came in the file"
+        ],
+        "sends": {
+          "unit": {
+            "sounds": ["org.open-helixlt.test.clean-boost 1.0.0"]
+          }
+        },
+        "shows": ["Added Clean Boost to the unit"]
+      }
+    ]
+  },
+  {
+    "screen": "library, an experimental sound",
+    "at": "library",
+    "files": ["boost-experimental.ohx"],
+    "lines": [
+      {
+        "when": "an experimental sound is asked about",
+        "open": ["Selected sound / button Add to unit"],
+        "shows": ["Add Clean Boost?", "Experimental build", "Experimental"]
+      },
+      {
+        "control": "Add Clean Boost? / button Cancel",
+        "sends": {
+          "unit": {
+            "sounds": []
+          }
+        },
+        "shows": ["Selected sound / button Add to unit"]
+      },
+      {
+        "control": "Add Clean Boost? / button Close",
+        "open": ["Selected sound / button Add to unit"],
+        "sends": {
+          "unit": {
+            "sounds": []
+          }
+        }
+      },
+      {
+        "control": "Add Clean Boost? / button Add to unit",
+        "open": [
+          "Selected sound / button Add to unit",
+          "Add Clean Boost? / radio Take the ready program that came in the file"
+        ],
+        "sends": {
+          "unit": {
+            "sounds": ["org.open-helixlt.test.clean-boost 1.0.0"]
+          }
+        },
+        "shows": ["Added Clean Boost to the unit"]
+      }
+    ]
+  },
+  {
+    "screen": "library, files",
+    "at": "library",
+    "lines": [
+      {
+        "control": "Sounds / button Import",
+        "do": "choose damaged.ohx",
+        "shows": ["damaged.ohx was not imported. {why}"]
+      },
+      {
+        "when": "an impulse response",
+        "open": ["Sounds / button Import :: choose Room.wav"],
+        "shows": ["Added Room to your impulse responses: 10 ms, {n}% of a DSP"]
+      },
+      {
+        "when": "a sound without its source",
+        "open": ["Sounds / button Import :: choose boost-closed.ohx"],
+        "shows": [
+          "Selected sound / button Edit a copy = disabled",
+          "GPL-3.0-or-later It came without its source, which this licence entitles you to. Ask the person who sent it."
+        ]
+      },
+      {
+        "control": "Sounds / button New sound",
+        "shows": ["New sound"]
+      },
+      {
+        "control": "New sound / button Close",
+        "shows": ["no New sound / button Close"]
+      }
+    ]
+  },
+  {
+    "screen": "library, a new sound",
+    "at": "library",
+    "lines": [
+      {
+        "control": "New sound / button Drive Clipping, from a push to fuzz",
+        "open": ["Sounds / button New sound"],
+        "sends": {
+          "at": "#/create"
+        },
+        "shows": [
+          "Page / button New Drive",
+          "Faust, kept here",
+          "Code / textbox Faust source = {}helix_class \"drive\"{}"
+        ]
+      },
+      {
+        "control": "New sound / button Amp Gain stages and a tone stack",
+        "open": ["Main / link Library", "Sounds / button New sound"],
+        "sends": {
+          "at": "#/create"
+        },
+        "shows": ["Page / button New Amp", "Faust, kept here", "Code / textbox Faust source = {}helix_class \"amp\"{}"]
+      },
+      {
+        "control": "New sound / button Cabinet Speaker and microphone",
+        "open": ["Main / link Library", "Sounds / button New sound"],
+        "sends": {
+          "at": "#/create"
+        },
+        "shows": ["Page / button New Cab", "Faust, kept here", "Code / textbox Faust source = {}helix_class \"cab\"{}"]
+      },
+      {
+        "control": "New sound / button Dynamics Compressor with a meter",
+        "open": ["Main / link Library", "Sounds / button New sound"],
+        "sends": {
+          "at": "#/create"
+        },
+        "shows": [
+          "Page / button New Compressor",
+          "Faust, kept here",
+          "Code / textbox Faust source = {}helix_class \"dynamics\"{}"
+        ]
+      },
+      {
+        "control": "New sound / button EQ and filter Three bands and cuts",
+        "open": ["Main / link Library", "Sounds / button New sound"],
+        "sends": {
+          "at": "#/create"
+        },
+        "shows": ["Page / button New EQ", "Faust, kept here", "Code / textbox Faust source = {}helix_class \"eq\"{}"]
+      },
+      {
+        "control": "New sound / button Modulation Tremolo that can follow the tempo",
+        "open": ["Main / link Library", "Sounds / button New sound"],
+        "sends": {
+          "at": "#/create"
+        },
+        "shows": [
+          "Page / button New Tremolo",
+          "Faust, kept here",
+          "Code / textbox Faust source = {}helix_class \"modulation\"{}"
+        ]
+      },
+      {
+        "control": "New sound / button Delay Echo that gets darker",
+        "open": ["Main / link Library", "Sounds / button New sound"],
+        "sends": {
+          "at": "#/create"
+        },
+        "shows": [
+          "Page / button New Delay",
+          "Faust, kept here",
+          "Code / textbox Faust source = {}helix_class \"delay\"{}"
+        ]
+      },
+      {
+        "control": "New sound / button Reverb A hall of eight delay lines",
+        "open": ["Main / link Library", "Sounds / button New sound"],
+        "sends": {
+          "at": "#/create"
+        },
+        "shows": [
+          "Page / button New Reverb",
+          "Faust, kept here",
+          "Code / textbox Faust source = {}helix_class \"reverb\"{}"
+        ]
+      },
+      {
+        "control": "New sound / button Pitch A second, shifted voice",
+        "open": ["Main / link Library", "Sounds / button New sound"],
+        "sends": {
+          "at": "#/create"
+        },
+        "shows": [
+          "Page / button New Octaver",
+          "Faust, kept here",
+          "Code / textbox Faust source = {}helix_class \"pitch\"{}"
+        ]
+      },
+      {
+        "control": "New sound / button Synth Two oscillators, eight voices",
+        "open": ["Main / link Library", "Sounds / button New sound"],
+        "sends": {
+          "at": "#/create"
+        },
+        "shows": [
+          "Page / button New Synth",
+          "Faust, kept here",
+          "Code / textbox Faust source = {}helix_class \"synth\"{}"
+        ]
+      },
+      {
+        "control": "New sound / button Keys Electric piano, twelve voices",
+        "open": ["Main / link Library", "Sounds / button New sound"],
+        "sends": {
+          "at": "#/create"
+        },
+        "shows": [
+          "Page / button New Keys",
+          "Faust, kept here",
+          "Code / textbox Faust source = {}helix_class \"keys\"{}"
+        ]
+      },
+      {
+        "control": "New sound / button Drums Kick, snare and hats on MIDI keys",
+        "open": ["Main / link Library", "Sounds / button New sound"],
+        "sends": {
+          "at": "#/create"
+        },
+        "shows": [
+          "Page / button New Drum Kit",
+          "Faust, kept here",
+          "Code / textbox Faust source = {}helix_class \"drums\"{}"
+        ]
+      },
+      {
+        "control": "New sound / button Utility Level, balance and phase",
+        "open": ["Main / link Library", "Sounds / button New sound"],
+        "sends": {
+          "at": "#/create"
+        },
+        "shows": [
+          "Page / button New Utility",
+          "Faust, kept here",
+          "Code / textbox Faust source = {}helix_class \"utility\"{}"
+        ]
+      },
+      {
+        "control": "New sound / button MIDI Turns a string into notes (in C)",
+        "open": ["Main / link Library", "Sounds / button New sound"],
+        "sends": {
+          "at": "#/create"
+        },
+        "shows": [
+          "Page / button New Guitar to MIDI",
+          "C, kept here",
+          "Code / textbox C source = {}helix_class \"midi\"{}"
+        ]
+      }
+    ]
+  },
+  {
+    "screen": "library, ready presets",
+    "at": "library",
+    "lines": [
+      {
+        "control": "Selected sound / button Chime Clean Sparkling clean with a slow chorus",
+        "open": [],
+        "sends": {
+          "at": "#/library",
+          "sound": {
+            "m": "play",
+            "on": true
+          }
+        },
+        "shows": [
+          "Selected sound / button Chime Clean Sparkling clean with a slow chorus = pressed",
+          "Playing",
+          "Play something"
+        ]
+      },
+      {
+        "control": "Selected sound / button Open {name}",
+        "as": "Selected sound / button Open Chime Clean",
+        "sends": {
+          "at": "#/presets",
+          "preset": {
+            "name": "Chime Clean"
+          }
+        },
+        "shows": ["Playing", "Preset / text Preset name = Chime Clean"]
+      },
+      {
+        "control": "Selected sound / button Edge of Breakup Cleans up when you play softly",
+        "open": ["Main / link Library"],
+        "sends": {
+          "at": "#/library",
+          "sound": {
+            "m": "play",
+            "on": true
+          }
+        },
+        "shows": [
+          "Selected sound / button Edge of Breakup Cleans up when you play softly = pressed",
+          "Playing",
+          "Play something"
+        ]
+      },
+      {
+        "control": "Selected sound / button Open {name}",
+        "as": "Selected sound / button Open Edge of Breakup",
+        "sends": {
+          "at": "#/presets",
+          "preset": {
+            "name": "Edge of Breakup"
+          }
+        },
+        "shows": ["Playing", "Preset / text Preset name = Edge of Breakup"]
+      },
+      {
+        "control": "Selected sound / button Tight Riff Heavy, short and gated",
+        "open": ["Main / link Library"],
+        "sends": {
+          "at": "#/library",
+          "sound": {
+            "m": "play",
+            "on": true
+          }
+        },
+        "shows": ["Selected sound / button Tight Riff Heavy, short and gated = pressed", "Playing", "Play something"]
+      },
+      {
+        "control": "Selected sound / button Open {name}",
+        "as": "Selected sound / button Open Tight Riff",
+        "sends": {
+          "at": "#/presets",
+          "preset": {
+            "name": "Tight Riff"
+          }
+        },
+        "shows": ["Playing", "Preset / text Preset name = Tight Riff"]
+      },
+      {
+        "control": "Selected sound / button Endless Swell Every note fades in and hangs in the air",
+        "open": ["Main / link Library"],
+        "sends": {
+          "at": "#/library",
+          "sound": {
+            "m": "play",
+            "on": true
+          }
+        },
+        "shows": [
+          "Selected sound / button Endless Swell Every note fades in and hangs in the air = pressed",
+          "Playing",
+          "Play something"
+        ]
+      },
+      {
+        "control": "Selected sound / button Open {name}",
+        "as": "Selected sound / button Open Endless Swell",
+        "sends": {
+          "at": "#/presets",
+          "preset": {
+            "name": "Endless Swell"
+          }
+        },
+        "shows": ["Playing", "Preset / text Preset name = Endless Swell"]
+      },
+      {
+        "control": "Selected sound / button Late Night Keys Electric piano for your keyboard",
+        "open": ["Main / link Library"],
+        "sends": {
+          "at": "#/library",
+          "sound": {
+            "m": "play",
+            "on": true
+          }
+        },
+        "shows": [
+          "Selected sound / button Late Night Keys Electric piano for your keyboard = pressed",
+          "Playing",
+          "Play something"
+        ]
+      },
+      {
+        "control": "Selected sound / button Open {name}",
+        "as": "Selected sound / button Open Late Night Keys",
+        "sends": {
+          "at": "#/presets",
+          "preset": {
+            "name": "Late Night Keys"
+          }
+        },
+        "shows": ["Playing", "Preset / text Preset name = Late Night Keys", "Part / button Keys 3"]
+      },
+      {
+        "control": "Selected sound / button Club Pulse Analogue drums with a pattern to change",
+        "open": ["Main / link Library"],
+        "sends": {
+          "at": "#/library",
+          "sound": {
+            "m": "play",
+            "on": true
+          }
+        },
+        "shows": [
+          "Selected sound / button Club Pulse Analogue drums with a pattern to change = pressed",
+          "Playing",
+          "Play something"
+        ]
+      },
+      {
+        "control": "Selected sound / button Open {name}",
+        "as": "Selected sound / button Open Club Pulse",
+        "sends": {
+          "at": "#/presets",
+          "preset": {
+            "name": "Club Pulse"
+          }
+        },
+        "shows": ["Playing", "Preset / text Preset name = Club Pulse", "Part / button Drums 2"]
+      },
+      {
+        "control": "Part / button Keys {n}",
+        "as": "Part / button Keys",
+        "do": "look"
+      },
+      {
+        "control": "Part / button Drums 2",
+        "do": "look"
+      },
+      {
+        "control": "Listen bar / option Source: This pattern",
+        "do": "look",
+        "shows": ["Listen bar / menu Source = This pattern"]
+      },
+      {
+        "when": "again it is opened, and not made twice",
+        "open": ["Main / link Library", "Selected sound / button Open Chime Clean"],
+        "shows": ["Presets / button Chime Clean = pressed"]
+      },
+      {
+        "control": "Filter / button Ready presets 6",
+        "open": ["Main / link Library"],
+        "sends": {
+          "at": "#/presets"
+        },
+        "shows": ["Build a rig", "Presets / button Ready presets = pressed"]
+      }
+    ]
+  }
+]

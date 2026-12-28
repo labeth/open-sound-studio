@@ -1,0 +1,565 @@
+[
+  {
+    "screen": "presets, keys and drums",
+    "at": "presets",
+    "open": ["Start / button New preset"],
+    "lines": [
+      {
+        "control": "Part / button Keys",
+        "shows": [
+          "Part / button Keys = pressed",
+          "Part / button Guitar = not pressed",
+          "Keys",
+          "Add a synth or a keyboard sound with the plus, then its effects.",
+          "Signal chain / button Keyboard = here",
+          "Preset / number Octave = 0",
+          "Preset / number Pitch bend = 2",
+          "Touch / button Even = pressed"
+        ]
+      },
+      {
+        "control": "Signal chain / button Keyboard",
+        "shows": ["Signal chain / button Keyboard = here", "Preset / number Octave"]
+      },
+      {
+        "control": "Preset / number Octave",
+        "do": "type -1",
+        "sends": {
+          "preset": {
+            "parts": {
+              "keys": {
+                "octave": -1
+              }
+            }
+          }
+        }
+      },
+      {
+        "when": "more octaves than there are",
+        "open": ["Preset / number Octave :: type 9"],
+        "sends": {
+          "preset": {
+            "parts": {
+              "keys": {
+                "octave": 3
+              }
+            }
+          }
+        },
+        "shows": ["Preset / number Octave = 3"]
+      },
+      {
+        "control": "Preset / number Pitch bend",
+        "do": "type 7",
+        "sends": {
+          "preset": {
+            "parts": {
+              "keys": {
+                "bend": 7
+              }
+            }
+          }
+        }
+      },
+      {
+        "when": "more semitones than there are",
+        "open": ["Preset / number Pitch bend :: type 99"],
+        "sends": {
+          "preset": {
+            "parts": {
+              "keys": {
+                "bend": 24
+              }
+            }
+          }
+        }
+      },
+      {
+        "control": "Touch / button Soft",
+        "sends": {
+          "preset": {
+            "parts": {
+              "keys": {
+                "velocity": "soft"
+              }
+            }
+          }
+        },
+        "shows": ["Touch / button Soft = pressed"]
+      },
+      {
+        "control": "Touch / button Hard",
+        "sends": {
+          "preset": {
+            "parts": {
+              "keys": {
+                "velocity": "hard"
+              }
+            }
+          }
+        },
+        "shows": ["Touch / button Hard = pressed"]
+      },
+      {
+        "control": "Touch / button Fixed",
+        "sends": {
+          "preset": {
+            "parts": {
+              "keys": {
+                "velocity": 100
+              }
+            }
+          }
+        },
+        "shows": ["Touch / button Fixed = pressed", "Preset / number Velocity = 100"]
+      },
+      {
+        "control": "Preset / number Velocity",
+        "do": "type 64",
+        "sends": {
+          "preset": {
+            "parts": {
+              "keys": {
+                "velocity": 64
+              }
+            }
+          }
+        },
+        "shows": ["Touch / button Fixed = pressed"]
+      },
+      {
+        "control": "Touch / button Even",
+        "sends": {
+          "preset": {
+            "parts": {
+              "keys": {
+                "velocity": "linear"
+              }
+            }
+          }
+        },
+        "shows": ["Touch / button Even = pressed", "no New preset / number Velocity"]
+      },
+      {
+        "when": "level, place and mute belong to the part that is shown",
+        "open": ["Preset / slider Level :: write 3", "Preset / slider Pan :: write 1", "Preset / button Mute"],
+        "sends": {
+          "preset": {
+            "parts": {
+              "guitar": {
+                "level": 0,
+                "pan": 0,
+                "mute": false
+              },
+              "keys": {
+                "level": 3,
+                "pan": 1,
+                "mute": true
+              },
+              "drums": {
+                "level": 0,
+                "pan": 0,
+                "mute": false
+              }
+            }
+          }
+        }
+      },
+      {
+        "control": "Part / button Drums",
+        "shows": [
+          "Part / button Drums = pressed",
+          "Drums",
+          "Add a drum sound with the plus. The pattern plays it.",
+          "Signal chain / button Pattern = here",
+          "Pattern / button 1 = pressed",
+          "Preset / number Steps = 16",
+          "Preset / number Swing = 0"
+        ]
+      },
+      {
+        "control": "Signal chain / button Pattern",
+        "shows": ["Signal chain / button Pattern = here", "Preset / number Steps"]
+      },
+      {
+        "control": "Steps / button Kick, step {n}: off",
+        "as": "Steps / button Kick, step 1: off",
+        "sends": {
+          "preset": {
+            "parts": {
+              "drums": {
+                "patterns": [
+                  {
+                    "steps": 16,
+                    "lanes": [[100, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [], [], [], [], [], [], []]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "shows": ["Steps / button Kick, step 1: on"]
+      },
+      {
+        "control": "Steps / button Snare, step {n}: off",
+        "as": "Steps / button Snare, step 3: off",
+        "sends": {
+          "preset": {
+            "parts": {
+              "drums": {
+                "patterns": [
+                  {
+                    "steps": 16,
+                    "lanes": [
+                      [100, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                      [0, 0, 100, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                      [],
+                      [],
+                      [],
+                      [],
+                      [],
+                      []
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "shows": ["Steps / button Snare, step 3: on"]
+      },
+      {
+        "control": "Steps / button Closed hat, step {n}: off",
+        "as": "Steps / button Closed hat, step 5: off",
+        "sends": {
+          "preset": {
+            "parts": {
+              "drums": {
+                "patterns": [
+                  {
+                    "steps": 16,
+                    "lanes": [
+                      [100, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                      [0, 0, 100, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                      [0, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                      [],
+                      [],
+                      [],
+                      [],
+                      []
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "shows": ["Steps / button Closed hat, step 5: on"]
+      },
+      {
+        "control": "Steps / button Open hat, step {n}: off",
+        "as": "Steps / button Open hat, step 7: off",
+        "sends": {
+          "preset": {
+            "parts": {
+              "drums": {
+                "patterns": [
+                  {
+                    "steps": 16,
+                    "lanes": [
+                      [100, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                      [0, 0, 100, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                      [0, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                      [0, 0, 0, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                      [],
+                      [],
+                      [],
+                      []
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "shows": ["Steps / button Open hat, step 7: on"]
+      },
+      {
+        "control": "Steps / button Low tom, step {n}: off",
+        "as": "Steps / button Low tom, step 9: off",
+        "sends": {
+          "preset": {
+            "parts": {
+              "drums": {
+                "patterns": [
+                  {
+                    "steps": 16,
+                    "lanes": [
+                      [100, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                      [0, 0, 100, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                      [0, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                      [0, 0, 0, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                      [0, 0, 0, 0, 0, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 0],
+                      [],
+                      [],
+                      []
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "shows": ["Steps / button Low tom, step 9: on"]
+      },
+      {
+        "control": "Steps / button High tom, step {n}: off",
+        "as": "Steps / button High tom, step 11: off",
+        "sends": {
+          "preset": {
+            "parts": {
+              "drums": {
+                "patterns": [
+                  {
+                    "steps": 16,
+                    "lanes": [
+                      [100, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                      [0, 0, 100, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                      [0, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                      [0, 0, 0, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                      [0, 0, 0, 0, 0, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 0],
+                      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 100, 0, 0, 0, 0, 0],
+                      [],
+                      []
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "shows": ["Steps / button High tom, step 11: on"]
+      },
+      {
+        "control": "Steps / button Clap, step {n}: off",
+        "as": "Steps / button Clap, step 13: off",
+        "sends": {
+          "preset": {
+            "parts": {
+              "drums": {
+                "patterns": [
+                  {
+                    "steps": 16,
+                    "lanes": [
+                      [100, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                      [0, 0, 100, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                      [0, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                      [0, 0, 0, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                      [0, 0, 0, 0, 0, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 0],
+                      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 100, 0, 0, 0, 0, 0],
+                      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 100, 0, 0, 0],
+                      []
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "shows": ["Steps / button Clap, step 13: on"]
+      },
+      {
+        "control": "Steps / button Rim, step {n}: off",
+        "as": "Steps / button Rim, step 15: off",
+        "sends": {
+          "preset": {
+            "parts": {
+              "drums": {
+                "patterns": [
+                  {
+                    "steps": 16,
+                    "lanes": [
+                      [100, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                      [0, 0, 100, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                      [0, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                      [0, 0, 0, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                      [0, 0, 0, 0, 0, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 0],
+                      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 100, 0, 0, 0, 0, 0],
+                      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 100, 0, 0, 0],
+                      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 100, 0]
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "shows": ["Steps / button Rim, step 15: on"]
+      },
+      {
+        "control": "Steps / button {drum}, step {n}: on",
+        "as": "Steps / button Kick, step 1: on",
+        "sends": {
+          "preset": {
+            "parts": {
+              "drums": {
+                "patterns": [
+                  {
+                    "steps": 16,
+                    "lanes": [
+                      [127, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                      [0, 0, 100, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                      [0, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                      [0, 0, 0, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                      [0, 0, 0, 0, 0, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 0],
+                      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 100, 0, 0, 0, 0, 0],
+                      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 100, 0, 0, 0],
+                      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 100, 0]
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "shows": ["Steps / button Kick, step 1: accent"]
+      },
+      {
+        "control": "Steps / button {drum}, step {n}: accent",
+        "as": "Steps / button Kick, step 1: accent",
+        "sends": {
+          "preset": {
+            "parts": {
+              "drums": {
+                "patterns": [
+                  {
+                    "steps": 16,
+                    "lanes": [
+                      [],
+                      [0, 0, 100, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                      [0, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                      [0, 0, 0, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                      [0, 0, 0, 0, 0, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 0],
+                      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 100, 0, 0, 0, 0, 0],
+                      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 100, 0, 0, 0],
+                      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 100, 0]
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "shows": ["Steps / button Kick, step 1: off"]
+      },
+      {
+        "control": "Preset / number Steps",
+        "do": "type 4",
+        "sends": {
+          "preset": {
+            "parts": {
+              "drums": {
+                "patterns": [
+                  {
+                    "steps": 4,
+                    "lanes": [[], [0, 0, 100, 0], [], [], [], [], [], []]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "shows": ["no Steps / button Kick, step 5: off", "Steps / button Kick, step 4: off"]
+      },
+      {
+        "control": "Preset / number Swing",
+        "do": "type 40",
+        "sends": {
+          "preset": {
+            "parts": {
+              "drums": {
+                "swing": 40
+              }
+            }
+          }
+        }
+      },
+      {
+        "when": "more swing than the unit plays",
+        "open": ["Preset / number Swing :: type 99"],
+        "sends": {
+          "preset": {
+            "parts": {
+              "drums": {
+                "swing": 75
+              }
+            }
+          }
+        },
+        "shows": ["Preset / number Swing = 75"]
+      },
+      {
+        "control": "Preset / button New pattern",
+        "sends": {
+          "preset": {
+            "parts": {
+              "drums": {
+                "patterns": [
+                  {
+                    "steps": 4
+                  },
+                  {
+                    "steps": 4,
+                    "lanes": [[], [], [], [], [], [], [], []]
+                  }
+                ],
+                "chain": [0]
+              }
+            }
+          }
+        },
+        "shows": ["Pattern / button 2 = pressed", "Steps / button Snare, step 3: off"]
+      },
+      {
+        "control": "Preset / button Add the shown pattern",
+        "sends": {
+          "preset": {
+            "parts": {
+              "drums": {
+                "chain": [0, 1]
+              }
+            }
+          }
+        },
+        "shows": ["Preset / button 2"]
+      },
+      {
+        "control": "Pattern / button {n}",
+        "as": "Pattern / button 1",
+        "shows": ["Pattern / button 1 = pressed", "Steps / button Snare, step 3: on"]
+      },
+      {
+        "control": "Preset / button {n}",
+        "as": "Preset / button 1",
+        "sends": {
+          "preset": {
+            "parts": {
+              "drums": {
+                "chain": [1]
+              }
+            }
+          }
+        },
+        "shows": ["Preset / button 2 = disabled", "no New preset / button 1"]
+      },
+      {
+        "control": "Part / button Guitar",
+        "shows": ["Part / button Guitar = pressed", "Signal chain / button Guitar = here"]
+      },
+      {
+        "control": "Signal chain / button Guitar",
+        "shows": ["Notes play / button Nothing = pressed"]
+      }
+    ]
+  }
+]

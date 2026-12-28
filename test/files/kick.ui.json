@@ -1,0 +1,12 @@
+{
+  "ui": [
+    {
+      "type": "vgroup",
+      "label": "Kick",
+      "items": [
+        { "type": "button", "label": "Pad", "meta": [{ "midi": "key 36" }, { "hidden": "1" }] },
+        { "type": "hslider", "label": "Room", "init": 0.25, "min": 0, "max": 1, "step": 0.01 }
+      ]
+    }
+  ]
+}

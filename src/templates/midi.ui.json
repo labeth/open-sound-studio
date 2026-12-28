@@ -1,0 +1,35 @@
+[
+  {
+    "type": "vgroup",
+    "label": "Playing",
+    "items": [
+      {
+        "type": "hslider",
+        "label": "Sensitivity",
+        "meta": [{ "style": "knob" }, { "tooltip": "How soft a note may be" }],
+        "init": 0.5,
+        "min": 0,
+        "max": 1,
+        "step": 0.01
+      },
+      {
+        "type": "nentry",
+        "label": "Octave",
+        "meta": [{ "style": "knob" }, { "tooltip": "Moves the notes up or down" }],
+        "init": 0,
+        "min": -2,
+        "max": 2,
+        "step": 1
+      },
+      {
+        "type": "hslider",
+        "label": "Thru",
+        "meta": [{ "style": "knob" }, { "tooltip": "Level of the string itself" }],
+        "init": 0,
+        "min": 0,
+        "max": 1,
+        "step": 0.01
+      }
+    ]
+  }
+]

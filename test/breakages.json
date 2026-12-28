@@ -1,0 +1,2757 @@
+[
+  {
+    "requirement": "REQ-SND-724",
+    "what": "another format version accepted",
+    "file": "src/lib/container.ts",
+    "from": "viewOf(b).getUint16(4, true) !== VERSION",
+    "to": "false",
+    "spec": "stage"
+  },
+  {
+    "requirement": "REQ-SND-733",
+    "what": "list always from 0",
+    "file": "src/lib/client.ts",
+    "from": "new Writer().u16(out.length)",
+    "to": "new Writer().u16(0)",
+    "spec": "stage"
+  },
+  {
+    "requirement": "REQ-SND-733",
+    "what": "trouble not shown",
+    "file": "src/lib/client.ts",
+    "from": "    else if (f.type === T.TROUBLE) this.onTrouble(readTrouble(f.payload));\n",
+    "to": "",
+    "spec": "stage"
+  },
+  {
+    "requirement": "REQ-SND-743",
+    "what": "tempo written as a value",
+    "file": "src/lib/presetfile.ts",
+    "from": "  if (q?.tempo || q?.resource) return null;\n",
+    "to": "",
+    "spec": "stage"
+  },
+  {
+    "requirement": "REQ-SND-743",
+    "what": "notes of the lanes lost",
+    "file": "src/lib/presetfile.ts",
+    "from": "whole(notes[i], [0, 127], note)",
+    "to": "note",
+    "spec": "stage"
+  },
+  {
+    "requirement": "REQ-SND-734",
+    "what": "any device unplugged closes",
+    "file": "src/lib/transports.ts",
+    "from": "(e as Event & { device: UsbDevice }).device === dev",
+    "to": "true",
+    "spec": "stage"
+  },
+  {
+    "requirement": "REQ-SND-738",
+    "what": "stall ends the link",
+    "file": "src/lib/transports.ts",
+    "from": "if (status === \"stall\") await this.dev.clearHalt(\"in\", this.ends.in.endpointNumber);",
+    "to": "if (status === \"stall\") throw new Error(\"stall\");",
+    "spec": "stage"
+  },
+  {
+    "requirement": "REQ-SND-704",
+    "what": "smooth:0 ignored",
+    "file": "src/lib/faustui.ts",
+    "from": " && meta.smooth !== \"0\"",
+    "to": "",
+    "spec": "stage"
+  },
+  {
+    "requirement": "REQ-SND-738",
+    "what": "no empty packet",
+    "file": "src/lib/transports.ts",
+    "from": "if (frame.length % this.ends.out.packetSize === 0)",
+    "to": "if (false)",
+    "spec": "stage"
+  },
+  {
+    "requirement": "REQ-SND-739",
+    "what": "lost last answer is a failure",
+    "file": "src/state/install.ts",
+    "from": "if (items.value.some((i) => i.id === id)) return id;",
+    "to": "",
+    "spec": "stage"
+  },
+  {
+    "requirement": "REQ-SND-737",
+    "what": "upload not called off",
+    "file": "src/lib/client.ts",
+    "from": "await this.request(T.UPLOAD_ABORT, new Writer().u32(id).finish()).catch(() => {});",
+    "to": "",
+    "spec": "stage"
+  },
+  {
+    "requirement": "REQ-SND-733",
+    "what": "trouble has no notice",
+    "file": "src/state/unit.ts",
+    "from": "c.onTrouble = (t) => notify(t.message, { tone: \"bad\" });",
+    "to": "",
+    "spec": "stage"
+  },
+  {
+    "requirement": "REQ-SND-768",
+    "what": "item cycles are not counted",
+    "file": "src/lib/fit.ts",
+    "from": "return (n.cycles || UNMEASURED) + n.items.cycles;",
+    "to": "return n.cycles || UNMEASURED;",
+    "spec": "stage"
+  },
+  {
+    "requirement": "REQ-SND-768",
+    "what": "item words are not counted",
+    "file": "src/lib/fit.ts",
+    "from": "n.memory.state + n.items.words",
+    "to": "n.memory.state",
+    "spec": "stage"
+  },
+  {
+    "requirement": "REQ-SND-733",
+    "what": "data not counted",
+    "file": "src/lib/fit.ts",
+    "from": " + total(once.map((m) => m.data))",
+    "to": "",
+    "spec": "stage"
+  },
+  {
+    "requirement": "REQ-SND-733",
+    "what": "state of a doubled sound once",
+    "file": "src/lib/fit.ts",
+    "from": "state: 2 * n.memory.state",
+    "to": "state: n.memory.state",
+    "spec": "stage"
+  },
+  {
+    "requirement": "REQ-SND-768",
+    "what": "places for models ignored",
+    "file": "src/lib/fit.ts",
+    "from": "sum((n) => n.items.models) / l.models",
+    "to": "0",
+    "spec": "stage"
+  },
+  {
+    "requirement": "REQ-SND-768",
+    "what": "responses of a doubled sound count once",
+    "file": "src/lib/fit.ts",
+    "from": "responses: 2 * n.items.responses",
+    "to": "responses: n.items.responses",
+    "spec": "stage"
+  },
+  {
+    "requirement": "REQ-SND-768",
+    "what": "an amp with a model runs twice",
+    "file": "src/lib/fit.ts",
+    "from": " && !n.single;",
+    "to": ";",
+    "spec": "stage"
+  },
+  {
+    "requirement": "REQ-SND-768",
+    "what": "an item that is not here counts as nothing",
+    "file": "src/lib/fit.ts",
+    "from": "unknown: chosen.some((d) => !d?.cycles)",
+    "to": "unknown: false",
+    "spec": "stage"
+  },
+  {
+    "requirement": "REQ-SND-768",
+    "what": "items of the unit unknown",
+    "file": "src/state/presets.ts",
+    "from": "[...dataItems.value, ...items.value]",
+    "to": "dataItems.value",
+    "spec": "stage"
+  },
+  {
+    "requirement": "REQ-SND-768",
+    "what": "the chain shows a sound without its items",
+    "file": "src/state/presets.ts",
+    "from": "n.cycles && withItems(n)",
+    "to": "n.cycles",
+    "spec": "stage"
+  },
+  {
+    "requirement": "REQ-SND-768",
+    "what": "the trial unit forgets the items",
+    "file": "src/lib/mockunit.ts",
+    "from": "const items = itemsNeed((b.data ?? []).map((d) => this.items.get(d.item)));",
+    "to": "const items = itemsNeed([]);",
+    "spec": "stage"
+  },
+  {
+    "requirement": "REQ-SND-768",
+    "what": "the list shows no share",
+    "file": "src/pages/unit/mydata.tsx",
+    "from": "cycles={d.cycles}",
+    "to": "cycles={0}",
+    "spec": "unit.spec"
+  },
+  {
+    "requirement": "REQ-SND-770",
+    "what": "the list shows no length",
+    "file": "src/pages/unit/mydata.tsx",
+    "from": "d.samples && lengthOf(d.samples)",
+    "to": "\"\"",
+    "spec": "unit.spec"
+  },
+  {
+    "requirement": "REQ-SND-768",
+    "what": "the chooser shows no share",
+    "file": "src/ui/datacontrol.tsx",
+    "from": "cycles && percent(cycles)",
+    "to": "\"\"",
+    "spec": "controls"
+  },
+  {
+    "requirement": "REQ-SND-770",
+    "what": "the chooser shows no used length",
+    "file": "src/ui/datacontrol.tsx",
+    "from": "lengthOf(samples, most)",
+    "to": "lengthOf(samples)",
+    "spec": "controls"
+  },
+  {
+    "requirement": "REQ-SND-769",
+    "what": "refusal without reason",
+    "file": "src/lib/dataitem.ts",
+    "from": "throw new DecodeError(new TextDecoder().decode(out))",
+    "to": "throw new DecodeError(\"Refused\")",
+    "spec": "stage"
+  },
+  {
+    "requirement": "REQ-SND-771",
+    "what": "mono is not marked",
+    "file": "src/pages/presets/chain.tsx",
+    "from": "mixedDown.value.has(b.key)",
+    "to": "false",
+    "spec": "stage"
+  },
+  {
+    "requirement": "REQ-SND-771",
+    "what": "moved to the wrong place",
+    "file": "src/pages/presets/rig.tsx",
+    "from": "to + 1",
+    "to": "to",
+    "spec": "stage"
+  },
+  {
+    "requirement": "REQ-SND-768",
+    "what": "wrong reason for too much",
+    "file": "src/pages/presets/rig.tsx",
+    "from": "if (over === \"models\")",
+    "to": "if (over === \"code\")",
+    "spec": "stage"
+  },
+  {
+    "requirement": "REQ-SND-705",
+    "what": "a knob dragged up goes down",
+    "file": "src/ui/turn.ts",
+    "from": "? e.clientX - e.clientY :",
+    "to": "? e.clientX + e.clientY :",
+    "spec": "controls"
+  },
+  {
+    "requirement": "REQ-SND-705",
+    "what": "a knob does not follow a drag to the side",
+    "file": "src/ui/turn.ts",
+    "from": "? e.clientX - e.clientY :",
+    "to": "? -e.clientY :",
+    "spec": "controls"
+  },
+  {
+    "requirement": "REQ-SND-705",
+    "what": "the wheel turns the wrong way",
+    "file": "src/ui/turn.ts",
+    "from": "turn(-Math.sign(e.deltaY)",
+    "to": "turn(Math.sign(e.deltaY)",
+    "spec": "controls"
+  },
+  {
+    "requirement": "REQ-SND-705",
+    "what": "a double click does nothing",
+    "file": "src/ui/turn.ts",
+    "from": "onDblClick: () => p.onInput(p.param.def)",
+    "to": "onDblClick: () => {}",
+    "spec": "controls"
+  },
+  {
+    "requirement": "REQ-SND-705",
+    "what": "Escape commits the typed value",
+    "file": "src/ui/parts.tsx",
+    "from": "if (open.current) onDone(text);",
+    "to": "onDone(text);",
+    "spec": "controls"
+  },
+  {
+    "requirement": "REQ-SND-705",
+    "what": "the minus button adds",
+    "file": "src/ui/controls.tsx",
+    "from": "onClick={() => by(-1)}",
+    "to": "onClick={() => by(1)}",
+    "spec": "controls"
+  },
+  {
+    "requirement": "REQ-SND-705",
+    "what": "a menu takes the next choice",
+    "file": "src/ui/controls.tsx",
+    "from": "onInput(choices[Number(e.currentTarget.value)][1])",
+    "to": "onInput(choices[0][1])",
+    "spec": "controls"
+  },
+  {
+    "requirement": "REQ-SND-742",
+    "what": "left is called right",
+    "file": "src/pages/presets/partbar.tsx",
+    "from": "pan < 0 ? \"left\" : \"right\"",
+    "to": "pan < 0 ? \"right\" : \"left\"",
+    "spec": "stage"
+  },
+  {
+    "requirement": "REQ-SND-742",
+    "what": "mute only unmutes",
+    "file": "src/pages/presets/partbar.tsx",
+    "from": "{ mute: !mute }",
+    "to": "{ mute: false }",
+    "spec": "stage"
+  },
+  {
+    "requirement": "REQ-SND-749",
+    "what": "the preview forgets the mix",
+    "file": "src/state/rig.ts",
+    "from": "engine.send({ m: \"strip\", strip: p.mix[part.value] });",
+    "to": "",
+    "spec": "stage"
+  },
+  {
+    "requirement": "REQ-SND-746",
+    "what": "heel and toe exchanged",
+    "file": "src/pages/presets/floor.tsx",
+    "from": "heel: x.param.min, toe: x.param.max",
+    "to": "heel: x.param.max, toe: x.param.min",
+    "spec": "stage"
+  },
+  {
+    "requirement": "REQ-SND-747",
+    "what": "no accent",
+    "file": "src/pages/presets/pattern.tsx",
+    "from": "return vel < ACCENT ? ACCENT : 0;",
+    "to": "return 0;",
+    "spec": "stage"
+  },
+  {
+    "requirement": "REQ-SND-748",
+    "what": "stored one slot further",
+    "file": "src/pages/presets/store.tsx",
+    "from": "onPick(slot)",
+    "to": "onPick(slot + 1)",
+    "spec": "stage"
+  },
+  {
+    "requirement": "REQ-SND-748",
+    "what": "the slot in use is called empty",
+    "file": "src/pages/presets/store.tsx",
+    "from": "used.has(slot) ?",
+    "to": "!used.has(slot) ?",
+    "spec": "stage"
+  },
+  {
+    "requirement": "REQ-SND-742",
+    "what": "Alt and right moves nothing",
+    "file": "src/pages/presets/chain.tsx",
+    "from": "? at + 2 : null",
+    "to": "? at + 1 : null",
+    "spec": "stage"
+  },
+  {
+    "requirement": "REQ-SND-742",
+    "what": "Delete does nothing on a block",
+    "file": "src/pages/presets/chain.tsx",
+    "from": "if (e.key === \"Delete\") removeBlock(b.key);",
+    "to": "",
+    "spec": "stage"
+  },
+  {
+    "requirement": "REQ-SND-744",
+    "what": "snapshot is not renamed",
+    "file": "src/pages/presets/snapshots.tsx",
+    "from": "rename(p.snapshot, text ?? \"\");",
+    "to": "",
+    "spec": "stage"
+  },
+  {
+    "requirement": "REQ-SND-718",
+    "what": "choosing a tag again keeps it",
+    "file": "src/pages/library/page.tsx",
+    "from": "chooseTag(now === t ? null : t, ",
+    "to": "chooseTag(t, ",
+    "spec": "list"
+  },
+  {
+    "requirement": "REQ-SND-718",
+    "what": "Everything shows favourites",
+    "file": "src/pages/library/page.tsx",
+    "from": "[\"all\", \"Everything\"]",
+    "to": "[\"favourites\", \"Everything\"]",
+    "spec": "list"
+  },
+  {
+    "requirement": "REQ-SND-719",
+    "what": "the play button does not stop",
+    "file": "src/ui/playrow.tsx",
+    "from": "name={on ? \"stop\" : \"play\"}",
+    "to": "name=\"play\"",
+    "spec": "list"
+  },
+  {
+    "requirement": "REQ-SND-720",
+    "what": "the row key f does nothing",
+    "file": "src/pages/library/list.tsx",
+    "from": "f: (s) => toggleFavourite(s),",
+    "to": "",
+    "spec": "list"
+  },
+  {
+    "requirement": "REQ-SND-730",
+    "what": "other version is called on unit",
+    "file": "src/pages/library/list.tsx",
+    "from": "there.version === s.info.version ? \"On unit\" : \"Other version\"",
+    "to": "\"On unit\"",
+    "spec": "list"
+  },
+  {
+    "requirement": "REQ-SND-731",
+    "what": "update is called add",
+    "file": "src/pages/create/dochead.tsx",
+    "from": "{there ? \"Update on unit\" : \"Add to unit\"}",
+    "to": "Add to unit",
+    "spec": "create"
+  },
+  {
+    "requirement": "REQ-SND-753",
+    "what": "the menu does not close with Escape",
+    "file": "src/ui/menu.tsx",
+    "from": "if (e.key !== \"Escape\") return;",
+    "to": "return;",
+    "spec": "controls"
+  },
+  {
+    "requirement": "REQ-SND-755",
+    "what": "clear filters does nothing",
+    "file": "src/pages/library/list.tsx",
+    "from": "onClick={clearFilters}",
+    "to": "onClick={() => {}}",
+    "spec": "list"
+  },
+  {
+    "requirement": "REQ-SND-773",
+    "what": "a drive runs for each side without being asked",
+    "file": "src/lib/fit.ts",
+    "from": " && !takes.stereo",
+    "to": "&& false",
+    "spec": "presets"
+  },
+  {
+    "requirement": "REQ-SND-773",
+    "what": "the choice is offered for a cabinet",
+    "file": "src/state/presets.ts",
+    "from": "return choice(false) !== choice(true);",
+    "to": "return true;",
+    "spec": "presets"
+  },
+  {
+    "requirement": "REQ-SND-773",
+    "what": "a second run is taken without room",
+    "file": "src/state/presets.ts",
+    "from": "stereo && !fit(chains(withStereo(preset.value!, b, true))).ok",
+    "to": "false",
+    "spec": "presets"
+  },
+  {
+    "requirement": "REQ-SND-743",
+    "what": "the input of a drive is not stored",
+    "file": "src/lib/presetfile.ts",
+    "from": "...(b.stereo ? { stereo: true } : {}),",
+    "to": "",
+    "spec": "presets"
+  },
+  {
+    "requirement": "REQ-SND-774",
+    "what": "the move goes behind the first that runs twice",
+    "file": "src/lib/fit.ts",
+    "from": "twice.findLast(",
+    "to": "twice.find(",
+    "spec": "presets"
+  },
+  {
+    "requirement": "REQ-SND-774",
+    "what": "the instrument is moved",
+    "file": "src/lib/fit.ts",
+    "from": "first?.io[0] && last",
+    "to": "first && last",
+    "spec": "presets"
+  },
+  {
+    "requirement": "REQ-SND-749",
+    "what": "the preview mixes left and right for every mono sound",
+    "file": "src/audio/dsp.ts",
+    "from": "(twice ? Pair : Instance)",
+    "to": "Instance",
+    "spec": "presets"
+  },
+  {
+    "requirement": "REQ-SND-774",
+    "what": "the move is offered before the mono input",
+    "file": "src/pages/presets/rig.tsx",
+    "from": "  if (mono)\n    return (",
+    "to": "  if (mono && !p)\n    return (",
+    "spec": "presets"
+  },
+  {
+    "requirement": "REQ-SND-775",
+    "what": "an unfinished sound goes to the unit without a question",
+    "file": "src/state/install.ts",
+    "from": "c.experimental || c.unfinished",
+    "to": "c.experimental",
+    "spec": "unit.spec"
+  },
+  {
+    "requirement": "REQ-SND-775",
+    "what": "the library does not show the marks",
+    "file": "src/pages/library/list.tsx",
+    "from": "          <Marks unfinished={s.info.unfinished} experimental={s.experimental} />\n",
+    "to": "          <Marks />\n",
+    "spec": "unit.spec"
+  },
+  {
+    "requirement": "REQ-SND-775",
+    "what": "the mark is not on the unit",
+    "file": "src/lib/records.ts",
+    "from": "  unfinished: 256,",
+    "to": "  unfinished: 512,",
+    "spec": "unit.spec"
+  },
+  {
+    "requirement": "REQ-SND-733",
+    "what": "the count forgets the engine",
+    "file": "src/lib/fit.ts",
+    "from": "(l.engine[dsp] + used[dsp] * l.room[dsp])",
+    "to": "(used[dsp] * l.room[dsp])",
+    "spec": "firmware-count"
+  },
+  {
+    "requirement": "REQ-SND-753",
+    "what": "a preset slides sideways on a phone",
+    "file": "src/styles/pages.css",
+    "from": "    .rigbody {\n      grid-template-columns: minmax(0, 1fr);",
+    "to": "    .rigbody {\n      grid-template-columns: 1fr;",
+    "spec": "pages"
+  },
+  {
+    "requirement": "REQ-SND-742",
+    "what": "Keys and Drums are exchanged for the notes of a guitar",
+    "file": "src/pages/presets/setup.tsx",
+    "from": "  [\"keys\", \"Keys\"],\n  [\"drums\", \"Drums\"],",
+    "to": "  [\"drums\", \"Keys\"],\n  [\"keys\", \"Drums\"],",
+    "spec": "setup"
+  },
+  {
+    "requirement": "REQ-SND-742",
+    "what": "Soft and Hard are exchanged for the touch",
+    "file": "src/pages/presets/setup.tsx",
+    "from": "  [\"soft\", \"Soft\"],\n  [\"hard\", \"Hard\"],",
+    "to": "  [\"hard\", \"Soft\"],\n  [\"soft\", \"Hard\"],",
+    "spec": "setup"
+  },
+  {
+    "requirement": "REQ-SND-713",
+    "what": "the octave of a key is one too high",
+    "file": "src/ui/keyboard.tsx",
+    "from": "C${n / 12 - 1}",
+    "to": "C${n / 12}",
+    "spec": "promises"
+  },
+  {
+    "requirement": "REQ-SND-731",
+    "what": "an older version on the unit is not said",
+    "file": "src/pages/library/detail.tsx",
+    "from": "there.sound?.version !== s.info.version && add",
+    "to": "false && add",
+    "spec": "promises"
+  },
+  {
+    "requirement": "REQ-SND-731",
+    "what": "of several strangers only the last is asked about",
+    "file": "src/state/install.ts",
+    "from": "[...questions.value.filter((q) => q.sound.id !== c.sound.id), c]",
+    "to": "[c]",
+    "spec": "promises"
+  },
+  {
+    "requirement": "REQ-SND-733",
+    "what": "held back is called waiting",
+    "file": "src/pages/unit/contents.tsx",
+    "from": "{s.held ? \"Held back\" : \"Waiting\"}",
+    "to": "Waiting",
+    "spec": "promises"
+  },
+  {
+    "requirement": "REQ-SND-733",
+    "what": "files that the unit cannot use are not shown when it is empty",
+    "file": "src/pages/unit/contents.tsx",
+    "from": "        <NoItems />\n        <Stored />\n        <Refused />",
+    "to": "        <NoItems />",
+    "spec": "promises"
+  },
+  {
+    "requirement": "REQ-SND-750",
+    "what": "the update page does not say that it only practises",
+    "file": "src/pages/unit/update.tsx",
+    "from": "Practice only: this page does not update a real unit",
+    "to": "Update",
+    "spec": "promises"
+  },
+  {
+    "requirement": "REQ-SND-711",
+    "what": "another source is heard than the one that is chosen",
+    "file": "src/state/source.ts",
+    "from": "engine.phrase(phraseOf(id));",
+    "to": "engine.phrase(phraseOf(\"riff\"));",
+    "spec": "promises"
+  },
+  {
+    "requirement": "REQ-SND-748",
+    "what": "a preset is stored one slot further",
+    "file": "src/state/presets.ts",
+    "from": "putPreset(slot, file)",
+    "to": "putPreset(slot + 1, file)",
+    "spec": "promises"
+  },
+  {
+    "requirement": "REQ-SND-734",
+    "what": "a lost unit is not reported with what to do",
+    "file": "src/state/unit.ts",
+    "from": "Check the cable and connect again.",
+    "to": "",
+    "spec": "promises"
+  },
+  {
+    "requirement": "REQ-SND-713",
+    "what": "the keys play the sound that was heard before",
+    "file": "src/state/here.ts",
+    "from": "h?.instrument && subject.value?.id !== h.id",
+    "to": "h?.instrument && !subject.value",
+    "spec": "hands"
+  },
+  {
+    "requirement": "REQ-SND-713",
+    "what": "a phrase goes on under the player's notes",
+    "file": "src/state/here.ts",
+    "from": "if (e.t === \"on\" && phraseRuns()) giveWay();",
+    "to": "",
+    "spec": "hands"
+  },
+  {
+    "requirement": "REQ-SND-713",
+    "what": "the first key only loads the sound",
+    "file": "src/state/here.ts",
+    "from": "if (played && (engine.running || (await start()))) engine.note(played);",
+    "to": "if (played && engine.running) engine.note(played);",
+    "spec": "hands"
+  },
+  {
+    "requirement": "REQ-SND-753",
+    "what": "a control that is switched off loses the focus",
+    "file": "src/ui/keptfocus.ts",
+    "from": "    attributeFilter: [\"disabled\"],\n",
+    "to": "",
+    "spec": "promises"
+  },
+  {
+    "requirement": "REQ-SND-753",
+    "what": "after a control goes, nothing has the focus",
+    "file": "src/main.tsx",
+    "from": "keepFocus();",
+    "to": "",
+    "spec": "hands"
+  },
+  {
+    "requirement": "REQ-SND-753",
+    "what": "space on a checkbox plays",
+    "file": "src/app.tsx",
+    "from": ",[type=checkbox]",
+    "to": "",
+    "spec": "promises"
+  },
+  {
+    "requirement": "REQ-SND-753",
+    "what": "the link at the start leads to the whole page, before its filters",
+    "file": "src/pages/library/list.tsx",
+    "from": "      data-start\n",
+    "to": "",
+    "spec": "frame"
+  },
+  {
+    "requirement": "REQ-SND-705",
+    "what": "one key press moves a control by a tenth",
+    "file": "src/ui/turn.ts",
+    "from": "STROKE = 0.02",
+    "to": "STROKE = 0.1",
+    "spec": "library"
+  },
+  {
+    "requirement": "REQ-SND-777",
+    "what": "a ready preset is chosen but not played",
+    "file": "src/state/rig.ts",
+    "from": "  engine.send({ m: \"strip\", strip: p.mix[x] });\n  await play();\n",
+    "to": "  engine.send({ m: \"strip\", strip: p.mix[x] });\n",
+    "spec": "ready"
+  },
+  {
+    "requirement": "REQ-SND-779",
+    "what": "the keyboard covers a low window with the second row",
+    "file": "src/ui/listenbar.tsx",
+    "from": "if (one.value && matchMedia(\"(max-height: 640px)\").matches) other.value = false;",
+    "to": "",
+    "spec": "reach"
+  },
+  {
+    "requirement": "REQ-SND-730",
+    "what": "a long build says nothing",
+    "file": "src/ui/parts.tsx",
+    "from": "s >= LONG",
+    "to": "s < 0",
+    "spec": "create"
+  },
+  {
+    "requirement": "REQ-SND-730",
+    "what": "the time of a build starts again with each stage",
+    "file": "src/state/jobs.ts",
+    "from": "old?.since ?? Date.now()",
+    "to": "old?.what === what ? old.since : Date.now()",
+    "spec": "create"
+  },
+  {
+    "requirement": "REQ-SND-640",
+    "what": "a build for a preset is not seen there",
+    "file": "src/pages/presets/rig.tsx",
+    "from": "  if (now)\n    return",
+    "to": "  if (!l) return",
+    "spec": "setup"
+  },
+  {
+    "requirement": "REQ-SND-640",
+    "what": "Cancel leaves the screen of a phone when a build takes long",
+    "file": "src/styles/pages.css",
+    "from": "  .jobline .hint {\n    min-width: 0;",
+    "to": "  .jobline .hint {\n    white-space: nowrap;",
+    "spec": "setup"
+  },
+  {
+    "requirement": "REQ-SND-777",
+    "what": "a ready preset is stored by listening",
+    "file": "src/state/ready.ts",
+    "from": "  const p = presetOf(r, (m)",
+    "to": "  addReady(r);\n  const p = presetOf(r, (m)",
+    "spec": "ready"
+  },
+  {
+    "requirement": "REQ-SND-777",
+    "what": "an opened ready preset shows no controls",
+    "file": "src/state/presets.ts",
+    "from": "  blockKey.value = (mine.find(",
+    "to": "  void (mine.find(",
+    "spec": "ready"
+  },
+  {
+    "requirement": "REQ-SND-777",
+    "what": "the ready presets cannot be reached on a phone",
+    "file": "src/pages/library/page.tsx",
+    "from": "  if (k === \"ready\") showReady();\n  else chooseShelf(k);",
+    "to": "  if (k !== \"ready\") chooseShelf(k);",
+    "spec": "ready"
+  },
+  {
+    "requirement": "REQ-SND-785",
+    "what": "a menu lies under its pane",
+    "file": "src/ui/menu.tsx",
+    "from": "    box.showPopover();\n",
+    "to": "",
+    "spec": "popups"
+  },
+  {
+    "requirement": "REQ-SND-785",
+    "what": "a menu runs over the edge of the window",
+    "file": "src/ui/menu.tsx",
+    "from": "button.left + width + EDGE > innerWidth ? button.right - width : button.left",
+    "to": "button.left",
+    "spec": "popups"
+  },
+  {
+    "requirement": "REQ-SND-785",
+    "what": "a menu runs over the lower edge",
+    "file": "src/ui/menu.tsx",
+    "from": "button.bottom + GAP + height + EDGE > innerHeight ? button.top - GAP - height : button.bottom + GAP",
+    "to": "button.bottom + GAP",
+    "spec": "popups"
+  },
+  {
+    "requirement": "REQ-SND-758",
+    "what": "the help beside a completion is cut off",
+    "file": "src/styles/pages.css",
+    "from": ".cm-tooltip.cm-tooltip-autocomplete {\n  overflow: visible;\n}",
+    "to": ".cm-tooltip.cm-tooltip-autocomplete {\n  overflow: hidden;\n}",
+    "spec": "popups"
+  },
+  {
+    "requirement": "REQ-SND-779",
+    "what": "an open sound covers the keyboard",
+    "file": "src/styles/pages.css",
+    "from": "      position: absolute;\n      inset: 0 0 0 auto;",
+    "to": "      position: fixed;\n      inset: 0 0 0 auto;",
+    "spec": "popups"
+  },
+  {
+    "requirement": "REQ-SND-718",
+    "what": "a search does not look into other kinds",
+    "file": "src/pages/library/list.tsx",
+    "from": "  if (asked && cls.value && kinds.value.size)",
+    "to": "  if (!asked && cls.value && kinds.value.size)",
+    "spec": "library"
+  },
+  {
+    "requirement": "REQ-SND-786",
+    "what": "a failed device is waited for without an end",
+    "file": "src/audio/device.ts",
+    "from": "return Promise.race([works, fails, after(patience)]);",
+    "to": "return works;",
+    "spec": "device"
+  },
+  {
+    "requirement": "REQ-SND-786",
+    "what": "a device that only says that it runs is believed",
+    "file": "src/audio/device.ts",
+    "from": "  ctx.resume().catch(() => {});",
+    "to": "  if (ctx.state === \"running\") return Promise.resolve(true);\n  ctx.resume().catch(() => {});",
+    "spec": "device"
+  },
+  {
+    "requirement": "REQ-SND-786",
+    "what": "closing a failed device is an error in the page",
+    "file": "src/audio/device.ts",
+    "from": "ctx.resume().catch(() => {});",
+    "to": "void ctx.resume();",
+    "spec": "device"
+  },
+  {
+    "requirement": "REQ-SND-786",
+    "what": "a new device is told nothing",
+    "file": "src/audio/engine.ts",
+    "from": "    for (const m of this.told.all()) node.port.postMessage(m);\n",
+    "to": "",
+    "spec": "device"
+  },
+  {
+    "requirement": "REQ-SND-786",
+    "what": "a device that fails while the page listens to an input is not replaced",
+    "file": "src/audio/engine.ts",
+    "from": "    ctx.onstatechange = () => this.lost(device);\n",
+    "to": "    ctx.onstatechange = null;\n",
+    "spec": "input"
+  },
+  {
+    "requirement": "REQ-SND-747",
+    "what": "always the first pattern of a song is taken out",
+    "file": "src/pages/presets/pattern.tsx",
+    "from": "chain.filter((_, k) => k !== i)",
+    "to": "chain.filter((_, k) => k !== 0)",
+    "spec": "middle"
+  },
+  {
+    "requirement": "REQ-SND-742",
+    "what": "a sound is put in at the end of the chain",
+    "file": "src/lib/preset.ts",
+    "from": "  mine.splice(at, 0, b);",
+    "to": "  mine.push(b);",
+    "spec": "middle"
+  },
+  {
+    "requirement": "REQ-SND-742",
+    "what": "the name of a preset is cut on a phone",
+    "file": "src/styles/pages.css",
+    "from": "flex: 1 1 170px;",
+    "to": "flex: 1 1 0;",
+    "spec": "reach"
+  },
+  {
+    "requirement": "REQ-SND-702",
+    "what": "an unexpected sign is called by the compiler's name",
+    "file": "src/lib/faustwords.ts",
+    "from": "unexpected ([^\\s,]+)/",
+    "to": "unexpected (\\S+)/",
+    "spec": "compile"
+  },
+  {
+    "requirement": "REQ-SND-789",
+    "what": "a sound out of control is only limited",
+    "file": "src/audio/guard.ts",
+    "from": "      if (found) this.shut();\n",
+    "to": "",
+    "spec": "create"
+  },
+  {
+    "requirement": "REQ-SND-789",
+    "what": "a value that is not finite is let through",
+    "file": "src/audio/guard.ts",
+    "from": "    if (!Number.isFinite(top)) return \"numbers\";\n",
+    "to": "",
+    "spec": "create"
+  },
+  {
+    "requirement": "REQ-SND-789",
+    "what": "a stopped sound does not begin anew",
+    "file": "src/audio/engine.ts",
+    "from": "for (const m of this.told.chains()) this.device?.node.port.postMessage(m);",
+    "to": "",
+    "spec": "create"
+  },
+  {
+    "requirement": "REQ-SND-789",
+    "what": "the notice of a stopped sound stays",
+    "file": "src/state/listen.ts",
+    "from": "  dismiss(notice);\n",
+    "to": "",
+    "spec": "create"
+  },
+  {
+    "requirement": "REQ-SND-789",
+    "what": "nobody is told that the sound was stopped",
+    "file": "src/audio/engine.worklet.ts",
+    "from": "      if (fault) this.stop(REASON[fault]);\n",
+    "to": "      if (fault) this.mixer.guard.shut();\n",
+    "spec": "create"
+  },
+  {
+    "requirement": "REQ-SND-788",
+    "what": "the part that the notes play is not heard",
+    "file": "src/audio/dsp.ts",
+    "from": "this.played ? this.played.chain.out[ch][i] * this.played.gain[ch] : 0",
+    "to": "0",
+    "spec": "csound"
+  },
+  {
+    "requirement": "REQ-SND-788",
+    "what": "the notes of the guitar go nowhere",
+    "file": "src/audio/dsp.ts",
+    "from": "    this.notes?.(e);\n",
+    "to": "",
+    "spec": "csound"
+  },
+  {
+    "requirement": "REQ-SND-790",
+    "what": "two sides of a gap in the input are joined",
+    "file": "src/audio/hearing.ts",
+    "from": "if (!x || frame !== this.next) this.count = 0;",
+    "to": "if (!x) this.count = 0;",
+    "spec": "hearing"
+  },
+  {
+    "requirement": "REQ-SND-790",
+    "what": "the raw input is told with the frame of its end",
+    "file": "src/audio/hearing.ts",
+    "from": "frame: frame + part.length - HEARD,",
+    "to": "frame: frame + part.length,",
+    "spec": "hearing"
+  },
+  {
+    "requirement": "REQ-SND-790",
+    "what": "the turn of the backing is told by its block",
+    "file": "src/audio/hearing.ts",
+    "from": "frame: frame - this.player.sample,",
+    "to": "frame,",
+    "spec": "hearing"
+  },
+  {
+    "requirement": "REQ-SND-790",
+    "what": "the beat is counted at 60 a minute",
+    "file": "src/audio/hearing.ts",
+    "from": "((bpm || this.told) / 60)",
+    "to": "1",
+    "spec": "hearing"
+  },
+  {
+    "requirement": "REQ-SND-790",
+    "what": "the first channel is listened to, whichever was chosen",
+    "file": "src/audio/hearing.ts",
+    "from": "input[this.channel];",
+    "to": "input[0];",
+    "spec": "hearing"
+  },
+  {
+    "requirement": "REQ-SND-790",
+    "what": "the browser may level the input",
+    "file": "src/audio/engine.ts",
+    "from": "  autoGainControl: false,\n",
+    "to": "",
+    "spec": "input"
+  },
+  {
+    "requirement": "REQ-SND-790",
+    "what": "the browser may cancel echoes in the input",
+    "file": "src/audio/engine.ts",
+    "from": "  echoCancellation: false,\n",
+    "to": "",
+    "spec": "input"
+  },
+  {
+    "requirement": "REQ-SND-790",
+    "what": "an input that the browser changes is taken",
+    "file": "src/audio/engine.ts",
+    "from": "  if (Object.keys(AS_IT_COMES).some((help) => on.get(help))) return CHANGED;\n",
+    "to": "",
+    "spec": "input"
+  },
+  {
+    "requirement": "REQ-SND-790",
+    "what": "what is only listened to is played",
+    "file": "src/audio/engine.worklet.ts",
+    "from": "this.source(inputs[0], at);",
+    "to": "this.source(inputs[0].length ? inputs[0] : inputs[1], at);",
+    "spec": "input"
+  },
+  {
+    "requirement": "REQ-SND-790",
+    "what": "a new device is not told to the listener",
+    "file": "src/audio/engine.ts",
+    "from": "    this.listener?.postMessage({ m: \"clock\" } satisfies Heard);\n",
+    "to": "",
+    "spec": "input"
+  },
+  {
+    "requirement": "REQ-SND-790",
+    "what": "an input that is gone is not told",
+    "file": "src/audio/engine.ts",
+    "from": "    this.listener?.postMessage({ m: \"ended\" } satisfies Heard);\n",
+    "to": "",
+    "spec": "input"
+  },
+  {
+    "requirement": "REQ-SND-790",
+    "what": "frames that the device skipped are not told",
+    "file": "src/audio/hearing.ts",
+    "from": "this.changed || (bpm > 0 && frame !== this.next);",
+    "to": "this.changed;",
+    "spec": "hearing"
+  },
+  {
+    "requirement": "REQ-SND-788",
+    "what": "what was heard before is still heard when playing begins",
+    "file": "src/audio/engine.worklet.ts",
+    "from": "      if (m.on && !this.playing) this.mixer.begin();\n",
+    "to": "",
+    "spec": "notes"
+  },
+  {
+    "requirement": "REQ-SND-788",
+    "what": "the level glides from the old one when playing begins",
+    "file": "src/audio/mixer.ts",
+    "from": "    Object.assign(this.strip, this.goal);\n",
+    "to": "",
+    "spec": "mixer"
+  },
+  {
+    "requirement": "REQ-SND-791",
+    "what": "a fifth on low strings is taken for a bass note",
+    "file": "src/audio/chord.ts",
+    "from": "if (!bass || ownShare(x, bass) < OWN) return true;",
+    "to": "if (!bass) return true;",
+    "spec": "chord"
+  },
+  {
+    "requirement": "REQ-SND-791",
+    "what": "a chord that was told is never taken back",
+    "file": "src/audio/chord.ts",
+    "from": "this.chord = share > (this.chord ? FEW : MANY);",
+    "to": "this.chord ||= share > MANY;",
+    "spec": "chord"
+  },
+  {
+    "requirement": "REQ-SND-791",
+    "what": "the player's chords stay when a sound is added that follows one string",
+    "file": "src/state/source.ts",
+    "from": " && !(follows && several)",
+    "to": "",
+    "spec": "listen"
+  },
+  {
+    "requirement": "REQ-SND-791",
+    "what": "an empty part is not told",
+    "file": "src/state/whyquiet.ts",
+    "from": "blocksOf(p, plays).length ? null : empty(plays)",
+    "to": "null",
+    "spec": "notes"
+  },
+  {
+    "requirement": "REQ-SND-791",
+    "what": "high notes are sent to the drums",
+    "file": "src/state/rig.ts",
+    "from": "p.midi.plays === \"drums\" ? \"low\" : DEFAULT_SOURCE.midi",
+    "to": "DEFAULT_SOURCE.midi",
+    "spec": "notes"
+  },
+  {
+    "requirement": "REQ-SND-718",
+    "what": "Enter in the search opens nothing",
+    "file": "src/pages/library/page.tsx",
+    "from": "  if (best) openSound(best);\n",
+    "to": "",
+    "spec": "notes"
+  },
+  {
+    "requirement": "REQ-SND-792",
+    "what": "an unproven sound of the library loses its mark",
+    "file": "tools/build-index.mjs",
+    "from": "isUnproven(path) ? { experimental: true } : {}",
+    "to": "{}",
+    "spec": "library"
+  },
+  {
+    "requirement": "REQ-SND-792",
+    "what": "every sound of the library is built as experimental",
+    "file": "tools/unitfiles.mjs",
+    "from": "isUnproven(source) ? [\"--experimental\"] : []",
+    "to": "[\"--experimental\"]",
+    "spec": "library"
+  },
+  {
+    "requirement": "REQ-SND-793",
+    "what": "a library that lacks a sound is put in the place of the old one",
+    "file": "tools/build-index.mjs",
+    "from": "  stopAtFailures(ctx.failed);\n",
+    "to": "",
+    "spec": "library"
+  },
+  {
+    "requirement": "REQ-SND-792",
+    "what": "the page builds an unproven sound as an ordinary one",
+    "file": "src/state/build.ts",
+    "from": "presets, experimental = false } = s",
+    "to": "presets } = s, experimental = false",
+    "spec": "library"
+  },
+  {
+    "requirement": "REQ-SND-794",
+    "what": "the last letters are lost when the window is closed",
+    "file": "src/state/doc.ts",
+    "from": "  addEventListener(\"pagehide\", keepAtTheEnd);\n",
+    "to": "",
+    "spec": "start"
+  },
+  {
+    "requirement": "REQ-SND-794",
+    "what": "a window begins without its own text",
+    "file": "src/state/draft.ts",
+    "from": "const own = read(mine);",
+    "to": "const own = null;",
+    "spec": "start"
+  },
+  {
+    "requirement": "REQ-SND-795",
+    "what": "a text that the player closed opens by itself",
+    "file": "src/state/draft.ts",
+    "from": "others.find((d) => !d.closed)",
+    "to": "others[0]",
+    "spec": "start"
+  },
+  {
+    "requirement": "REQ-SND-795",
+    "what": "the texts of open windows are offered in another",
+    "file": "src/state/draft.ts",
+    "from": "!open.has(k)",
+    "to": "k !== mine",
+    "spec": "start"
+  },
+  {
+    "requirement": "REQ-SND-795",
+    "what": "a text that has not run yet is thrown away when it is closed",
+    "file": "src/state/doc.ts",
+    "from": "(doc.value.edited || !compiling.value)",
+    "to": "!compiling.value",
+    "spec": "start"
+  },
+  {
+    "requirement": "REQ-SND-796",
+    "what": "a sound changed in two windows keeps the last form only",
+    "file": "src/state/doc.ts",
+    "from": "!there || there.modified === d.base",
+    "to": "there",
+    "spec": "start"
+  },
+  {
+    "requirement": "REQ-SND-796",
+    "what": "a window does not hear of the presets of the other",
+    "file": "src/main.tsx",
+    "from": "  db.watch(\"presets\", takePreset);\n",
+    "to": "",
+    "spec": "start"
+  },
+  {
+    "requirement": "REQ-SND-797",
+    "what": "a sound taken in while the library loads disappears",
+    "file": "src/state/library.ts",
+    "from": "      ...sounds.value.filter((s) => s.origin !== \"library\"),\n",
+    "to": "",
+    "spec": "start"
+  },
+  {
+    "requirement": "REQ-SND-797",
+    "what": "without the library nothing compiles",
+    "file": "src/state/library.ts",
+    "from": "    setLibraries([]); // programs that need none of the shared files still work\n",
+    "to": "",
+    "spec": "start"
+  },
+  {
+    "requirement": "REQ-SND-797",
+    "what": "the page is shown before the player's own things are read",
+    "file": "src/main.tsx",
+    "from": "  await readOwn();\n",
+    "to": "  void readOwn();\n",
+    "spec": "start"
+  },
+  {
+    "requirement": "REQ-SND-798",
+    "what": "the trial unit takes the place of a chosen one",
+    "file": "src/state/unit.ts",
+    "from": "link.value === OFF && ",
+    "to": "",
+    "spec": "start"
+  },
+  {
+    "requirement": "REQ-SND-795",
+    "what": "the names of the texts do not fit a phone",
+    "file": "src/pages/create/start.tsx",
+    "from": "<ul class=\"leftlist\">",
+    "to": "<ul class=\"minelist\">",
+    "spec": "start"
+  },
+  {
+    "requirement": "REQ-SND-795",
+    "what": "the text of the window that closed last comes first, not the one that was changed last",
+    "file": "src/state/draft.ts",
+    "from": "if (now === last && textIsKept.peek() && !always) return;",
+    "to": "",
+    "spec": "start"
+  },
+  {
+    "requirement": "REQ-SND-794",
+    "what": "a preset is lost when the window goes away in the same moment",
+    "file": "src/state/db.ts",
+    "from": "    o.transaction.commit();\n",
+    "to": "",
+    "spec": "start"
+  },
+  {
+    "requirement": "REQ-SND-799",
+    "what": "a sound with a unit file speaks of a build",
+    "file": "src/state/build.ts",
+    "from": "!(s.file ?? s.ohx) && canBuild()",
+    "to": "canBuild()",
+    "spec": "library"
+  },
+  {
+    "requirement": "REQ-SND-799",
+    "what": "a studio without a builder promises a build",
+    "file": "src/state/build.ts",
+    "from": "(unitBuilder.value?.id ?? \"none\") !== \"none\"",
+    "to": "true",
+    "spec": "library"
+  },
+  {
+    "requirement": "REQ-SND-799",
+    "what": "the wait is not shown before the build",
+    "file": "src/pages/library/detail.tsx",
+    "from": " : <BuildWait s={s} />",
+    "to": " : null",
+    "spec": "library"
+  },
+  {
+    "requirement": "REQ-SND-750",
+    "what": "the connections that are off are not named",
+    "file": "src/pages/unit/update.tsx",
+    "from": "USB audio, headphones and S/PDIF are off on the unit for now",
+    "to": "Everything on the unit works",
+    "spec": "unit"
+  },
+  {
+    "requirement": "REQ-SND-786",
+    "what": "an engine that stopped without a word is left",
+    "file": "src/state/silence.ts",
+    "from": "engine.start().catch(() => {});",
+    "to": "{}",
+    "spec": "device"
+  },
+  {
+    "requirement": "REQ-SND-786",
+    "what": "a mute engine is not noticed",
+    "file": "src/state/silence.ts",
+    "from": "now - Math.max(since, live.sounded) > PATIENCE",
+    "to": "now < 0",
+    "spec": "device"
+  },
+  {
+    "requirement": "REQ-SND-786",
+    "what": "a rest between the player's own notes is called a fault",
+    "file": "src/state/silence.ts",
+    "from": "(kind === \"hands\" || kind === \"live\") && now - live.at < PATIENCE",
+    "to": "now < 0",
+    "spec": "device"
+  },
+  {
+    "requirement": "REQ-SND-786",
+    "what": "Try again keeps the mute device",
+    "file": "src/state/silence.ts",
+    "from": "await engine.renew();",
+    "to": "await engine.start();",
+    "spec": "device"
+  },
+  {
+    "requirement": "REQ-SND-786",
+    "what": "Play waits for the first compile to be over",
+    "file": "src/state/here.ts",
+    "from": "if (waits.value)",
+    "to": "if (waits.value && !waits.value)",
+    "spec": "device"
+  },
+  {
+    "requirement": "REQ-SND-786",
+    "what": "a device that the browser held back is not told to run",
+    "file": "src/audio/device.ts",
+    "from": "  ctx.resume().catch(() => {}); // (it is broken off when the device is closed)\n",
+    "to": "",
+    "spec": "gesture"
+  },
+  {
+    "requirement": "REQ-SND-652",
+    "what": "the remarks of a build that succeeds are lost",
+    "file": "src/state/build.ts",
+    "from": "lastBuilt.value = { id: s.id, source: await sourceOf(s), remarks, cycles, experimental };",
+    "to": "",
+    "spec": "remarks"
+  },
+  {
+    "requirement": "REQ-SND-652",
+    "what": "a remark on the program is taken for one on another file",
+    "file": "src/lib/diagnostics.ts",
+    "from": "file && file !== own ?",
+    "to": "file ?"
+  },
+  {
+    "requirement": "REQ-SND-652",
+    "what": "the size of a sound is shown as a problem",
+    "file": "src/state/build.ts",
+    "from": "diagnostics.filter((d) => d.severity !== \"info\")",
+    "to": "diagnostics"
+  },
+  {
+    "requirement": "REQ-SND-652",
+    "what": "a stored build loses its remarks",
+    "file": "src/state/build.ts",
+    "from": "void db.put(\"builds\", key, { ...built, at: Date.now() })",
+    "to": "void db.put(\"builds\", key, { ...built, remarks: [] })"
+  },
+  {
+    "requirement": "REQ-SND-652",
+    "what": "remarks stay when the code has changed",
+    "file": "src/state/docbuild.ts",
+    "from": "lastBuilt.value?.source === doc.value?.source ? lastBuilt.value : null",
+    "to": "lastBuilt.value",
+    "spec": "remarks"
+  },
+  {
+    "requirement": "REQ-SND-658",
+    "what": "the chosen sound is forgotten",
+    "file": "src/state/presets.ts",
+    "from": "const ids = [b.sound, ",
+    "to": "const ids = [",
+    "spec": "placed"
+  },
+  {
+    "requirement": "REQ-SND-658",
+    "what": "the name of a sound of the player hides that of the library",
+    "file": "src/state/library.ts",
+    "from": "new Map([...own.toReversed(), ...shipped]",
+    "to": "new Map([...shipped, ...own.toReversed()]",
+    "spec": "placed"
+  },
+  {
+    "requirement": "REQ-SND-658",
+    "what": "what was sent from here is not known again",
+    "file": "src/state/placed.ts",
+    "from": "placed.value[i.id] === id || ",
+    "to": "",
+    "spec": "placed"
+  },
+  {
+    "requirement": "REQ-SND-658",
+    "what": "what was received here is not known again",
+    "file": "src/state/placed.ts",
+    "from": " || id === `file:${i.id}`",
+    "to": "",
+    "spec": "placed"
+  },
+  {
+    "requirement": "REQ-SND-658",
+    "what": "a file with the same name counts as the sound",
+    "file": "src/state/placed.ts",
+    "from": "  return named ?? (s && thereOf(s.id));",
+    "to": "  return named ?? items.value.find((i) => i.sound?.module === b.module);",
+    "spec": "placed"
+  },
+  {
+    "requirement": "REQ-SND-658",
+    "what": "the answer holds for one place only",
+    "file": "src/state/presets.ts",
+    "from": "const same = (x: PresetBlock) => x.module === b.module && !onUnit(x);",
+    "to": "const same = (x: PresetBlock) => x === b;",
+    "spec": "placed"
+  },
+  {
+    "requirement": "REQ-SND-658",
+    "what": "storing does not wait for the answer",
+    "file": "src/pages/presets/store.tsx",
+    "from": "away.some(namedAlike)",
+    "to": "false",
+    "spec": "samename"
+  },
+  {
+    "requirement": "REQ-SND-658",
+    "what": "what is sent is not written down",
+    "file": "src/state/install.ts",
+    "from": "  setPlaced(file.id, sound.id); // also when only the answer of the unit is lost\n",
+    "to": "",
+    "spec": "unitstate"
+  },
+  {
+    "requirement": "REQ-SND-656",
+    "what": "the code of a stranger is signed with the player's key",
+    "file": "src/state/makers.ts",
+    "from": "s.origin === \"mine\" && !isForeign(s)",
+    "to": "s.origin === \"mine\"",
+    "spec": "makers"
+  },
+  {
+    "requirement": "REQ-SND-656",
+    "what": "an imported text counts as the player's own",
+    "file": "src/state/share.ts",
+    "from": "  await setOrigin(id, { title: info.title, author: info.author, signer: null });\n",
+    "to": "",
+    "spec": "makers"
+  },
+  {
+    "requirement": "REQ-SND-656",
+    "what": "a copy forgets its first maker",
+    "file": "src/state/doc.ts",
+    "from": "  await descend(id, s); // before the text can be kept or stored\n",
+    "to": "",
+    "spec": "strangers"
+  },
+  {
+    "requirement": "REQ-SND-656",
+    "what": "a copy of a copy forgets its first maker",
+    "file": "src/state/makers.ts",
+    "from": "typeof from === \"string\" ? origins.value[from] : originOf(from)",
+    "to": "typeof from === \"string\" ? undefined : originOf(from)",
+    "spec": "makers"
+  },
+  {
+    "requirement": "REQ-SND-656",
+    "what": "the consent goes on to the copy",
+    "file": "src/state/makers.ts",
+    "from": "await setOrigin(id, { title: o.title, author: o.author, signer: o.signer });",
+    "to": "await setOrigin(id, o);",
+    "spec": "makers"
+  },
+  {
+    "requirement": "REQ-SND-656",
+    "what": "the code of a stranger is built before the question",
+    "file": "src/state/install.ts",
+    "from": "if (isBuiltFirst(s) && first.stranger) return ask(first);",
+    "to": "",
+    "spec": "makers"
+  },
+  {
+    "requirement": "REQ-SND-656",
+    "what": "a file without its source is signed anew",
+    "file": "src/state/share.ts",
+    "from": "seedFor(s))",
+    "to": "(await import(\"./identity.ts\")).identity.value.seed)",
+    "spec": "makers"
+  },
+  {
+    "requirement": "REQ-SND-656",
+    "what": "the first maker is not named after a take-over",
+    "file": "src/pages/create/whose.tsx",
+    "from": "`${description} ${credit}`.trim()",
+    "to": "description",
+    "spec": "makers"
+  },
+  {
+    "requirement": "REQ-SND-657",
+    "what": "the ready program goes although the source was chosen",
+    "file": "src/state/install.ts",
+    "from": "fromSource || !file",
+    "to": "!file",
+    "spec": "makers"
+  },
+  {
+    "requirement": "REQ-SND-657",
+    "what": "the marks of the file stay on what was built here",
+    "file": "src/state/install.ts",
+    "from": "file: undefined, experimental: false",
+    "to": "file: undefined",
+    "spec": "makers"
+  },
+  {
+    "requirement": "REQ-SND-659",
+    "what": "a maker is trusted in passing",
+    "file": "src/state/install.ts",
+    "from": "if (trustMaker && file?.signer)",
+    "to": "if (file?.signer)",
+    "spec": "makers"
+  },
+  {
+    "requirement": "REQ-SND-659",
+    "what": "a maker cannot be forgotten",
+    "file": "src/state/makers.ts",
+    "from": "  makerNotes.set(rest);",
+    "to": "  makerNotes.set({ ...rest, [key]: \"\" });",
+    "spec": "makers"
+  },
+  {
+    "requirement": "REQ-SND-690",
+    "what": "numbers of a file are not kept in their range",
+    "file": "src/lib/untrusted.ts",
+    "from": "Number.isFinite(v) ? clamp(v, lo, hi)",
+    "to": "Number.isFinite(v) ? v",
+    "spec": "untrusted"
+  },
+  {
+    "requirement": "REQ-SND-690",
+    "what": "lists of a file have any length",
+    "file": "src/lib/untrusted.ts",
+    "from": "v.slice(0, most)",
+    "to": "v",
+    "spec": "untrusted"
+  },
+  {
+    "requirement": "REQ-SND-690",
+    "what": "a chain names patterns that are not there",
+    "file": "src/lib/presetfile.ts",
+    "from": "whole(n, [0, Math.max(0, patterns.length - 1)])",
+    "to": "whole(n, [0, 7])",
+    "spec": "untrusted"
+  },
+  {
+    "requirement": "REQ-SND-690",
+    "what": "a value out of the range of its control stays",
+    "file": "src/lib/presetfile.ts",
+    "from": "q ? [q.min, q.max] : ANY, q?.def ?? 0",
+    "to": "ANY, 0",
+    "spec": "untrusted"
+  },
+  {
+    "requirement": "REQ-SND-690",
+    "what": "a page that fails takes the whole studio with it",
+    "file": "src/app.tsx",
+    "from": "<Guard key={now} close={CLOSE[now]}>",
+    "to": "<Guard key={now} close={() => {}}>",
+    "spec": "strangers"
+  },
+  {
+    "requirement": "REQ-SND-691",
+    "what": "a missing sound loses its settings",
+    "file": "src/lib/presetfile.ts",
+    "from": "info ? controlsOf(info) : b?.controls",
+    "to": "info && controlsOf(info)",
+    "spec": "untrusted"
+  },
+  {
+    "requirement": "REQ-SND-691",
+    "what": "a file for others lacks the controls",
+    "file": "src/lib/presetfile.ts",
+    "from": "this.forOthers && names.controls",
+    "to": "false && names.controls",
+    "spec": "untrusted"
+  },
+  {
+    "requirement": "REQ-SND-691",
+    "what": "a pedal keeps places as values when the sound comes",
+    "file": "src/lib/presetfile.ts",
+    "from": "heel: fromPos(q, q.scale, m.heel), toe: fromPos(q, q.scale, m.toe) } : m",
+    "to": "heel: m.heel, toe: m.toe } : m",
+    "spec": "untrusted"
+  },
+  {
+    "requirement": "REQ-SND-691",
+    "what": "lost settings are not told",
+    "file": "src/lib/presetfile.ts",
+    "from": "filter((label) => names.index(label) < 0)",
+    "to": "filter(() => false)",
+    "spec": "untrusted"
+  },
+  {
+    "requirement": "REQ-SND-692",
+    "what": "a compile that never ends goes on",
+    "file": "src/lib/faust.ts",
+    "from": "      setTimeout(() => this.giveUp(TOO_LONG), LIMIT_MS),\n",
+    "to": "",
+    "spec": "faust"
+  },
+  {
+    "requirement": "REQ-SND-692",
+    "what": "the others are lost with the one that hangs",
+    "file": "src/lib/faust.ts",
+    "from": "else theCompiler().add(w);",
+    "to": "",
+    "spec": "faust"
+  },
+  {
+    "requirement": "REQ-SND-692",
+    "what": "the time of one program counts for the next",
+    "file": "src/lib/faust.ts",
+    "from": "if (r.id === this.running) this.rest();",
+    "to": "",
+    "spec": "faust"
+  },
+  {
+    "requirement": "REQ-SND-693",
+    "what": "the page tries a bridge on another computer",
+    "file": "src/lib/transports.ts",
+    "from": "if (!isHere(url))",
+    "to": "if (!url)",
+    "spec": "transports"
+  },
+  {
+    "requirement": "REQ-SND-784",
+    "what": "a sound that was given up at once is shown as playing",
+    "file": "src/state/listen.ts",
+    "from": "runs && !trouble.value",
+    "to": "runs",
+    "spec": "hear"
+  },
+  {
+    "requirement": "REQ-SND-713",
+    "what": "a held letter hangs when the window loses the focus",
+    "file": "src/ui/keyboard.tsx",
+    "from": "    addEventListener(\"blur\", letAllGo, off);\n",
+    "to": "",
+    "spec": "hands"
+  },
+  {
+    "requirement": "REQ-SND-719",
+    "what": "a start that failed goes on starting",
+    "file": "src/state/listen.ts",
+    "from": "    starting.value = false;\n",
+    "to": "",
+    "spec": "device"
+  },
+  {
+    "requirement": "REQ-SND-755",
+    "what": "a notice stays until it is sent away",
+    "file": "src/state/app.ts",
+    "from": "  setTimeout(() => dismiss(n.id), n.tone === \"bad\" || n.action ? LONG : SHORT);\n",
+    "to": "",
+    "spec": "frame"
+  },
+  {
+    "requirement": "REQ-SND-749",
+    "what": "another preset has the marks of the one before",
+    "file": "src/state/rig.ts",
+    "from": "  silent.value = own.silent;\n",
+    "to": "  silent.value = { ...silent.value, ...own.silent };\n",
+    "spec": "presets"
+  },
+  {
+    "requirement": "REQ-SND-733",
+    "what": "the load of a unit that is gone is still shown",
+    "file": "src/state/unit.ts",
+    "from": "client = waiting = hello.value = meter.value = null;",
+    "to": "client = waiting = hello.value = null;",
+    "spec": "unit"
+  },
+  {
+    "requirement": "REQ-SND-733",
+    "what": "files of a unit that is gone are still listed",
+    "file": "src/state/unit.ts",
+    "from": "  refused.value = [];\n",
+    "to": "",
+    "spec": "unit"
+  },
+  {
+    "requirement": "REQ-SND-733",
+    "what": "the bar of a sound is always full",
+    "file": "src/ui/size.tsx",
+    "from": "Math.min(1, share(cycles))",
+    "to": "1",
+    "spec": "pictures"
+  },
+  {
+    "requirement": "REQ-SND-733",
+    "what": "the bar of a DSP is always full",
+    "file": "src/ui/parts.tsx",
+    "from": "Math.min(1, done)",
+    "to": "1",
+    "spec": "pictures"
+  },
+  {
+    "requirement": "REQ-SND-733",
+    "what": "one DSP is drawn like the whole unit",
+    "file": "src/ui/size.tsx",
+    "from": "size === \"unit\" ? \"full\" : \"\"",
+    "to": "\"full\"",
+    "spec": "pictures"
+  },
+  {
+    "requirement": "REQ-SND-734",
+    "what": "presets of a unit that is gone are still listed",
+    "file": "src/state/unit.ts",
+    "from": "  unitPresets.value = NOTHING;\n",
+    "to": "",
+    "spec": "unit"
+  },
+  {
+    "requirement": "REQ-SND-705",
+    "what": "the pointer of a knob stays at the start value",
+    "file": "src/ui/controls.tsx",
+    "from": "`M${at(pos, 9)}L${at(pos, 17)}`",
+    "to": "`M${at(def, 9)}L${at(def, 17)}`",
+    "spec": "pictures"
+  },
+  {
+    "requirement": "REQ-SND-705",
+    "what": "a slider is always half full",
+    "file": "src/ui/controls.tsx",
+    "from": "style={{ width: pos }}",
+    "to": "style={{ width: \"50%\" }}",
+    "spec": "pictures"
+  },
+  {
+    "requirement": "REQ-SND-705",
+    "what": "a knob whose range crosses zero is drawn from its least value",
+    "file": "src/ui/controls.tsx",
+    "from": "param.max > 0 ? toPos(param, item.scale, 0) : 0",
+    "to": "param.max > 0 ? 0 : 0",
+    "spec": "pictures"
+  },
+  {
+    "requirement": "REQ-SND-791",
+    "what": "a chord is still told at the next start",
+    "file": "src/state/whyquiet.ts",
+    "from": "    clearInterval(timer);\n    chord.value = false;\n",
+    "to": "    clearInterval(timer);\n",
+    "spec": "notes"
+  },
+  {
+    "requirement": "REQ-SND-786",
+    "what": "that nothing comes out is still said after a stop",
+    "file": "src/state/silence.ts",
+    "from": "  silent.value = false;\n",
+    "to": "",
+    "spec": "device"
+  },
+  {
+    "requirement": "REQ-SND-715",
+    "what": "the version to compare with stays when another sound is heard",
+    "file": "src/state/listen.ts",
+    "from": "  hasB.value = false;\n",
+    "to": "",
+    "spec": "create"
+  },
+  {
+    "requirement": "REQ-SND-714",
+    "what": "the output is a line like the input",
+    "file": "src/ui/scope.tsx",
+    "from": "{ color, fill: true }",
+    "to": "{ color, fill: false }",
+    "spec": "pictures"
+  },
+  {
+    "requirement": "REQ-SND-714",
+    "what": "the input is filled like the output",
+    "file": "src/ui/scope.tsx",
+    "from": "{ color: INPUT_COLOR, fill: false }",
+    "to": "{ color: INPUT_COLOR, fill: true }",
+    "spec": "pictures"
+  },
+  {
+    "requirement": "REQ-SND-714",
+    "what": "nothing is told under the pointer",
+    "file": "src/ui/scope.tsx",
+    "from": "  if (cursor) readout(p, cursor);\n",
+    "to": "",
+    "spec": "pictures"
+  },
+  {
+    "requirement": "REQ-SND-714",
+    "what": "the wave is half as high as the signal",
+    "file": "src/ui/scopedraw.ts",
+    "from": "v * h * 0.48",
+    "to": "v * h * 0.24",
+    "spec": "pictures"
+  },
+  {
+    "requirement": "REQ-SND-714",
+    "what": "the wave begins anywhere",
+    "file": "src/ui/scopedraw.ts",
+    "from": "x >= 0 && d[i - 1] < 0",
+    "to": "x < 0",
+    "spec": "pictures"
+  },
+  {
+    "requirement": "REQ-SND-714",
+    "what": "full scale is not red on the output meter",
+    "file": "src/ui/outmeter.tsx",
+    "from": "[-3, 0, \"#ff5a4f\"]",
+    "to": "[-3, 0, \"#e9b440\"]",
+    "spec": "pictures"
+  },
+  {
+    "requirement": "REQ-SND-714",
+    "what": "both sides of the output meter show the left one",
+    "file": "src/ui/outmeter.tsx",
+    "from": "live.levels.outPeak[k]",
+    "to": "live.levels.outPeak[0]",
+    "spec": "pictures"
+  },
+  {
+    "requirement": "REQ-SND-714",
+    "what": "a reduction rises like a level",
+    "file": "src/ui/panel.tsx",
+    "from": "down ? 1 - t : t",
+    "to": "t",
+    "spec": "pictures"
+  },
+  {
+    "requirement": "REQ-SND-717",
+    "what": "the print of a sound stands on its head",
+    "file": "src/ui/print.tsx",
+    "from": "v${(2 * h).toFixed(1)}",
+    "to": "v${h.toFixed(1)}",
+    "spec": "pictures"
+  },
+  {
+    "requirement": "REQ-SND-717",
+    "what": "the print does not tell dull from bright",
+    "file": "src/ui/print.tsx",
+    "from": "line(c.x, c.h * c.b)",
+    "to": "line(c.x, c.h)",
+    "spec": "pictures"
+  },
+  {
+    "requirement": "REQ-SND-717",
+    "what": "the line in the print stands still",
+    "file": "src/ui/print.tsx",
+    "from": "(live.levels.pos * WIDTH)",
+    "to": "(0 * WIDTH)",
+    "spec": "pictures"
+  },
+  {
+    "requirement": "REQ-SND-656",
+    "what": "another's saved work says itself that the player answers for it",
+    "file": "src/state/makers.ts",
+    "from": "if (own && f.takenOver === true)",
+    "to": "if (f.takenOver === true)",
+    "spec": "library"
+  },
+  {
+    "requirement": "REQ-SND-656",
+    "what": "a sound of another's saved work counts as the player's",
+    "file": "src/state/restore.ts",
+    "from": "own || origin === \"shared\" ? null",
+    "to": "own || origin ? null",
+    "spec": "library"
+  },
+  {
+    "requirement": "REQ-SND-674",
+    "what": "the preview does not wait for the library",
+    "file": "src/state/rig.ts",
+    "from": " || isAwaited(p)",
+    "to": "",
+    "spec": "hear"
+  },
+  {
+    "requirement": "REQ-SND-674",
+    "what": "a sound that comes later is not heard",
+    "file": "src/state/rig.ts",
+    "from": " + soundOf(b)?.id",
+    "to": "",
+    "spec": "hear"
+  },
+  {
+    "requirement": "REQ-SND-675",
+    "what": "a new sound takes a module name that is there",
+    "file": "src/state/modulename.ts",
+    "from": "for (let i = 2; isTaken(module, s.id); i++) module = `${base}-${i}`;",
+    "to": "",
+    "spec": "doc"
+  },
+  {
+    "requirement": "REQ-SND-675",
+    "what": "a sound is stored with the module name of another",
+    "file": "src/state/doc.ts",
+    "from": "withOwnModule(besideTheOther(doc.value, info.value))",
+    "to": "besideTheOther(doc.value, info.value)",
+    "spec": "doc"
+  },
+  {
+    "requirement": "REQ-SND-676",
+    "what": "another sound is replaced without a question",
+    "file": "src/state/install.ts",
+    "from": " || c.replaces?.sure === false",
+    "to": "",
+    "spec": "stage"
+  },
+  {
+    "requirement": "REQ-SND-677",
+    "what": "every player without a name is the same",
+    "file": "src/state/modulename.ts",
+    "from": "`player-${hex(crypto.getRandomValues(new Uint8Array(4)))}`",
+    "to": "\"me\"",
+    "spec": "doc"
+  },
+  {
+    "requirement": "REQ-SND-678",
+    "what": "the window with the name begins at its close button",
+    "file": "src/pages/create/details.tsx",
+    "from": " autofocus {...WHOLE}",
+    "to": " {...WHOLE}",
+    "spec": "create.spec"
+  },
+  {
+    "requirement": "REQ-SND-678",
+    "what": "Enter does not apply the name",
+    "file": "src/dialogs/dialog.tsx",
+    "from": " onKey={enter}",
+    "to": "",
+    "spec": "create.spec"
+  },
+  {
+    "requirement": "REQ-SND-679",
+    "what": "the play button stays at the sound that was heard last",
+    "file": "src/state/selection.ts",
+    "from": "  if (!playing.value) subject.value = null;\n  else if (",
+    "to": "  if (playing.value && ",
+    "spec": "browse"
+  },
+  {
+    "requirement": "REQ-SND-680",
+    "what": "the settings are not stored",
+    "file": "src/state/selection.ts",
+    "from": "  settingNotes.set(asStored",
+    "to": "  tweaks.value = (asStored",
+    "spec": "browse"
+  },
+  {
+    "requirement": "REQ-SND-680",
+    "what": "a copy starts with the default settings",
+    "file": "src/state/doc.ts",
+    "from": "setDeclares(mine, credit) }, set);",
+    "to": "setDeclares(mine, credit) });",
+    "spec": "doc"
+  },
+  {
+    "requirement": "REQ-SND-681",
+    "what": "changed settings keep the name of the ready-made ones",
+    "file": "src/pages/library/detail.tsx",
+    "from": "?.name ?? CHANGED",
+    "to": "?.name ?? s.presets[0].name",
+    "spec": "library"
+  },
+  {
+    "requirement": "REQ-SND-682",
+    "what": "a sound in a full chain cannot be replaced",
+    "file": "src/state/presets.ts",
+    "from": "(instead ? null : full(p, where))",
+    "to": "full(p, where)",
+    "spec": "rig"
+  },
+  {
+    "requirement": "REQ-SND-682",
+    "what": "the menu does not move a sound",
+    "file": "src/pages/presets/block.tsx",
+    "from": "moveBlock(b.key, at + 2)",
+    "to": "moveBlock(b.key, at + 1)",
+    "spec": "presets.spec"
+  },
+  {
+    "requirement": "REQ-SND-683",
+    "what": "a notice covers the title on a phone",
+    "file": "src/styles/pages.css",
+    "from": "      top: auto;\n      bottom: 84px;\n",
+    "to": "",
+    "spec": "pages.spec"
+  },
+  {
+    "requirement": "REQ-SND-684",
+    "what": "a slip in the spelling finds nothing",
+    "file": "src/lib/search.ts",
+    "from": "all.some(has) ? has : (f: Findable) => nearly(f.text, w)",
+    "to": "has",
+    "spec": "browse"
+  },
+  {
+    "requirement": "REQ-SND-684",
+    "what": "a style of music finds nothing",
+    "file": "src/lib/search.ts",
+    "from": "STYLES[w] ?? []",
+    "to": "[] as string[]",
+    "spec": "browse"
+  },
+  {
+    "requirement": "REQ-SND-685",
+    "what": "the key for the search stays on the page",
+    "file": "src/app.tsx",
+    "from": "  go(\"library\");\n  wantsSearch",
+    "to": "  wantsSearch",
+    "spec": "library"
+  },
+  {
+    "requirement": "REQ-SND-686",
+    "what": "a preset that was changed after it was stored looks the same",
+    "file": "src/state/stored.ts",
+    "from": "p.modified > s.modified",
+    "to": "false",
+    "spec": "rig"
+  },
+  {
+    "requirement": "REQ-SND-705",
+    "what": "the ring of a knob begins at its lowest value",
+    "file": "src/ui/controls.tsx",
+    "from": "param.min < 0 && param.max > 0 ? toPos(param, item.scale, 0) : 0",
+    "to": "0",
+    "spec": "controls.spec"
+  },
+  {
+    "requirement": "REQ-SND-687",
+    "what": "the columns have no names",
+    "file": "src/pages/library/list.tsx",
+    "from": "          DSP use\n",
+    "to": "",
+    "spec": "library"
+  },
+  {
+    "requirement": "REQ-SND-688",
+    "what": "the help does not say how to leave the code",
+    "file": "src/dialogs/help.tsx",
+    "from": "  [\"Escape, then Tab\", \"Leave the code; Tab alone moves the text in\"],\n",
+    "to": "",
+    "spec": "library"
+  },
+  {
+    "requirement": "REQ-SND-689",
+    "what": "the missing sounds are not counted",
+    "file": "src/pages/presets/rig.tsx",
+    "from": "${turn.value}",
+    "to": "",
+    "spec": "setup"
+  },
+  {
+    "requirement": "REQ-SND-670",
+    "what": "the settings of library sounds stay out when saved work comes back",
+    "file": "src/state/restore.ts",
+    "from": "  await each([notes.settings], n, addSettings);\n",
+    "to": "",
+    "spec": "library"
+  },
+  {
+    "requirement": "REQ-SND-656",
+    "what": "a sound of another's saved work takes the name of a library sound",
+    "file": "src/state/restore.ts",
+    "from": "if (origin === \"mine\" && !(own && id.startsWith(OWN))) return freshId();",
+    "to": "",
+    "spec": "library"
+  },
+  {
+    "requirement": "REQ-SND-650",
+    "what": "a trusted maker's sound is allowed on the unit unasked",
+    "file": "src/state/install.ts",
+    "from": "  if (agreed) await allowSent(f.data);",
+    "to": "  await allowSent(f.data);",
+    "spec": "unitstate"
+  },
+  {
+    "requirement": "REQ-SND-650",
+    "what": "what was put back waits again",
+    "file": "src/state/install.ts",
+    "from": "const agreed = !isKept(item);",
+    "to": "const agreed = false;",
+    "spec": "unitstate"
+  },
+  {
+    "requirement": "REQ-SND-650",
+    "what": "the unit gets no yes for the player's own sound",
+    "file": "src/state/allow.ts",
+    "from": "  await unit().allowItem(id);\n",
+    "to": "",
+    "spec": "unitstate"
+  },
+  {
+    "requirement": "REQ-SND-651",
+    "what": "a held back sound is asked about like any other",
+    "file": "src/state/allow.ts",
+    "from": "unit().allowItem(it.id, stoppedOnce(it))",
+    "to": "unit().allowItem(it.id)",
+    "spec": "unitstate"
+  },
+  {
+    "requirement": "REQ-SND-651",
+    "what": "a no allows the sound all the same",
+    "file": "src/state/allow.ts",
+    "from": "if (!it || !yes) return;",
+    "to": "if (!it) return;",
+    "spec": "unitstate"
+  },
+  {
+    "requirement": "REQ-SND-651",
+    "what": "nobody is asked in the list",
+    "file": "src/pages/unit/contents.tsx",
+    "from": "onClick={() => (allowing.value = i)}",
+    "to": "onClick={() => {}}",
+    "spec": "promises"
+  },
+  {
+    "requirement": "REQ-SND-650",
+    "what": "any file at the library's address counts as the library's",
+    "file": "src/state/build.ts",
+    "from": "if (m.id !== unitId) throw",
+    "to": "if (!m.id) throw",
+    "spec": "messages"
+  },
+  {
+    "requirement": "REQ-SND-662",
+    "what": "a sound is called saved although the store gave up",
+    "file": "src/state/library.ts",
+    "from": "    fail(e, \"The sound could not be stored.\");\n    return false;",
+    "to": "    fail(e, \"The sound could not be stored.\");\n    return true;",
+    "spec": "keep"
+  },
+  {
+    "requirement": "REQ-SND-663",
+    "what": "nothing says that the browser stores nothing",
+    "file": "src/app.tsx",
+    "from": "        <Keeping />\n",
+    "to": "",
+    "spec": "keep"
+  },
+  {
+    "requirement": "REQ-SND-668",
+    "what": "a browser without the small storage does not start",
+    "file": "src/state/draft.ts",
+    "from": "ask(() => sessionStorage.getItem(\"window\"), null)",
+    "to": "sessionStorage.getItem(\"window\")",
+    "spec": "keep"
+  },
+  {
+    "requirement": "REQ-SND-669",
+    "what": "the received sounds are missing in the file with everything",
+    "file": "src/state/everything.ts",
+    "from": "s.origin !== \"library\"",
+    "to": "s.origin === \"mine\"",
+    "spec": "keep"
+  },
+  {
+    "requirement": "REQ-SND-670",
+    "what": "what is restored is shown and not stored",
+    "file": "src/state/restore.ts",
+    "from": "  count(await putSound({ ...s, id }), n);",
+    "to": "  sounds.value = [{ ...s, id }, ...sounds.value];\n  n.added++;",
+    "spec": "keep"
+  },
+  {
+    "requirement": "REQ-SND-657",
+    "what": "the ready program of a stranger is the usual choice",
+    "file": "src/dialogs/install.tsx",
+    "from": "useState<From>(readable ? \"source\" : \"file\")",
+    "to": "useState<From>(\"file\")",
+    "spec": "strangers"
+  },
+  {
+    "requirement": "REQ-SND-796",
+    "what": "a window does not hear of the notes of the other",
+    "file": "src/state/notes.ts",
+    "from": "  notes.get(key)?.take(stored);\n",
+    "to": "",
+    "spec": "keptwork"
+  },
+  {
+    "requirement": "REQ-SND-666",
+    "what": "a note that could not be read is written over",
+    "file": "src/state/notes.ts",
+    "from": "      this.unread = true;\n",
+    "to": "",
+    "spec": "keptwork"
+  },
+  {
+    "requirement": "REQ-SND-656",
+    "what": "without its notes the studio signs the sounds of strangers",
+    "file": "src/state/makers.ts",
+    "from": "originNotes.unread && s.origin === \"mine\"",
+    "to": "false",
+    "spec": "keptwork"
+  },
+  {
+    "requirement": "REQ-SND-663",
+    "what": "a window without room hears nothing of the others",
+    "file": "src/state/db.ts",
+    "from": "refusal.value || unstored.value.has(nameOf(s, key))",
+    "to": "trouble.value",
+    "spec": "keptwork"
+  },
+  {
+    "requirement": "REQ-SND-663",
+    "what": "what waits for room is replaced by what another window stored",
+    "file": "src/state/db.ts",
+    "from": " || unstored.value.has(nameOf(s, key))",
+    "to": "",
+    "spec": "keptwork"
+  },
+  {
+    "requirement": "REQ-SND-663",
+    "what": "the second try puts the older form over the newer one",
+    "file": "src/state/db.ts",
+    "from": "if (isNewest(e)) await db.put(",
+    "to": "await db.put(",
+    "spec": "keptwork"
+  },
+  {
+    "requirement": "REQ-SND-663",
+    "what": "the older form is stored after room was made",
+    "file": "src/state/db.ts",
+    "from": "if (isNewest(e)) await writeEntry(e);",
+    "to": "await writeEntry(e);",
+    "spec": "keptwork"
+  },
+  {
+    "requirement": "REQ-SND-660",
+    "what": "undo turns back the controls that another window has set",
+    "file": "src/state/selection.ts",
+    "from": "valuesHere(s).every((x, k) => x === l[k])",
+    "to": "l.length > 0",
+    "spec": "keptwork"
+  },
+  {
+    "requirement": "REQ-SND-660",
+    "what": "a song comes back at the end of the list",
+    "file": "src/state/ownsongs.ts",
+    "from": "undo: () => putSong(one, at)",
+    "to": "undo: () => putSong(one)",
+    "spec": "keptwork"
+  },
+  {
+    "requirement": "REQ-SND-796",
+    "what": "the controls that another window has set are replaced",
+    "file": "src/state/doc.ts",
+    "from": "madeOf(there, there.values) === madeOf(mine, values.value)",
+    "to": "madeOf(there) === madeOf(mine)",
+    "spec": "doc"
+  },
+  {
+    "requirement": "REQ-SND-721",
+    "what": "turned controls are thrown away when the sound is closed soon after a reload",
+    "file": "src/state/doc.ts",
+    "from": "{ ...d, saved: false, edited: true };",
+    "to": "{ ...d, saved: false };",
+    "spec": "doc"
+  },
+  {
+    "requirement": "REQ-SND-721",
+    "what": "a text from the list is thrown away when it is closed at once",
+    "file": "src/state/doc.ts",
+    "from": "goOnWith({ ...now, edited: true });",
+    "to": "goOnWith(now);",
+    "spec": "doc"
+  },
+  {
+    "requirement": "REQ-SND-795",
+    "what": "a text is lost when another window took its place in the storage",
+    "file": "src/state/draft.ts",
+    "from": " && !always",
+    "to": "",
+    "spec": "draft"
+  },
+  {
+    "requirement": "REQ-SND-795",
+    "what": "a text is taken from the window that has it open",
+    "file": "src/state/draft.ts",
+    "from": "if (!open.has(d.key)) return read(d.key) ?? d;",
+    "to": "if (d.key) return read(d.key) ?? d;",
+    "spec": "draft"
+  },
+  {
+    "requirement": "REQ-SND-795",
+    "what": "an older form of the text is opened from the list",
+    "file": "src/state/draft.ts",
+    "from": "return read(d.key) ?? d;",
+    "to": "return d;",
+    "spec": "draft"
+  },
+  {
+    "requirement": "REQ-SND-794",
+    "what": "a closed text finds no room beside its own copy",
+    "file": "src/state/draft.ts",
+    "from": "  forget(mine);\n  return leaveDraft(d);",
+    "to": "  return leaveDraft(d);",
+    "spec": "draft"
+  },
+  {
+    "requirement": "REQ-SND-669",
+    "what": "the texts of other windows are not in the file",
+    "file": "src/state/draft.ts",
+    "from": "return [...kept.filter((d) => !d.saved), ...only];",
+    "to": "return only;",
+    "spec": "draft"
+  },
+  {
+    "requirement": "REQ-SND-670",
+    "what": "what could not be stored counts as restored",
+    "file": "src/state/restore.ts",
+    "from": "  if (stored) n.added++;\n  else n.unstored++;",
+    "to": "  n.added += stored ? 1 : 1;",
+    "spec": "everything"
+  },
+  {
+    "requirement": "REQ-SND-670",
+    "what": "what the store does not take is called damaged",
+    "file": "src/state/restore.ts",
+    "from": "NOT_STORED.includes(e.name)",
+    "to": "e.name === \"None\"",
+    "spec": "everything"
+  },
+  {
+    "requirement": "REQ-SND-656",
+    "what": "a stranger's text becomes the player's own through the player's file",
+    "file": "src/state/restore.ts",
+    "from": "    await keepOrigin({ id, name: t.id }, n.mine ? null",
+    "to": "    if (!n.own) await keepOrigin({ id, name: t.id }, n.mine ? null",
+    "spec": "everything"
+  },
+  {
+    "requirement": "REQ-SND-979",
+    "what": "what nobody knows the maker of becomes the player's own",
+    "file": "src/state/restore.ts",
+    "from": "own && (allMine || !lacksMakers())",
+    "to": "own",
+    "spec": "everything"
+  },
+  {
+    "requirement": "REQ-SND-670",
+    "what": "a file that is restored twice doubles the presets",
+    "file": "src/state/restore.ts",
+    "from": "({ ...x, id: \"\", modified: 0 })",
+    "to": "({ ...x, modified: 0 })",
+    "spec": "everything"
+  },
+  {
+    "requirement": "REQ-SND-670",
+    "what": "one bad character makes the whole file useless",
+    "file": "src/lib/archive.ts",
+    "from": "? bytesOf(",
+    "to": "? fromBase64(",
+    "spec": "everything"
+  },
+  {
+    "requirement": "REQ-SND-656",
+    "what": "the note on somebody else's code takes half of the page",
+    "file": "src/styles/pages.css",
+    "from": "    grid-template-rows: auto auto minmax(0, 1fr);\n  }\n  .dochead {\n",
+    "to": "    grid-template-rows: auto minmax(0, 1fr);\n  }\n  .dochead {\n",
+    "spec": "strangers"
+  },
+  {
+    "requirement": "REQ-SND-741",
+    "what": "a page calls the trial unit by its old name",
+    "file": "src/pages/unit/contents.tsx",
+    "from": "The trial unit is a good place",
+    "to": "The practice\n        unit is a good place",
+    "spec": "names"
+  },
+  {
+    "requirement": "REQ-SND-696",
+    "what": "the text that is open in Create takes the player on every page",
+    "file": "src/state/doc.ts",
+    "from": "if (place.value === \"create\" || isHeard()) hear();",
+    "to": "hear();",
+    "spec": "doc"
+  },
+  {
+    "requirement": "REQ-SND-696",
+    "what": "the player is empty after a reload",
+    "file": "src/state/held.ts",
+    "from": "if (!subject.value && !here.value) await",
+    "to": "if (subject.value) await",
+    "spec": "presets.spec"
+  },
+  {
+    "requirement": "REQ-SND-941",
+    "what": "settings go over by their number",
+    "file": "src/lib/newversion.ts",
+    "from": "x.q.label === a.q.label && ",
+    "to": "x.n === a.n && ",
+    "spec": "stage"
+  },
+  {
+    "requirement": "REQ-SND-941",
+    "what": "the presets change while the new version waits",
+    "file": "src/state/newversion.ts",
+    "from": "?.sound?.waiting !== false)",
+    "to": "?.sound?.waiting === undefined)",
+    "spec": "stage"
+  },
+  {
+    "requirement": "REQ-SND-941",
+    "what": "edits that are not stored are passed over",
+    "file": "src/state/newversion.ts",
+    "from": "(edited && slot === current) || ",
+    "to": "",
+    "spec": "stage"
+  },
+  {
+    "requirement": "REQ-SND-948",
+    "what": "presets change although they could not be kept",
+    "file": "src/state/newversion.ts",
+    "from": "  await db.put(\"kv\", STORE, b);",
+    "to": "  await db.put(\"kv\", STORE, b).catch(() => {});",
+    "spec": "stage"
+  },
+  {
+    "requirement": "REQ-SND-938",
+    "what": "the keys part plays an octave as it comes",
+    "file": "src/lib/keysetup.ts",
+    "from": "e.note + 12 * setup.octave",
+    "to": "e.note",
+    "spec": "stage"
+  },
+  {
+    "requirement": "REQ-SND-938",
+    "what": "a key ends the note of the setup of now",
+    "file": "src/lib/keysetup.ts",
+    "from": "this.down.get(e.note) ?? e.note",
+    "to": "e.note",
+    "spec": "stage"
+  },
+  {
+    "requirement": "REQ-SND-940",
+    "what": "a controller stays below the end of a control",
+    "file": "src/audio/dsp.ts",
+    "from": "c.min + (c.max - c.min) * value",
+    "to": "c.max * value",
+    "spec": "stage"
+  },
+  {
+    "requirement": "REQ-SND-708",
+    "what": "half is rounded up as in JavaScript",
+    "file": "src/audio/instance.ts",
+    "from": "  if (x - down !== 0.5) return round(x);",
+    "to": "  return round(x);",
+    "spec": "stage"
+  },
+  {
+    "requirement": "REQ-SND-934",
+    "what": "the first snapshot's value counts, not the most frequent",
+    "file": "src/lib/snapvalues.ts",
+    "from": "count(v) > count(best) ? v : best",
+    "to": "best"
+  },
+  {
+    "requirement": "REQ-SND-935",
+    "what": "one value too many is let through",
+    "file": "src/lib/snapvalues.ts",
+    "from": "sum <= MOST_VALUES",
+    "to": "sum <= MOST_VALUES + 1"
+  },
+  {
+    "requirement": "REQ-SND-734",
+    "what": "a unit that did not answer stays open",
+    "file": "src/state/unit.ts",
+    "from": "  await waiting?.close().catch(() => {}); // it may have gone by itself\n",
+    "to": ""
+  },
+  {
+    "requirement": "REQ-SND-733",
+    "what": "a sound without a figure costs nothing",
+    "file": "src/lib/fit.ts",
+    "from": "(n.cycles || UNMEASURED)",
+    "to": "n.cycles"
+  },
+  {
+    "requirement": "REQ-SND-733",
+    "what": "a sound that nobody has is counted",
+    "file": "src/lib/fit.ts",
+    "from": "c.filter((n) => !n.absent)",
+    "to": "c"
+  },
+  {
+    "requirement": "REQ-SND-937",
+    "what": "the edited preset is not in use",
+    "file": "src/lib/mockunit.ts",
+    "from": "    return [...all, { slot: EDITED, name: nameIn(now) }];",
+    "to": "    return all;"
+  },
+  {
+    "requirement": "REQ-SND-937",
+    "what": "a stored preset plays at once",
+    "file": "src/lib/mockunit.ts",
+    "from": "this.keep({ live: this.playing(), edited: this.isEdited(), presets })",
+    "to": "this.keep({ live: null, edited: this.isEdited(), presets })"
+  },
+  {
+    "requirement": "REQ-SND-937",
+    "what": "a preset stored over unsaved changes plays",
+    "file": "src/lib/mockunit.ts",
+    "from": "isPlayable && !this.isEdited()",
+    "to": "isPlayable"
+  },
+  {
+    "requirement": "REQ-SND-937",
+    "what": "a sound of a preset is found by its name",
+    "file": "src/lib/mockunit.ts",
+    "from": "this.items.get(b.item ?? \"\")",
+    "to": "[...this.items.values()].find((x) => x.sound?.module === b.module)"
+  },
+  {
+    "requirement": "REQ-SND-937",
+    "what": "the answer to a file does not say that it waits",
+    "file": "src/lib/mockunit.ts",
+    "from": "flagsOf({ ...it, ...this.waits(it) })",
+    "to": "flagsOf(it)"
+  },
+  {
+    "requirement": "REQ-SND-709",
+    "what": "the bass gives up its voice like any other note",
+    "file": "src/audio/alloc.ts",
+    "from": "v.note === low ? 0 : 1",
+    "to": "v.note < low ? 0 : 1",
+    "spec": "stage"
+  },
+  {
+    "requirement": "REQ-SND-969",
+    "what": "a control may be as wide as it likes",
+    "file": "src/lib/figures.ts",
+    "from": "Math.abs(x) <= MOST)",
+    "to": "!Number.isNaN(x))"
+  },
+  {
+    "requirement": "REQ-SND-969",
+    "what": "a control has no smallest span",
+    "file": "src/lib/figures.ts",
+    "from": " || span < LEAST",
+    "to": ""
+  },
+  {
+    "requirement": "REQ-SND-969",
+    "what": "a file's figures are not looked at",
+    "file": "src/lib/ohx.ts",
+    "from": "  checkFigures(params);\n",
+    "to": ""
+  },
+  {
+    "requirement": "REQ-SND-970",
+    "what": "any number of ready-made settings is taken",
+    "file": "src/lib/moduletext.ts",
+    "from": "  if (n > most) throw",
+    "to": "  if (n > 1e9) throw"
+  },
+  {
+    "requirement": "REQ-SND-970",
+    "what": "a user interface may be as long as it likes",
+    "file": "src/lib/moduletext.ts",
+    "from": "  checkMost(b.length, LIMITS.file.uiBytes, \"bytes of user interface\");\n",
+    "to": ""
+  },
+  {
+    "requirement": "REQ-SND-971",
+    "what": "a version has no largest number",
+    "file": "src/lib/version.ts",
+    "from": "(n) => n <= LIMITS.file.versionMost",
+    "to": "(n) => n >= 0"
+  },
+  {
+    "requirement": "REQ-SND-795",
+    "what": "closing a window counts as a change of its text",
+    "file": "src/state/draft.ts",
+    "from": "  if (now !== last) changed = Date.now();",
+    "to": "  changed = Date.now();"
+  },
+  {
+    "requirement": "REQ-SND-977",
+    "what": "the studio does not know a switch that holds the level",
+    "file": "src/lib/ohx.ts",
+    "from": "  [32, (q: Param) => q.hold],\n",
+    "to": ""
+  },
+  {
+    "requirement": "REQ-SND-977",
+    "what": "the controls of a file may be others than those of its program",
+    "file": "src/lib/ohx.ts",
+    "from": "  if (!good) throw new DecodeError(\"The controls",
+    "to": "  if (false) throw new DecodeError(\"The controls"
+  },
+  {
+    "requirement": "REQ-SND-978",
+    "what": "a guess of the size is told as a fact",
+    "file": "src/lib/fit.ts",
+    "from": "chains.map(withoutGuess)",
+    "to": "chains"
+  },
+  {
+    "requirement": "REQ-SND-768",
+    "what": "a stored impulse response keeps the cost of an older studio",
+    "file": "src/state/data.ts",
+    "from": "(await db.all<DataItem>(\"data\")).map(asNow)",
+    "to": "await db.all<DataItem>(\"data\")",
+    "spec": "oldcost"
+  },
+  {
+    "requirement": "REQ-SND-954",
+    "what": "a change that is only to be heard is written into the program",
+    "file": "src/workshop/trial.ts",
+    "from": "    hearInstead({ t: \"way\", id, says }, spec,",
+    "to": "    write(says, changes);\n    hearInstead({ t: \"way\", id, says }, spec,"
+  },
+  {
+    "requirement": "REQ-SND-957",
+    "what": "a part is taken out and the lines that only it needed stay behind",
+    "file": "src/workshop/rows.ts",
+    "from": "d) => was.has(d.name) && !now.has(d.name)",
+    "to": "d) => !was.has(d.name) && !now.has(d.name)"
+  },
+  {
+    "requirement": "REQ-SND-956",
+    "what": "the text with the mistake is remembered as the one that worked",
+    "file": "src/workshop/mending.ts",
+    "from": "  const { id, source } = doc.peek() ?? {",
+    "to": "  const { id, source } = doc.value ?? {"
+  },
+  {
+    "requirement": "REQ-SND-967",
+    "what": "a wire in the ear is as loud as the program makes it",
+    "file": "src/audio/instance.ts",
+    "from": "const SAFE = 0.7;",
+    "to": "const SAFE = 1000;"
+  },
+  {
+    "requirement": "REQ-SND-958",
+    "what": "a sound that got much quieter by a change is not told",
+    "file": "src/workshop/taken.ts",
+    "from": "const PLAIN = 4;",
+    "to": "const PLAIN = 400;"
+  },
+  {
+    "requirement": "REQ-SND-786",
+    "what": "a slow device in the place of the first gets no more time",
+    "file": "src/audio/engine.ts",
+    "from": "second: 10_000",
+    "to": "second: 2000",
+    "spec": "device"
+  },
+  {
+    "requirement": "REQ-SND-786",
+    "what": "a load of the engine that never ends is waited for",
+    "file": "src/audio/device.ts",
+    "from": "  if (await Promise.race([loaded, after(LOADING)])) return;",
+    "to": "  if (await loaded) return;",
+    "spec": "device"
+  },
+  {
+    "requirement": "REQ-SND-786",
+    "what": "the studio does not start a silent sound again by itself",
+    "file": "src/state/silence.ts",
+    "from": "  else void startAgain();\n",
+    "to": "  else silent.value = true;\n",
+    "spec": "device"
+  },
+  {
+    "requirement": "REQ-SND-786",
+    "what": "the studio starts a silent sound again and again",
+    "file": "src/state/silence.ts",
+    "from": "  if (tried) silent.value = true;",
+    "to": "  if (tried && !playing.value) silent.value = true;",
+    "spec": "device"
+  },
+  {
+    "requirement": "REQ-SND-786",
+    "what": "two devices that fail at once are the end",
+    "file": "src/audio/engine.ts",
+    "from": "      if (performance.now() > until) throw",
+    "to": "      throw",
+    "spec": "device"
+  },
+  {
+    "requirement": "REQ-SND-995",
+    "what": "a control does not say what it does",
+    "file": "src/ui/panel.tsx",
+    "from": "setTold({ name: on.dataset.name, tip: on.dataset.tip })",
+    "to": "setTold({ name: on.dataset.name })",
+    "spec": "library"
+  },
+  {
+    "requirement": "REQ-SND-742",
+    "what": "a sound that is dropped on another always goes before it",
+    "file": "src/pages/presets/chain.tsx",
+    "from": "r.width / 2 ? at : at + 1",
+    "to": "r.width / 2 ? at : at",
+    "spec": "presets"
+  },
+  {
+    "requirement": "REQ-SND-997",
+    "what": "the sound of another page plays on while practising",
+    "file": "src/state/here.ts",
+    "from": "if (place.value === \"practice\") untracked(stop);",
+    "to": "if (place.value === \"practice\") untracked(() => {});",
+    "spec": "hear"
+  },
+  {
+    "requirement": "REQ-SND-1002",
+    "what": "Firefox is asked for the latency of its driver",
+    "file": "src/audio/device.ts",
+    "from": "isFirefox() ? 0 : ctx.outputLatency",
+    "to": "ctx.outputLatency"
+  },
+  {
+    "requirement": "REQ-SND-1000",
+    "what": "a press puts the cursor into the name",
+    "file": "src/ui/parts.tsx",
+    "from": "if (pressed === f) return;",
+    "to": "return;",
+    "spec": "names"
+  },
+  {
+    "requirement": "REQ-SND-1000",
+    "what": "Enter in the name of a snapshot presses the next one",
+    "file": "src/ui/parts.tsx",
+    "from": "e.preventDefault(); // or the button that gets the focus next is pressed by it",
+    "to": "",
+    "spec": "names"
+  },
+  {
+    "requirement": "REQ-SND-1001",
+    "what": "a real unit is connected by one press",
+    "file": "src/pages/unit/connection.tsx",
+    "from": "onPress={() => setAsked(true)}",
+    "to": "onPress={() => answer(true)}",
+    "spec": "realunit"
+  },
+  {
+    "requirement": "REQ-SND-1001",
+    "what": "the trial unit is gone when no unit was chosen",
+    "file": "src/state/unit.ts",
+    "from": "if (!none || !hadTrial) return;",
+    "to": "return;",
+    "spec": "realunit"
+  }
+]

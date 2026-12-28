@@ -1,0 +1,28 @@
+{
+  "format": 1,
+  "title": "Two Bars",
+  "origin": "Written for the tests",
+  "arrangement": "open-helixlt contributors",
+  "license": "GPL-3.0-or-later",
+  "key": "C",
+  "tempo": 240,
+  "beats": 4,
+  "sections": [["All", 0, 2]],
+  "fingers": {},
+  "parts": [
+    {
+      "id": "keys",
+      "name": "Right hand",
+      "instrument": "keys",
+      "level": 1,
+      "events": [[0, 2, "R1", "C4"], [2, 2, "R3", "E4"], [4, 4, "R5", "G4"]]
+    },
+    {
+      "id": "tune",
+      "name": "Tune",
+      "instrument": "guitar",
+      "level": 1,
+      "events": [[0, 4, "x3xxxx"], [4, 4, "xx2xxx"]]
+    }
+  ]
+}

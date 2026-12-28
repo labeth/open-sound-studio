@@ -1,0 +1,922 @@
+[
+  {
+    "requirement": "REQ-SND-900",
+    "what": "practice: a file of another version is read",
+    "file": "src/lib/practice/song.ts",
+    "from": "format !== 1",
+    "to": "format === 0",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-904",
+    "what": "practice: not sure counts against the player",
+    "file": "src/lib/practice/mark.ts",
+    "from": "const sure = marks.length - unsure;",
+    "to": "const sure = marks.length;",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-904",
+    "what": "practice: off the beat counts in full",
+    "file": "src/lib/practice/mark.ts",
+    "from": "const OFF_BEAT = 0.5;",
+    "to": "const OFF_BEAT = 1;",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-904",
+    "what": "practice: early and late changed round",
+    "file": "src/lib/practice/mark.ts",
+    "from": "return off < 0 ? \"early\" : \"late\";",
+    "to": "return off > 0 ? \"early\" : \"late\";",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-904",
+    "what": "practice: a string in doubt is not named",
+    "file": "src/lib/practice/saying.ts",
+    "from": "2 * unsure.length >= d.notes.length",
+    "to": "unsure.length > 0",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-905",
+    "what": "practice: one key serves two notes",
+    "file": "src/lib/practice/mark.ts",
+    "from": "usedKeys.has(p.key)",
+    "to": "false",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-905",
+    "what": "practice: an extra key is not told",
+    "file": "src/lib/practice/mark.ts",
+    "from": "keys.filter((_, i) => !usedKeys.has(i))",
+    "to": "[]",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-906",
+    "what": "practice: two cases are a pattern",
+    "file": "src/lib/practice/coach.ts",
+    "from": "const CASES = 3;",
+    "to": "const CASES = 2;",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-906",
+    "what": "practice: what is not sure counts as an error",
+    "file": "src/lib/practice/coach.ts",
+    "from": "s.mark.verdict !== \"unsure\"",
+    "to": "s.mark.verdict !== \"missed\"",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-907",
+    "what": "practice: faster after one good round",
+    "file": "src/lib/practice/coach.ts",
+    "from": "if (last.length < 2) return tempo;",
+    "to": "",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-653",
+    "what": "practice: the interval does not grow",
+    "file": "src/lib/practice/plan.ts",
+    "from": "Math.min(k.step + 1, AGAIN.length - 1)",
+    "to": "k.step",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-910",
+    "what": "practice: a note a fret off passes",
+    "file": "src/lib/practice/evidence.ts",
+    "from": "Math.min(beside, RISE * risen + RISEN)",
+    "to": "(RISE * risen + RISEN)",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-910",
+    "what": "practice: one wrong note does not make a chord wrong",
+    "file": "src/lib/practice/check.ts",
+    "from": "if (notes.some((n) => n.verdict === \"wrong\")) return \"wrong\";",
+    "to": "",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-910",
+    "what": "practice: a note an octave lower passes",
+    "file": "src/lib/practice/evidence.ts",
+    "from": " - against;",
+    "to": ";",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-911",
+    "what": "practice: the time is that of the answer",
+    "file": "src/lib/practice/hear.ts",
+    "from": "1000 * (at - q.due)",
+    "to": "1000 * (at + TAIL - q.due)",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-911",
+    "what": "practice: silence may have been a soft strike",
+    "file": "src/lib/practice/hear.ts",
+    "from": "if (p.top < SILENCE) return nothing;",
+    "to": "",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-913",
+    "what": "practice: the bass is not told",
+    "file": "src/lib/practice/chords.ts",
+    "from": "bass === root ? \"\" : ",
+    "to": "true ? \"\" : ",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-914",
+    "what": "practice: one note is a chord",
+    "file": "src/lib/practice/free.ts",
+    "from": "Math.max(ALIKE, alone)",
+    "to": "ALIKE",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-909",
+    "what": "practice: the page does not say that it is silent",
+    "file": "src/pages/practice/listening.tsx",
+    "from": "It never plays your guitar back, and nothing",
+    "to": "Nothing",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-902",
+    "what": "practice: the shapes are not mirrored",
+    "file": "src/pages/practice/diagram.tsx",
+    "from": "leftHanded.value ? LAST - string * GAP : ",
+    "to": "",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-900",
+    "what": "practice: of notes at one beat the first says how long",
+    "file": "src/lib/practice/song.ts",
+    "from": "Math.max(same.length, d.length)",
+    "to": "same.length",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-913",
+    "what": "practice: a chord that is held is left out in the next bar",
+    "file": "src/lib/practice/song.ts",
+    "from": "d.at + d.length > bar * beats",
+    "to": "d.at >= bar * beats",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-905",
+    "what": "practice: the best finger says when a chord came",
+    "file": "src/lib/practice/mark.ts",
+    "from": "Math.abs(b.off) > Math.abs(a.off)",
+    "to": "Math.abs(b.off) < Math.abs(a.off)",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-905",
+    "what": "practice: a key 0.2 s late belongs to no note",
+    "file": "src/lib/practice/mark.ts",
+    "from": "const REACH = 0.3",
+    "to": "const REACH = 0.12",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-906",
+    "what": "practice: the reason says early for late",
+    "file": "src/lib/practice/coach.ts",
+    "from": "by < 0 ? \"early\" : \"late\"",
+    "to": "by < 0 ? \"late\" : \"early\"",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-906",
+    "what": "practice: the loop begins a bar early in words",
+    "file": "src/pages/practice/result.tsx",
+    "from": "`Bars ${from + 1} to ${to}`",
+    "to": "`Bars ${from} to ${to}`",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-904",
+    "what": "practice: early is drawn after the beat",
+    "file": "src/pages/practice/result.tsx",
+    "from": "50 + (50 *",
+    "to": "50 - (50 *",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-906",
+    "what": "practice: the diagram of the coach does not cross out the string",
+    "file": "src/pages/practice/result.tsx",
+    "from": "silent={[a.chord.string]}",
+    "to": "silent={[]}",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-904",
+    "what": "practice: the sign of a bar is the best that happened in it",
+    "file": "src/pages/practice/marks.tsx",
+    "from": "[\"wrong\", \"missed\", \"late\", \"early\", \"unsure\", \"right\"]",
+    "to": "[\"right\", \"unsure\", \"early\", \"late\", \"missed\", \"wrong\"]",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-904",
+    "what": "practice: only the first silent string is marked",
+    "file": "src/pages/practice/tab.tsx",
+    "from": "wrong.includes(n.pitch) ? \"gone\"",
+    "to": "wrong[0] === n.pitch ? \"gone\"",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-902",
+    "what": "practice: the numbers stand on the wrong strings",
+    "file": "src/pages/practice/tab.tsx",
+    "from": "style={{ gridRow: 6 - n.string! }}",
+    "to": "style={{ gridRow: n.string! + 1 }}",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-902",
+    "what": "practice: both hands look the same",
+    "file": "src/pages/practice/fall.tsx",
+    "from": "      data-hand={note.hand}\n",
+    "to": "",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-904",
+    "what": "practice: a falling note shows the mark of the next one",
+    "file": "src/pages/practice/fall.tsx",
+    "from": "mark={marks.value[i]}",
+    "to": "mark={marks.value[i + 1]}",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-902",
+    "what": "practice: the beats until the next chord are counted from the start",
+    "file": "src/pages/practice/play.tsx",
+    "from": "Math.round(next.at - now.at)",
+    "to": "Math.round(next.at)",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-902",
+    "what": "practice: the name of the chord comes a note late",
+    "file": "src/pages/practice/play.tsx",
+    "from": "c.at <= at",
+    "to": "c.at < at",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-902",
+    "what": "practice: the count-in is a beat instead of a bar",
+    "file": "src/state/practice.ts",
+    "from": "(bar - 1) * beats",
+    "to": "bar * beats - 1",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-906",
+    "what": "practice: the exercise of the coach keeps the old tempo",
+    "file": "src/state/practice.ts",
+    "from": "  tempo.value = exercise.tempo;\n",
+    "to": "",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-915",
+    "what": "practice: the word for a step is that of the next one",
+    "file": "src/lib/practice/pattern.ts",
+    "from": "COUNTS[steps][step % steps]",
+    "to": "COUNTS[steps][(step + 1) % steps]",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-915",
+    "what": "practice: an up stroke points down",
+    "file": "src/pages/practice/strokes.tsx",
+    "from": "stroke.way === \"up\" ? \"rotate",
+    "to": "stroke.way === \"down\" ? \"rotate",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-916",
+    "what": "practice: a stroke has the chord of the next change",
+    "file": "src/lib/practice/pattern.ts",
+    "from": "d.at <= beat",
+    "to": "d.at <= beat + 1",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-917",
+    "what": "practice: what the guitar adds is not taken off",
+    "file": "src/lib/practice/strummark.ts",
+    "from": "if (way - lean > limits.down)",
+    "to": "if (way > limits.down)",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-917",
+    "what": "practice: a stroke that is not sure is called down",
+    "file": "src/lib/practice/strummark.ts",
+    "from": "? \"up\" : null",
+    "to": "? \"up\" : \"down\"",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-917",
+    "what": "practice: a damped stroke that rings is right",
+    "file": "src/lib/practice/rounds.ts",
+    "from": "return muted ? \"right\" : \"not damped\"",
+    "to": "return \"right\"",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-917",
+    "what": "practice: one unsure round spoils the step",
+    "file": "src/lib/practice/rounds.ts",
+    "from": "if (Math.abs(sum) < SUM) return null;",
+    "to": "if (heard.some((s) => Math.abs(s.sure) < SUM)) return null;",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-917",
+    "what": "practice: a touch of the strings is a stroke",
+    "file": "src/lib/practice/rounds.ts",
+    "from": "const FAINT = 9;",
+    "to": "const FAINT = 90;",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-917",
+    "what": "practice: a stroke that is hardly there counts",
+    "file": "src/lib/practice/rounds.ts",
+    "from": "const LIKELY = 2;",
+    "to": "const LIKELY = 0;",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-917",
+    "what": "practice: a soft chuck is missing",
+    "file": "src/lib/practice/rounds.ts",
+    "from": "const FAINT_CHUCK = 20;",
+    "to": "const FAINT_CHUCK = 9;",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-917",
+    "what": "practice: a stroke too many is not said",
+    "file": "src/lib/practice/rounds.ts",
+    "from": "return [...marked, ...extra]",
+    "to": "return [...marked]",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-917",
+    "what": "practice: the strum furthest from the beat is taken",
+    "file": "src/lib/practice/strummark.ts",
+    "from": "far(a) - far(b)",
+    "to": "far(b) - far(a)",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-917",
+    "what": "practice: the time of a strum is that of its first string",
+    "file": "src/lib/practice/strummark.ts",
+    "from": "1000 * (strum.at - q.due)",
+    "to": "1000 * (strum.first - q.due)",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-917",
+    "what": "practice: a string is shown at the place of its neighbour",
+    "file": "src/lib/practice/rises.ts",
+    "from": "(a.string * 2 * PARTIALS + k) * FRAMES",
+    "to": "((a.string ^ 1) * 2 * PARTIALS + k) * FRAMES",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-918",
+    "what": "practice: too low is called too high",
+    "file": "src/pages/practice/listening.tsx",
+    "from": "cents < 0 ? \"Too low\"",
+    "to": "cents > 0 ? \"Too low\"",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-919",
+    "what": "practice: a gap in the signal is not noticed",
+    "file": "src/lib/practice/listener.ts",
+    "from": "x ? this.answer(run, inside, x) : lost(index)",
+    "to": "this.answer(run, inside, x ?? new Float32Array(9600))",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-919",
+    "what": "practice: the beat is that of the device, not that which is heard",
+    "file": "src/state/hearing.ts",
+    "from": " - clock.outputLatency",
+    "to": "",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-919",
+    "what": "practice: an input that was taken away stays open on the page",
+    "file": "src/state/hearing.ts",
+    "from": "    input.value = null;\n    notify(\"The audio input was",
+    "to": "    notify(\"The audio input was",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-920",
+    "what": "practice: the delay of the input is not used",
+    "file": "src/lib/practice/listener.ts",
+    "from": "? time + run.offset : null",
+    "to": "? time : null",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-920",
+    "what": "practice: the clicks are over and nothing says that they were not met",
+    "file": "src/state/hearing.ts",
+    "from": "if (offset === null)",
+    "to": "if (offset === undefined)",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-921",
+    "what": "practice: a guitar whose ways are alike is learned",
+    "file": "src/lib/practice/lean.ts",
+    "from": "down - up >= APART",
+    "to": "down >= up",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-906",
+    "what": "practice: the advice about the hand is not slower",
+    "file": "src/lib/practice/coach.ts",
+    "from": "(tempo * 0.9)",
+    "to": "(tempo * 1.1)",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-919",
+    "what": "practice: a jump of the audio clock is not followed",
+    "file": "src/lib/practice/beats.ts",
+    "from": "this.anchors.findLast((x) => x.beat <= beat) ?? this.anchors[0]",
+    "to": "this.anchors[0]",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-917",
+    "what": "practice: a fault of two rounds is called a habit",
+    "file": "src/lib/practice/rounds.ts",
+    "from": "times >= SURE && times >= MOST * rounds",
+    "to": "times >= MOST * rounds",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-917",
+    "what": "practice: a fault of one round is told unasked",
+    "file": "src/lib/practice/rounds.ts",
+    "from": "filter((f) => habit(f.rounds.length, r.marks.length))",
+    "to": "filter((f) => f.rounds.length > 0)",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-917",
+    "what": "practice: a stroke not heard once counts against the player",
+    "file": "src/lib/practice/rounds.ts",
+    "from": "  if (habits.some((h) => h.step === step && h.cause === stroke)) return mark;",
+    "to": "  if (stroke === \"missing\" || habits.length) return mark;",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-917",
+    "what": "practice: a round without any sound is not told",
+    "file": "src/lib/practice/rounds.ts",
+    "from": "every((m) => m === \"missing\")",
+    "to": "every((m) => m === null)",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-917",
+    "what": "practice: the page says that all is there when it is in doubt",
+    "file": "src/lib/practice/rounds.ts",
+    "from": "if (!doubtsOf(p, r).length)",
+    "to": "if (r.marks.length)",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-917",
+    "what": "practice: two rounds are judged",
+    "file": "src/lib/practice/rounds.ts",
+    "from": "all < SURE ? FEW",
+    "to": "all < 1 ? FEW",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-917",
+    "what": "practice: a part that is too short is offered again as short",
+    "file": "src/lib/practice/coach.ts",
+    "from": "Math.min(all, start + REPEATED)",
+    "to": "Math.min(all, start)",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-917",
+    "what": "practice: a hand that lets go is called a stroke too many",
+    "file": "src/lib/practice/rounds.ts",
+    "from": "inside && !h.muted &&",
+    "to": "inside &&",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-917",
+    "what": "practice: a slow strum that is heard twice is a stroke too many",
+    "file": "src/lib/practice/rounds.ts",
+    "from": "!h.muted && !p.strokes[step % size]",
+    "to": "!h.muted",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-917",
+    "what": "practice: what may have been a stroke is called missing",
+    "file": "src/lib/practice/rounds.ts",
+    "from": "return !h && maybe[round][step] ? \"unsure\" : judged(due, h);",
+    "to": "return judged(due, h);",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-919",
+    "what": "practice: a stroke whose sound was lost is called missing",
+    "file": "src/lib/practice/rounds.ts",
+    "from": "m === \"missing\" && gone.has(round * size + step) ? \"unsure\" : m",
+    "to": "m",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-919",
+    "what": "practice: a stroke whose sound was lost is marked as left out",
+    "file": "src/state/practice.ts",
+    "from": "if (mark.lost) return { ...mark, stroke: \"unsure\" };\n  ",
+    "to": "",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-917",
+    "what": "practice: while playing a stroke not heard once is shown as missed",
+    "file": "src/state/practice.ts",
+    "from": "return silent.includes(Math.floor(at / size)) ? m : settled(m, at % size, habits);",
+    "to": "return played.value!.dues.length > marks.value.length || silent.includes(Math.floor(at / size)) ? m : settled(m, at % size, habits);",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-906",
+    "what": "practice: a string that failed once is told",
+    "file": "src/lib/practice/strings.ts",
+    "from": "if (habit(n, all)) return false;",
+    "to": "if (n > 0) return false;",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-906",
+    "what": "practice: a chord with a doubted string is called wrong",
+    "file": "src/lib/practice/strings.ts",
+    "from": "&& !wrong.length ? \"unsure\"",
+    "to": "&& !wrong.length ? \"wrong\"",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-906",
+    "what": "practice: the strings of a missed stroke are doubted",
+    "file": "src/lib/practice/strings.ts",
+    "from": "if (mark.verdict === \"missed\") return mark;",
+    "to": "",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-906",
+    "what": "practice: strikes of other chords are counted too",
+    "file": "src/lib/practice/strings.ts",
+    "from": "filter((s) => same(s.due) === same(due)).length",
+    "to": "length",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-653",
+    "what": "practice: what was played today is asked for again",
+    "file": "src/lib/practice/plan.ts",
+    "from": "p.kept?.day !== day",
+    "to": "true",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-653",
+    "what": "practice: a piece that went badly waits as long",
+    "file": "src/lib/practice/plan.ts",
+    "from": "if (points < WELL) return 0;",
+    "to": "",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-653",
+    "what": "practice: the points of some bars count as the piece",
+    "file": "src/state/practice.ts",
+    "from": "if (all && player.value",
+    "to": "if (player.value",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-908",
+    "what": "practice: an example is kept as played",
+    "file": "src/state/practice.ts",
+    "from": "player.value !== \"nobody\" && result.value.points",
+    "to": "result.value.points",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-908",
+    "what": "practice: a run goes on without its keyboard",
+    "file": "src/state/practice.ts",
+    "from": "effect(watchThePlayer);\n",
+    "to": "",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-905",
+    "what": "practice: the keys of the count-in count",
+    "file": "src/state/practice.ts",
+    "from": " && at >= keysFrom ? at",
+    "to": " ? at",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-905",
+    "what": "practice: a bar that is played again keeps its old keys",
+    "file": "src/state/practice.ts",
+    "from": "  clearKeys(keysFrom);\n",
+    "to": "",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-654",
+    "what": "practice: a song file is not looked through",
+    "file": "src/lib/practice/songfile.ts",
+    "from": "  f.parts.forEach(checkPart);\n",
+    "to": "",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-654",
+    "what": "practice: a file of any size is read",
+    "file": "src/state/ownsongs.ts",
+    "from": "f.size > LARGEST",
+    "to": "false",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-654",
+    "what": "practice: own songs are lost with the page",
+    "file": "src/state/ownsongs.ts",
+    "from": "songNotes.set(ownSongs.value.toSpliced(at, 0, one))",
+    "to": "ownSongs.value = ownSongs.value.toSpliced(at, 0, one)",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-670",
+    "what": "practice: the songs and points of a saved file stay out",
+    "file": "src/state/restore.ts",
+    "from": "    n.added += await takeSongs(v);\n",
+    "to": "",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-902",
+    "what": "practice: on a phone the way back lies outside the window",
+    "file": "src/styles/practice.css",
+    "from": "    .transport .points span,\n    .transport .what {\n",
+    "to": "    .transport .points span {\n",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-907",
+    "what": "practice: a bad round forgets the one before it",
+    "file": "src/state/practice.ts",
+    "from": "if (way() !== playedAs) points.length = 0;",
+    "to": "points.length = 0;",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-907",
+    "what": "practice: the bars of the coach are played once",
+    "file": "src/state/practice.ts",
+    "from": "drill === bars.value",
+    "to": "false",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-922",
+    "what": "practice: a pickup counts as a round",
+    "file": "src/state/practice.ts",
+    "from": "Math.floor(played.value!.dues[0].at / beats) * beats",
+    "to": "bars.value.from * beats",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-923",
+    "what": "practice: a sound as loud as a stroke is a missing one",
+    "file": "src/lib/practice/rounds.ts",
+    "from": "loud > ORDINARY || ",
+    "to": "",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-924",
+    "what": "practice: one sure note is enough for points",
+    "file": "src/lib/practice/mark.ts",
+    "from": "const ENOUGH = 1 / 3;",
+    "to": "const ENOUGH = 0;",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-932",
+    "what": "practice: points from a few marks look like all others",
+    "file": "src/pages/practice/result.tsx",
+    "from": "2 * unsure > all",
+    "to": "false",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-925",
+    "what": "practice: the strings of a chord that was not played are silent",
+    "file": "src/lib/practice/coach.ts",
+    "from": "r.steps.filter((s) => s.mark.verdict !== \"missed\")",
+    "to": "r.steps",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-925",
+    "what": "practice: an open string is a jump",
+    "file": "src/lib/practice/coach.ts",
+    "from": ".filter((place) => place > 0)",
+    "to": "",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-925",
+    "what": "practice: a chord that came early is late",
+    "file": "src/lib/practice/coach.ts",
+    "from": "late(s) && s.mark.verdict",
+    "to": "failed(s) && s.mark.verdict",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-925",
+    "what": "practice: most was right whatever happened",
+    "file": "src/lib/practice/coach.ts",
+    "from": "bad.length - inside.length < SHARE * rest",
+    "to": "true",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-921",
+    "what": "practice: down and up that overlap are learned",
+    "file": "src/lib/practice/lean.ts",
+    "from": " && stray <= STRAY",
+    "to": "",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-921",
+    "what": "practice: down and up are judged after a warm-up that did not find them apart",
+    "file": "src/state/practice.ts",
+    "from": " && setup.value.alike === true",
+    "to": " && false",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-921",
+    "what": "practice: the warm-up takes strokes in turn",
+    "file": "src/lib/practice/lean.ts",
+    "from": "[ways.slice(0, half), ways.slice(half)]",
+    "to": "[ways.filter((_, i) => i % 2 === 0), ways.filter((_, i) => i % 2 === 1)]",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-973",
+    "what": "practice: a stroke that went both ways is given one of them",
+    "file": "src/lib/practice/rounds.ts",
+    "from": "if (wentBothWays(r, step))",
+    "to": "if (false)",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-917",
+    "what": "practice: one slow strum is two strokes",
+    "file": "src/lib/practice/rounds.ts",
+    "from": "const SECOND = 0.25;",
+    "to": "const SECOND = 0;",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-917",
+    "what": "practice: two strokes on one step are kept quiet",
+    "file": "src/lib/practice/rounds.ts",
+    "from": "...doubled(p, r), ",
+    "to": "",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-974",
+    "what": "practice: every run is recorded",
+    "file": "src/state/hearing.ts",
+    "from": "tape: by.taped !== undefined",
+    "to": "tape: true",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-974",
+    "what": "practice: the recording goes on after the run",
+    "file": "src/lib/practice/listener.ts",
+    "from": "    this.tape = null;\n  }\n\n  // --- a run",
+    "to": "  }\n\n  // --- a run",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-974",
+    "what": "practice: the strokes of a recording do not know the delay",
+    "file": "src/lib/practice/listener.ts",
+    "from": "this.tape!.ask(due,",
+    "to": "this.tape!.ask(due - run.offset,",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-974",
+    "what": "practice: a recording is shorter where sound was lost",
+    "file": "src/lib/practice/tape.ts",
+    "from": "    if (gap) this.add(new Int16Array(gap));\n",
+    "to": "",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-902",
+    "what": "practice: the clicks go on behind the settings",
+    "file": "src/state/practice.ts",
+    "from": "  if (running.value) pause();\n  throwAway();",
+    "to": "  throwAway();",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-975",
+    "what": "practice: a recording is lost to the next good round",
+    "file": "src/state/practice.ts",
+    "from": " && !taped.value",
+    "to": "",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-975",
+    "what": "practice: a recording comes back after it was thrown away",
+    "file": "src/state/recording.ts",
+    "from": "if (mine !== turn) return;",
+    "to": "if (mine > turn) return;",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-976",
+    "what": "practice: the file of a recording names the rate of the listener",
+    "file": "src/lib/practice/tapefile.ts",
+    "from": "v.setUint32(4, TAPE_RATE, true);",
+    "to": "v.setUint32(4, 12000, true);",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-654",
+    "what": "practice: a song file that is opened twice is two songs",
+    "file": "src/state/ownsongs.ts",
+    "from": "if (ownSongs.value.some((s) => s.text === one.text)) return;",
+    "to": "",
+    "spec": "practice"
+  },
+  {
+    "requirement": "REQ-SND-917",
+    "what": "practice: a way is named though the rounds are hardly sure",
+    "file": "src/lib/practice/rounds.ts",
+    "from": "const SUM = 4;",
+    "to": "const SUM = 2;",
+    "spec": "practice"
+  }
+]

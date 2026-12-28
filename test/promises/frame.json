@@ -1,0 +1,356 @@
+[
+  {
+    "screen": "frame, places and windows",
+    "at": "library",
+    "lines": [
+      {
+        "control": "Main / link Create",
+        "sends": {
+          "at": "#/create"
+        },
+        "shows": [
+          "Main / link Create = here",
+          "What do you want to make?",
+          "Page / button Change the sound of my guitar{}"
+        ]
+      },
+      {
+        "control": "Main / link Presets",
+        "sends": {
+          "at": "#/presets"
+        },
+        "shows": ["Main / link Presets = here", "Build a rig"]
+      },
+      {
+        "control": "Main / link Practice",
+        "sends": {
+          "at": "#/practice"
+        },
+        "shows": ["Main / link Practice = here", "What do you want to play?"]
+      },
+      {
+        "control": "Main / link Unit",
+        "sends": {
+          "at": "#/unit"
+        },
+        "shows": ["Main / link Unit = here", "Trial unit"]
+      },
+      {
+        "control": "Main / link Library",
+        "sends": {
+          "at": "#/library"
+        },
+        "shows": ["Main / link Library = here", "Main / link Unit", "Sounds / grid 10 sounds"]
+      },
+      {
+        "control": "Top / link Trial unit {n} items",
+        "as": "Top / link Trial unit 0 items",
+        "sends": {
+          "at": "#/unit"
+        }
+      },
+      {
+        "control": "Page / button Skip to the page",
+        "do": "key Enter",
+        "shows": ["Main / link Unit = here"]
+      },
+      {
+        "control": "Top / button Use the light theme",
+        "sends": {
+          "keeps": {
+            "theme": "day"
+          }
+        },
+        "shows": ["Top / button Use the dark theme"]
+      },
+      {
+        "control": "Top / button Use the dark theme",
+        "sends": {
+          "keeps": {
+            "theme": "night"
+          }
+        },
+        "shows": ["Top / button Use the light theme"]
+      },
+      {
+        "control": "Top / button Nothing to undo",
+        "do": "look",
+        "shows": ["Top / button Nothing to undo = disabled"]
+      },
+      {
+        "control": "Top / button Nothing to redo",
+        "do": "look",
+        "shows": ["Top / button Nothing to redo = disabled"]
+      },
+      {
+        "control": "Top / button Help and shortcuts",
+        "shows": [
+          "Help",
+          "Alt 1 to 5",
+          "Library, Create, Presets, Practice, Unit",
+          "Play or stop",
+          "Ctrl Z, Ctrl Shift Z",
+          "Undo, redo",
+          "Z, X",
+          "Octave down, up"
+        ]
+      },
+      {
+        "control": "Help / button About and licences",
+        "shows": [
+          "About Sound Studio",
+          "no Help / button Close",
+          "GPL-3.0-or-later",
+          "LGPL-2.1-or-later",
+          "OFL-1.1",
+          "@noble/ed25519",
+          "w3c-keyname"
+        ]
+      },
+      {
+        "control": "About Sound Studio / link the LICENSE file",
+        "do": "look"
+      },
+      {
+        "control": "About Sound Studio / link The source of exactly this page",
+        "do": "look"
+      },
+      {
+        "control": "About Sound Studio / link The licences and copyright lines of all of them, and what each part is used for",
+        "do": "look"
+      },
+      {
+        "control": "About Sound Studio / link The licence of the data set",
+        "do": "look"
+      },
+      {
+        "control": "About Sound Studio / link Source",
+        "as": "About Sound Studio / link Source",
+        "do": "look"
+      },
+      {
+        "control": "About Sound Studio / summary {n} libraries in the converter, the unit's screen and the native program",
+        "do": "look"
+      },
+      {
+        "control": "About Sound Studio / button Close",
+        "shows": ["no About Sound Studio / button Close"]
+      },
+      {
+        "control": "Help / button Your name and key",
+        "open": ["Top / button Help and shortcuts"],
+        "shows": [
+          "Your name and key",
+          "Without a key your sounds are shared unsigned, and the studio asks the receiver before it installs them."
+        ]
+      },
+      {
+        "control": "Your name and key / button Close",
+        "shows": ["no Your name and key / button Close"]
+      },
+      {
+        "control": "Help / button Close",
+        "open": ["Top / button Help and shortcuts"],
+        "shows": ["no Help / button Close"]
+      },
+      {
+        "control": "Top / link Trial unit 1 item",
+        "open": [
+          "Main / link Library",
+          "Sounds / button Import :: choose boost.ohx",
+          "Selected sound / button Add to unit",
+          "Add Clean Boost? / radio Take the ready program that came in the file",
+          "Add Clean Boost? / button Add to unit"
+        ],
+        "do": "look"
+      }
+    ]
+  },
+  {
+    "screen": "frame, name and key",
+    "at": "unit",
+    "lines": [
+      {
+        "control": "Connection / button {name} Sounds are shared unsigned",
+        "as": "Connection / button No name yet Sounds are shared unsigned",
+        "shows": ["Your name and key / text Name on your sounds"]
+      },
+      {
+        "control": "Your name and key / text Name on your sounds",
+        "do": "type Ada",
+        "sends": {
+          "identity": {
+            "author": "Ada"
+          }
+        }
+      },
+      {
+        "control": "Your name and key / button Make a key",
+        "sends": {
+          "identity": {
+            "author": "Ada"
+          }
+        },
+        "shows": [
+          "Your name and key / button Save a copy",
+          "Sounds you export are signed with this key, so that others can see that they come from the same person. The key is stored in this browser only. Keep a copy: without it you cannot sign as the same person again."
+        ]
+      },
+      {
+        "control": "Your name and key / button Save a copy",
+        "shows": ["sound-studio.key goes to the downloads of your browser. Do not share this file"]
+      },
+      {
+        "control": "Your name and key / button Use another key",
+        "do": "choose saved.key",
+        "shows": ["Replace your key? / button Replace the key"]
+      },
+      {
+        "control": "Replace your key? / button Save the old key",
+        "shows": ["sound-studio.key goes to the downloads of your browser. Do not share this file"]
+      },
+      {
+        "control": "Replace your key? / button Close",
+        "shows": ["no Replace your key? / button Close"]
+      },
+      {
+        "control": "Replace your key? / button Cancel",
+        "open": ["Your name and key / button Use another key :: choose saved.key"],
+        "shows": ["no Replace your key? / button Cancel"]
+      },
+      {
+        "control": "Replace your key? / button Replace the key",
+        "open": ["Your name and key / button Use another key :: choose saved.key"],
+        "sends": {
+          "identity": {
+            "pub": "ea4a6c63e29c520abef5507b132ec5f9954776aebebe7b92421eea691446d22c"
+          }
+        }
+      },
+      {
+        "when": "a file that is no key",
+        "open": ["Your name and key / button Use another key :: choose wrong.key"],
+        "sends": {
+          "identity": {
+            "pub": "ea4a6c63e29c520abef5507b132ec5f9954776aebebe7b92421eea691446d22c"
+          }
+        },
+        "shows": ["wrong.key is not a studio key."]
+      },
+      {
+        "control": "Your name and key / button Done",
+        "shows": ["Connection / button Ada {key}"]
+      },
+      {
+        "control": "Connection / button {name} {key}",
+        "as": "Connection / button Ada ea4a 6c63 e29c 520a",
+        "do": "look"
+      }
+    ]
+  },
+  {
+    "screen": "frame, your work",
+    "at": "unit",
+    "files": ["boost.ohx"],
+    "changing": ["{file} goes to the downloads of your browser"],
+    "lines": [
+      {
+        "control": "Connection / button Save or restore everything It lies only in this browser on this computer",
+        "shows": [
+          "Your work lies only in this browser on this computer. Nobody else has a copy. Clearing the data of this site deletes it, and a private window forgets it when it is closed. {kept}",
+          "One file with all your sounds, presets, impulse responses and amp models, and the texts that are not saved as sounds.",
+          "Adds what is in such a file. What you have here stays as it is."
+        ]
+      },
+      {
+        "control": "Your work / button Save everything to a file",
+        "shows": ["Your work / button Restore from a file"]
+      },
+      {
+        "control": "Your work / button Restore from a file",
+        "do": "choose all.studio",
+        "shows": [
+          "Did you save this file yourself?",
+          "Saved on {day}. From your own file you get everything back. From the file of somebody else you get the sounds, presets and texts, but not the name, the key and the makers that person trusts."
+        ]
+      },
+      {
+        "control": "Did you save this file yourself? / button It is mine",
+        "shows": [
+          "Did you make all of it yourself?",
+          "The notes on who made which sound are missing from this file or damaged. You get everything back either way. If you are not sure, sounds and texts without a known maker count as somebody else's: they are not signed with your key, and you are asked before the unit gets them. You can take over each one later in Create."
+        ]
+      },
+      {
+        "control": "Did you make all of it yourself? / button I am not sure",
+        "shows": ["Restored 1. One was here already. One text is in the list in Create"]
+      },
+      {
+        "control": "Did you make all of it yourself? / button These are mine",
+        "open": [
+          "Your work / button Restore from a file :: choose all.studio",
+          "Did you save this file yourself? / button It is mine"
+        ],
+        "shows": ["Restored 0. 3 were here already"]
+      },
+      {
+        "control": "Did you make all of it yourself? / button Close",
+        "open": [
+          "Your work / button Restore from a file :: choose all.studio",
+          "Did you save this file yourself? / button It is mine"
+        ],
+        "shows": ["no Did you make all of it yourself? / button Close"]
+      },
+      {
+        "control": "Did you save this file yourself? / button It is from somebody else",
+        "open": ["Your work / button Restore from a file :: choose all.studio"],
+        "shows": ["Restored 0. 3 were here already"]
+      },
+      {
+        "control": "Did you save this file yourself? / button Close",
+        "open": ["Your work / button Restore from a file :: choose all.studio"],
+        "shows": ["no Did you save this file yourself? / button Close"]
+      },
+      {
+        "control": "Your work / button Close",
+        "shows": ["no Your work / button Close"]
+      },
+      {
+        "control": "Help / button Your work",
+        "open": ["Top / button Help and shortcuts"],
+        "shows": ["Your work / button Save everything to a file"]
+      },
+      {
+        "when": "there is a key",
+        "open": [
+          "Your work / button Close",
+          "Connection / button No name yet Sounds are shared unsigned",
+          "Your name and key / button Make a key",
+          "Your name and key / button Done",
+          "Connection / button Save or restore everything It lies only in this browser on this computer"
+        ],
+        "shows": ["Your work / checkbox With my signing key. Whoever has the file can then sign in your name"]
+      },
+      {
+        "control": "Your work / checkbox With my signing key. Whoever has the file can then sign in your name",
+        "shows": ["Your work / checkbox With my signing key. Whoever has the file can then sign in your name = on"]
+      }
+    ]
+  },
+  {
+    "screen": "frame, a saved key",
+    "at": "unit",
+    "open": ["Connection / button No name yet Sounds are shared unsigned"],
+    "lines": [
+      {
+        "control": "Your name and key / button Use a saved key",
+        "do": "choose saved.key",
+        "sends": {
+          "identity": {
+            "pub": "ea4a6c63e29c520abef5507b132ec5f9954776aebebe7b92421eea691446d22c"
+          }
+        }
+      }
+    ]
+  }
+]

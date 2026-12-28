@@ -1,0 +1,386 @@
+[
+  {
+    "screen": "create, the first steps",
+    "at": "create",
+    "lines": [
+      {
+        "control": "Page / button Change the sound of my guitar Your guitar goes in, something new comes out. Begins with a warm, rough sound.",
+        "sends": {
+          "sound": {
+            "m": "play",
+            "on": true
+          }
+        },
+        "shows": [
+          "Page / button My guitar sound",
+          "Kept here, not in My sounds yet",
+          "Picture of the sound / button Your guitar{}",
+          "Picture of the sound / button Make it rough Pushes the guitar against a soft ceiling."
+        ]
+      },
+      {
+        "control": "Page / button An instrument for the keys You press a key and it makes a tone. Begins with a warm tone.",
+        "open": ["Page / button Close this sound"],
+        "shows": [
+          "Page / button My instrument",
+          "Picture of the sound / button The key you press{}",
+          "Picture of the sound / button Make the tone{}"
+        ]
+      },
+      {
+        "control": "Page / button Buzzing fuzz Too strong, and cut off flat",
+        "open": ["Page / button Close this sound"],
+        "shows": ["Page / button Buzzing fuzz", "Picture of the sound / button What you hear The finished sound."]
+      },
+      {
+        "control": "Page / button Fading echoes What comes out goes in again",
+        "open": ["Page / button Close this sound"],
+        "shows": ["Page / button Fading echoes", "Picture of the sound / button What you hear The finished sound."]
+      },
+      {
+        "control": "Page / button Wah that follows your hand Opens the harder you play",
+        "open": ["Page / button Close this sound"],
+        "shows": [
+          "Page / button Wah that follows your hand",
+          "Picture of the sound / button What you hear The finished sound."
+        ]
+      },
+      {
+        "control": "Page / button Trembling amplifier A slow wave turns the volume",
+        "open": ["Page / button Close this sound"],
+        "shows": [
+          "Page / button Trembling amplifier",
+          "Picture of the sound / button What you hear The finished sound."
+        ]
+      },
+      {
+        "control": "Page / button Small organ Three plain tones for a key",
+        "open": ["Page / button Close this sound"],
+        "shows": ["Page / button Small organ", "Picture of the sound / button What you hear The finished sound."]
+      },
+      {
+        "control": "Page / button Slow strings Two tones that beat, in a room",
+        "open": ["Page / button Close this sound"],
+        "shows": ["Page / button Slow strings", "Picture of the sound / button What you hear The finished sound."]
+      },
+      {
+        "control": "Page / summary Begin with a sound of a certain kind (for those who write code)",
+        "open": ["Page / button Close this sound"],
+        "shows": ["Page / button Drive"]
+      },
+      {
+        "control": "Page / button To the library",
+        "sends": {
+          "at": "#/library"
+        },
+        "shows": ["Sounds / grid {n} sounds"]
+      }
+    ],
+    "changing": [
+      "Compiling…",
+      "Playing",
+      "{}–{#} dB{}",
+      "{#} dB {}",
+      "Goes in {}",
+      "Comes out {}",
+      "Here {}",
+      "At the end {}",
+      "The knob it turns",
+      "The code it writes",
+      "{}Hz{}",
+      "// {}",
+      "{} = {};"
+    ]
+  },
+  {
+    "screen": "create, the picture",
+    "at": "create",
+    "open": [
+      "Page / button Change the sound of my guitar Your guitar goes in, something new comes out. Begins with a warm, rough sound."
+    ],
+    "lines": [
+      {
+        "control": "Show / button Picture",
+        "do": "look"
+      },
+      {
+        "control": "Where you are / button {name}",
+        "as": "Where you are / button Whole sound",
+        "do": "look"
+      },
+      {
+        "control": "Picture of the sound / button Your guitar{}",
+        "as": "Picture of the sound / button Your guitar Its sound comes in here. Now it is played for you: Guitar riff.",
+        "shows": [
+          "Picture of the sound / button Your guitar{} = pressed",
+          "Changes go right at the start: see the mark in the picture."
+        ]
+      },
+      {
+        "control": "Picture of the sound / button What you hear{}",
+        "as": "Picture of the sound / button What you hear The finished sound.",
+        "shows": [
+          "Picture of the sound / button What you hear{} = pressed",
+          "Changes go at the end: see the mark in the picture."
+        ]
+      },
+      {
+        "control": "Picture of the sound / button {part}",
+        "as": "Picture of the sound / button Make it rough Pushes the guitar against a soft ceiling.",
+        "shows": [
+          "Picture of the sound / button Make it rough Pushes the guitar against a soft ceiling. = pressed",
+          "Explanation / button Look inside",
+          "Changes go after “Make it rough”: see the mark in the picture."
+        ]
+      },
+      {
+        "control": "Turn it / slider {name}",
+        "as": "Turn it / slider Rough",
+        "do": "key End",
+        "sends": {
+          "sound": {
+            "m": "param",
+            "node": 0,
+            "i": 0
+          }
+        },
+        "shows": ["Top / button Undo: Set Rough", "Picture of the sound / button Listen after “Make it rough”, loud"]
+      },
+      {
+        "control": "What to do with {part} / button Hear it without",
+        "as": "What to do with Make it rough / button Hear it without",
+        "shows": [
+          "You hear the sound without “Make it rough”",
+          "What to do with Make it rough / button Hear it with = pressed"
+        ]
+      },
+      {
+        "control": "What to do with {part} / button Hear it with",
+        "as": "What to do with Make it rough / button Hear it with",
+        "shows": ["no You hear the sound without “Make it rough”"]
+      },
+      {
+        "control": "What to do with {part} / button Move {part} one place later",
+        "as": "What to do with Make it rough / button Move Make it rough one place later",
+        "shows": ["“Make it rough” now comes one place later.", "Picture of the sound / button Undo"]
+      },
+      {
+        "control": "What to do with {part} / button Move {part} one place earlier",
+        "as": "What to do with Make it rough / button Move Make it rough one place earlier",
+        "shows": ["“Make it rough” now comes one place earlier."]
+      },
+      {
+        "control": "What to do with {part} / button Remove it",
+        "as": "What to do with Make it rough / button Remove it",
+        "shows": [
+          "Removed: “Make it rough”. The whole sound is quieter now, because “Make it rough” made it louder.",
+          "Picture of the sound / button Bring the loudness back",
+          "no Picture of the sound / button Make it rough Pushes the guitar against a soft ceiling."
+        ]
+      },
+      {
+        "control": "Picture of the sound / button Bring the loudness back",
+        "shows": [
+          "no Picture of the sound / button Bring the loudness back",
+          "Top / button Undo: Bring the loudness back"
+        ]
+      },
+      {
+        "control": "Picture of the sound / button Do it again",
+        "open": ["Top / button Undo: Bring the loudness back", "Picture of the sound / button Undo"],
+        "shows": [
+          "Removed: “Make it rough”. The whole sound is quieter now, because “Make it rough” made it louder.",
+          "Top / button Undo: Remove Make it rough"
+        ]
+      },
+      {
+        "control": "Picture of the sound / button Undo",
+        "shows": [
+          "Picture of the sound / button Make it rough Pushes the guitar against a soft ceiling.",
+          "Top / button Redo: Remove Make it rough"
+        ]
+      },
+      {
+        "control": "Explanation / button Look inside",
+        "open": ["Picture of the sound / button Make it rough Pushes the guitar against a soft ceiling."],
+        "shows": ["Where you are / button Make it rough = here", "Picture of the sound / button What goes on{}"]
+      },
+      {
+        "control": "Picture of the sound / button What {}",
+        "as": "Picture of the sound / button What comes in From the part before “Make it rough”.",
+        "do": "look"
+      },
+      {
+        "control": "Where you are / button Whole sound",
+        "shows": ["Where you are / button Whole sound = here"]
+      },
+      {
+        "control": "Picture of the sound / button Listen {}",
+        "as": "Picture of the sound / button Listen after “Make it rough”, loud",
+        "shows": ["You hear only the sound after “Make it rough”"]
+      },
+      {
+        "control": "Picture of the sound / button Hear the whole sound",
+        "shows": ["no You hear only the sound after “Make it rough”"]
+      },
+      {
+        "control": "What should change? / button Brighter",
+        "shows": ["What should change? / button Brighter = pressed", "What should change? / button Hear it: {}"]
+      },
+      {
+        "control": "What should change? / button Rougher",
+        "shows": ["What should change? / button Rougher = pressed", "What should change? / button Hear it: {}"]
+      },
+      {
+        "control": "What should change? / button Fuller",
+        "shows": ["What should change? / button Fuller = pressed", "What should change? / button Hear it: {}"]
+      },
+      {
+        "control": "What should change? / button An echo",
+        "shows": ["What should change? / button An echo = pressed", "What should change? / button Hear it: {}"]
+      },
+      {
+        "control": "What should change? / button In a room",
+        "shows": ["What should change? / button In a room = pressed", "What should change? / button Hear it: {}"]
+      },
+      {
+        "control": "What should change? / button Moving",
+        "shows": ["What should change? / button Moving = pressed", "What should change? / button Hear it: {}"]
+      },
+      {
+        "control": "What should change? / button Softer start",
+        "shows": ["What should change? / button Softer start = pressed", "What should change? / button Hear it: {}"]
+      },
+      {
+        "control": "What should change? / button Longer",
+        "shows": ["What should change? / button Longer = pressed", "What should change? / button Hear it: {}"]
+      },
+      {
+        "control": "What should change? / button A second voice",
+        "shows": ["What should change? / button A second voice = pressed", "What should change? / button Hear it: {}"]
+      },
+      {
+        "control": "What should change? / button Quieter",
+        "shows": ["What should change? / button Quieter = pressed", "What should change? / button Hear it: {}"]
+      },
+      {
+        "control": "What should change? / button Louder",
+        "shows": ["What should change? / button Louder = pressed", "What should change? / button Hear it: {}"]
+      },
+      {
+        "control": "What should change? / button Darker",
+        "shows": ["What should change? / button Darker = pressed", "What should change? / button Hear it: {}"]
+      },
+      {
+        "control": "What should change? / button Hear it: {way}",
+        "as": "What should change? / button Hear it: Close a door",
+        "shows": ["You hear a trial: Close a door"]
+      },
+      {
+        "control": "What should change? / button Hear it as it was: {way}",
+        "as": "What should change? / button Hear it as it was: Close a door",
+        "shows": ["no You hear a trial: Close a door"]
+      },
+      {
+        "control": "What should change? / button Take it: {way}",
+        "as": "What should change? / button Take it: Close a door",
+        "shows": ["Picture of the sound / button Close a door{} = pressed", "Top / button Undo: Close a door"]
+      },
+      {
+        "control": "Turn it / button Make a knob on the unit: {name}",
+        "as": "Turn it / button Make a knob on the unit: Holds back what is above",
+        "shows": ["“Holds back what is above” is now the knob “Limit”. “Add to unit” brings it to the unit."]
+      },
+      {
+        "control": "View / button Explain",
+        "open": ["View / button Controls"],
+        "shows": ["View / button Explain = pressed"]
+      },
+      {
+        "control": "Show / button Code",
+        "sends": {
+          "keeps": {
+            "shows": "code"
+          }
+        },
+        "shows": [
+          "Show / button Code = pressed",
+          "Code / textbox Faust source",
+          "no Picture of the sound / button Make it rough Pushes the guitar against a soft ceiling."
+        ]
+      },
+      {
+        "control": "Show / button Picture and code",
+        "sends": {
+          "keeps": {
+            "shows": "both"
+          }
+        },
+        "shows": [
+          "Show / button Picture and code = pressed",
+          "Code / textbox Faust source",
+          "Picture of the sound / button Make it rough Pushes the guitar against a soft ceiling."
+        ]
+      }
+    ],
+    "changing": [
+      "Compiling…",
+      "Playing",
+      "{}–{#} dB{}",
+      "{#} dB {}",
+      "Goes in {}",
+      "Comes out {}",
+      "Here {}",
+      "At the end {}",
+      "The knob it turns",
+      "The code it writes",
+      "{}Hz{}",
+      "// {}",
+      "{} = {};"
+    ]
+  },
+  {
+    "screen": "create, a mistake that is mended",
+    "at": "create",
+    "open": [
+      "Page / button Change the sound of my guitar Your guitar goes in, something new comes out. Begins with a warm, rough sound.",
+      "Show / button Picture and code"
+    ],
+    "lines": [
+      {
+        "control": "Something is wrong in the code / button {remedy}",
+        "as": "Something is wrong in the code / button Write fi.lowpass",
+        "open": [
+          "Code / textbox Faust source :: write import(\"stdfaust.lib\"); declare helix_class \"drive\"; process = fi.lowpas(1, 900);"
+        ],
+        "shows": [
+          "Mended.",
+          "Code / textbox Faust source = {}fi.lowpass(1, 900);",
+          "no Something is wrong in the code / button Write fi.lowpass",
+          "no Something is wrong in the code / button Go back to what worked"
+        ]
+      },
+      {
+        "control": "Something is wrong in the code / button Go back to what worked",
+        "open": ["Code / textbox Faust source :: write declare helix_class \"drive\"; process = nonsense;"],
+        "shows": ["Code / textbox Faust source = {}fi.lowpass(1, 900);", "Top / button Undo: Back to what worked"]
+      }
+    ],
+    "changing": [
+      "Compiling…",
+      "Playing",
+      "{}–{#} dB{}",
+      "{#} dB {}",
+      "Goes in {}",
+      "Comes out {}",
+      "Here {}",
+      "At the end {}",
+      "The knob it turns",
+      "The code it writes",
+      "{}Hz{}",
+      "// {}",
+      "{} = {};",
+      "Nothing is called fi.lowpas."
+    ]
+  }
+]

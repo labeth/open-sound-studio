@@ -1,0 +1,50 @@
+{
+  "name": "open-helixlt-studio",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Sound Studio: make, collect and load sound modules, as a static web page or a native app",
+  "license": "GPL-3.0-or-later",
+  "type": "module",
+  "scripts": {
+    "dev": "npm run index && vite",
+    "index": "node tools/build-index.mjs",
+    "build": "npm run index && npm run wasm && vite build",
+    "start": "npm run build && vite preview",
+    "check": "biome ci . && tsc --noEmit -p . && vitest run",
+    "test": "vitest run",
+    "e2e": "playwright test",
+    "breakages": "node tools/breakages.mjs",
+    "native": "tauri dev",
+    "native:build": "node tools/nopaths.mjs run node node_modules/@tauri-apps/cli/tauri.js build",
+    "wasm": "node tools/build-wasm.mjs"
+  },
+  "dependencies": {
+    "@codemirror/autocomplete": "^6.20.4",
+    "@codemirror/commands": "^6.11.2",
+    "@codemirror/lang-cpp": "^6.0.3",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/lint": "^6.9.8",
+    "@codemirror/search": "^6.7.3",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.4",
+    "@fontsource-variable/archivo": "^5.3.1",
+    "@fontsource/commit-mono": "^5.3.1",
+    "@lezer/highlight": "^1.2.5",
+    "@noble/ed25519": "^3.3.0",
+    "@preact/signals": "^2.12.0",
+    "@tauri-apps/api": "^2.13.0",
+    "codemirror": "^6.0.2",
+    "preact": "^11.3.0"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@biomejs/biome": "^2.6.12",
+    "@playwright/test": "^1.66.1",
+    "@preact/preset-vite": "^2.10.6",
+    "@tauri-apps/cli": "^2.13.1",
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  }
+}
