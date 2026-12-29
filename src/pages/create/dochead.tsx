@@ -7,6 +7,7 @@ import { broken, closeDoc, doc, goesOn, info, save, titleOf } from "../../state/
 import { addDoc, buildDoc, docBuilt } from "../../state/docbuild.ts";
 import { textIsKept } from "../../state/draft.ts";
 import { fileName, giveFile } from "../../state/files.ts";
+import { exportingHxtra } from "../../state/hxtra.ts";
 import { jobs } from "../../state/jobs.ts";
 import { sounds } from "../../state/library.ts";
 import { thereOf } from "../../state/placed.ts";
@@ -145,6 +146,9 @@ async function saveIt(): Promise<void> {
 async function share(): Promise<void> {
   sharing.value = await save();
 }
+async function exportHxtra(): Promise<void> {
+  exportingHxtra.value = await save();
+}
 const EXT = { c: "c", faust: "dsp" };
 // TRLC-LINKS: REQ-SND-726, REQ-SND-729
 function DocMenu() {
@@ -152,6 +156,7 @@ function DocMenu() {
   const can = unitBuilder.value !== null && unitBuilder.value.id !== "none";
   const actions: Action[] = [
     ["export", "Share as a file", () => void share()],
+    ["export", "Export for hxtra (.ohx)", () => void exportHxtra()],
     [
       "export",
       `Save the source (.${EXT[lang]})`,
@@ -159,7 +164,7 @@ function DocMenu() {
     ],
     ["plus", "New sound", () => (dialog.value = "template")],
   ];
-  if (can) actions.splice(2, 0, ["warn", "Build without limits, as experimental", () => void buildDoc(true)]);
+  if (can) actions.splice(3, 0, ["warn", "Build without limits, as experimental", () => void buildDoc(true)]);
   return (
     <MoreMenu
       label="More"

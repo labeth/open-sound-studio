@@ -6,6 +6,7 @@ import { useEffect } from "preact/hooks";
 import { AboutDialog } from "./dialogs/about.tsx";
 import { AllowDialog } from "./dialogs/allow.tsx";
 import { HelpDialog } from "./dialogs/help.tsx";
+import { HxtraDialog } from "./dialogs/hxtra.tsx";
 import { InstallDialog, InUseDialog } from "./dialogs/install.tsx";
 import { KeysDialog, ReplaceKey } from "./dialogs/keys.tsx";
 import { NewDialog } from "./dialogs/new.tsx";
@@ -34,6 +35,7 @@ import { wantsSearch } from "./state/browse.ts";
 import { resume } from "./state/compare.ts";
 import { doc } from "./state/doc.ts";
 import { playOrStop } from "./state/here.ts";
+import { exportingHxtra } from "./state/hxtra.ts";
 import { coming } from "./state/identity.ts";
 import { inUse, question } from "./state/install.ts";
 import { selectedId } from "./state/library.ts";
@@ -184,6 +186,7 @@ function Windows() {
       {Window && <Window />}
       <Questions />
       {sharing.value && <ShareDialog sound={sharing.value} />}
+      {exportingHxtra.value && <HxtraDialog sound={exportingHxtra.value} />}
       {coming.value && <ReplaceKey />}
     </>
   );

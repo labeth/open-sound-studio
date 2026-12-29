@@ -9,6 +9,7 @@ import { fail, go } from "../../state/app.ts";
 import { tag } from "../../state/browse.ts";
 import { BUILD_TIME, builtHere, isBuiltFirst } from "../../state/build.ts";
 import { closeDoc, openSound } from "../../state/doc.ts";
+import { exportingHxtra } from "../../state/hxtra.ts";
 import { addToUnit, removeFromUnit } from "../../state/install.ts";
 import { jobs } from "../../state/jobs.ts";
 import { removeSound, type Sound, valuesOf, whyNot } from "../../state/library.ts";
@@ -146,6 +147,9 @@ function Actions({ s, busy }: { s: Sound; busy: boolean }) {
         {mine ? "Edit" : "Edit a copy"}
       </button>
       <IconButton icon="export" label="Share as a file" onClick={() => (sharing.value = s)} />
+      <button class="btn" title="Build 16-sample .ohx and check hxtra compatibility" onClick={() => (exportingHxtra.value = s)}>
+        Export for hxtra
+      </button>
       {s.origin !== "library" && (
         <IconButton icon="trash" label={`Delete ${s.info.title}`} onClick={() => removeSound(s)} />
       )}

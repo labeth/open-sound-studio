@@ -58,3 +58,10 @@ make no network requests outside their own origin and loopback.
 
 `node tools/native-check.mjs APP` starts the app on Linux, adds a sound to the trial unit, plays it into
 a silent local audio server, and verifies that nothing reaches an external address.
+
+## Export for hxtra
+
+Sound Studio can compile a 16-sample `.ohx` module (`--block 16`) and check its DSPX import whitelist,
+knob count, memory and cycle budget for `hxtra` ("Export for hxtra" on the Library and Create pages),
+writing the `.ohx` file and a plain-text compatibility report. This export path has been verified in
+simulation only and is **untested on real hardware**.

@@ -1,0 +1,143 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// ENGMODEL-OWNER-UNIT: FU-SND-STUDIO
+// Tests for the hxtra 16-sample .ohx compatibility check and import whitelist.
+import { expect, test } from "vitest";
+import { Writer } from "../src/lib/bytes.ts";
+import type { ModuleInfo, Param } from "../src/lib/faustui.ts";
+import { checkHxtra, IMPORT_TABLE, precheckHxtra } from "../src/lib/hxtra.ts";
+import { dspxImportIds, readModule, writeModule, writeParams } from "../src/lib/ohx.ts";
+import { parts } from "./helpers.ts";
+
+/** Minimal valid DSPX image carrying the given import IDs, code/data sizes, and parameter table. */
+function makeImage(params: Param[], importIds: number[], nCode = 64, bss = 4): Uint8Array {
+  const codeWords = Math.ceil((nCode * 3) / 2);
+  const table = writeParams(params);
+  const nData = 12 + 4 * params.length;
+  const data = new Uint32Array(nData);
+  data[4] = 12; // param table offset inside data
+  const dataBytes = new Uint8Array(data.buffer);
+  params.forEach((_, k) => {
+    const at = 4 * (12 + 4 * k);
+    dataBytes.set(table.subarray(20 * k, 20 * k + 12), at);
+    dataBytes.set(table.subarray(20 * k + 16, 20 * k + 20), at + 12);
+  });
+
+  const body = new Writer();
+  for (let i = 0; i < codeWords; i++) body.u32(0);
+  body.bytes(dataBytes);
+  for (const id of importIds) body.u32(id);
+  const bodyBytes = body.finish();
+
+  const w = new Writer()
+    .u32(0x4f485831) // magic
+    .u32(1) // abi
+    .u32(16 + bodyBytes.length / 4) // total_words
+    .u32(0) // crc32
+    .u32(nCode)
+    .u32(nData)
+    .u32(bss)
+    .u32(0) // n_relocs
+    .u32(importIds.length)
+    .u32(0) // class_off
+    .u32(16) // state_int
+    .u32(0) // state_ext
+    .u32(1) // n_in
+    .u32(1) // n_out
+    .u32(params.length)
+    .u32(0); // events
+  const out = new Uint8Array(64 + bodyBytes.length);
+  out.set(w.finish(), 0);
+  out.set(bodyBytes, 64);
+  return out;
+}
+
+function sampleInfo(over: Partial<ModuleInfo> = {}): ModuleInfo {
+  return {
+    title: "Echo",
+    module: "org.example.delay.echo",
+    version: "1.0.0",
+    description: "",
+    tags: [],
+    cls: "delay",
+    author: "A",
+    license: "GPL-3.0-or-later",
+    nIn: 1,
+    nOut: 1,
+    params: parts.params,
+    ui: parts.ui,
+    voices: 0,
+    size: "normal",
+    unfinished: false,
+    irSamples: 0,
+    slots: [],
+    meters: [],
+    drumKeys: [],
+    voice: {},
+    problems: [],
+    ...over,
+  };
+}
+
+test("decodes DSPX import IDs and passes clean 16-sample mono effect", async () => {
+  const fdivId = IMPORT_TABLE.indexOf("__sharc_fdiv");
+  const restoreId = IMPORT_TABLE.indexOf("__sharc_restore_r0");
+  expect(fdivId).toBeGreaterThan(0);
+  expect(restoreId).toBeGreaterThan(0);
+
+  const img = makeImage(parts.params, [fdivId, restoreId], 240, 4);
+  expect(dspxImportIds(img)).toEqual([fdivId, restoreId]);
+
+  const bytes = await writeModule(
+    {
+      ...parts,
+      header: { ...parts.header, nIn: 1, nOut: 1, blockSamples: 16, cycles: 2500, codeWords48: 240, stateInt: 32 },
+      images: [img],
+    },
+    null,
+  );
+  const mod = await readModule(bytes);
+  expect(mod.header.blockSamples).toBe(16);
+
+  const rep = checkHxtra(mod);
+  expect(rep.ok).toBe(true);
+  expect(rep.issues).toEqual([]);
+  expect(rep.warnings).toEqual([]);
+  expect(rep.maxNamSlots).toBe(2);
+  expect(rep.imports).toEqual(["__sharc_fdiv", "__sharc_restore_r0"]);
+  expect(rep.reportText).toContain("COMPATIBLE");
+  expect(rep.reportText).toContain("Untested on real hardware");
+});
+
+test("refuses FIR accelerator and resource imports", async () => {
+  const accId = IMPORT_TABLE.indexOf("_acc_add");
+  const resId = IMPORT_TABLE.indexOf("_mod_resource");
+  const bytes = await writeModule(
+    {
+      ...parts,
+      header: { ...parts.header, nIn: 1, nOut: 1, blockSamples: 16, cycles: 2000, codeWords48: 200, stateInt: 16 },
+      images: [makeImage(parts.params, [accId, resId], 200, 0)],
+    },
+    null,
+  );
+  const mod = await readModule(bytes);
+
+  const rep = checkHxtra(mod);
+  expect(rep.ok).toBe(false);
+  expect(rep.refusedImports).toEqual(["_acc_add", "_mod_resource"]);
+  expect(rep.issues.some((e) => e.includes("_acc_add"))).toBe(true);
+});
+
+test("precheck refuses whole-unit, >8 knobs, and resource controls", () => {
+  const p0 = parts.params[0];
+  const many = sampleInfo({
+    params: Array.from({ length: 9 }, (_, i) => ({ ...p0, label: `K${i + 1}` })),
+  });
+  expect(precheckHxtra(many).ok).toBe(false);
+
+  const stereo = sampleInfo({ nIn: 2, nOut: 2 });
+  expect(precheckHxtra(stereo).ok).toBe(false);
+  expect(precheckHxtra(stereo, { allowStereoFold: true }).ok).toBe(true);
+
+  const irCab = sampleInfo({ params: [{ ...p0, resource: "ir" }] });
+  expect(precheckHxtra(irCab).ok).toBe(false);
+});
