@@ -13,7 +13,7 @@ const licences: Plugin = {
   generateBundle() {
     const theirs = new URL("public/THIRD-PARTY.txt", import.meta.url);
     if (!existsSync(theirs)) this.error("the licence texts of the parts are missing; run npm run wasm first");
-    const ours = readFileSync(new URL("../LICENSE", import.meta.url));
+    const ours = readFileSync(new URL("./LICENSE", import.meta.url));
     this.emitFile({ type: "asset", fileName: "LICENSE.txt", source: ours });
   },
 };
@@ -34,7 +34,7 @@ export default defineConfig({
   build: { target: "es2022", chunkSizeWarningLimit: 1500, assetsInlineLimit: 0 },
   worker: { format: "es" },
   // (the room on a DSP is a file of the module contract, outside this folder)
-  server: { port: 5173, strictPort: true, host: "127.0.0.1", fs: { allow: [".", "../crates/soundpack/abi"] } },
+  server: { port: 5173, strictPort: true, host: "127.0.0.1", fs: { allow: [".", "../open-sharc-sounds/crates/soundpack/abi"] } },
   preview: { port: 4173, strictPort: true, host: "127.0.0.1" },
   test: {
     include: ["test/**/*.test.ts"],

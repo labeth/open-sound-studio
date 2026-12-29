@@ -19,7 +19,7 @@ export type Beginning = "guitar" | "keys";
 export function beginning(which: Beginning): string {
   return readFileSync(join(import.meta.dirname, `../../src/templates/start-${which}.dsp`), "utf8");
 }
-const LIBRARY = join(import.meta.dirname, "../../../library");
+const LIBRARY = join(import.meta.dirname, "../../../open-sharc-sounds/library");
 const LIB = join(LIBRARY, "lib");
 /** Every sound of the library in Faust that has a row of its own to draw. */
 // TRLC-LINKS: REQ-SND-966

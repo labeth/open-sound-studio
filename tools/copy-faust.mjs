@@ -7,7 +7,7 @@ import { join, resolve } from "node:path";
 
 const root = join(import.meta.dirname, "..");
 export const faustHome = join(root, "public/faust");
-const from = resolve(process.env.FAUST_WASM ?? join(root, "../../open-sharc-toolchain/target/faust-wasm/dist"));
+const from = resolve(process.env.FAUST_WASM ?? join(root, "../open-sharc-toolchain/target/faust-wasm/dist"));
 /** Loads the compiler for a tool or a test. */
 // TRLC-LINKS: REQ-SND-701
 export async function loadFaust() {

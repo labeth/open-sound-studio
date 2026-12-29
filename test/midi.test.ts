@@ -10,7 +10,7 @@ const dir = mkdtempSync(join(tmpdir(), "studio-midi-"));
 const program = join(dir, "midi_host");
 beforeAll(() => {
   const warnings = ["-std=c11", "-Wall", "-Wextra", "-Werror"];
-  execFileSync("cc", [...warnings, "-I", "../crates/soundpack/abi", "test/files/midi_host.c", "-o", program, "-lm"]);
+  execFileSync("cc", [...warnings, "-I", "../open-sharc-sounds/crates/soundpack/abi", "test/files/midi_host.c", "-o", program, "-lm"]);
 });
 afterAll(() => rmSync(dir, { recursive: true }));
 

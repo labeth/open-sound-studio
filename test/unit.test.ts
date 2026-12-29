@@ -170,7 +170,7 @@ describe("the unit refuses", () => {
 async function nano(): Promise<Uint8Array> {
   const wasm = readFileSync(new URL("../public/tools/convert.wasm", import.meta.url));
   vi.stubGlobal("fetch", async () => new Response(wasm));
-  const nam = readFileSync(new URL("../../crates/sound-bench/models/clean-amp-nano.nam", import.meta.url));
+  const nam = readFileSync(new URL("../../open-sharc-sounds/crates/sound-bench/models/clean-amp-nano.nam", import.meta.url));
   return (await importData("Nano.nam", new Uint8Array(nam))).bytes;
 }
 // TRLC-LINKS: REQ-SND-741, REQ-SND-768

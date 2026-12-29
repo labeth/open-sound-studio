@@ -14,7 +14,7 @@ crate-type = ["cdylib", "rlib"]
 [dependencies]
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-soundc = { path = "../../crates/soundc", default-features = false, features = ["sim"] }
+soundc = { path = "../../open-sharc-sounds/crates/soundc", default-features = false, features = ["sim"] }
 
 [profile.release]
 opt-level = 2

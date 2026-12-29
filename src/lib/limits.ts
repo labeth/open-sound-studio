@@ -1,7 +1,7 @@
 // ENGMODEL-OWNER-UNIT: FU-SND-STUDIO
 // The room for sounds on each DSP: the numbers of the module contract (docs/sound-modules.md §6), which
 // the unit and soundc read from the same file.
-import TEXT from "../../../crates/soundpack/abi/limits.toml?raw";
+import TEXT from "../../../open-sharc-sounds/crates/soundpack/abi/limits.toml?raw";
 
 const TOOLS = { tuner: 0, looper: 1, metronome: 1 } as const;
 export type Tool = keyof typeof TOOLS;

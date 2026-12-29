@@ -9,7 +9,7 @@ license = "GPL-3.0-or-later"
 version = "0.1.0"
 
 [dependencies]
-ohfw-app = { path = "../../../open-helixlt-firmware/host/crates/ohfw-app" }
+ohfw-app = { path = "../../open-helixlt-firmware/host/crates/ohfw-app" }
 
 # Lints for every member crate (`[lints] workspace = true` in its Cargo.toml). Enforced by CI's
 # `clippy -D warnings`; lints main is not yet clean for are counted in lint-ratchet.toml instead.

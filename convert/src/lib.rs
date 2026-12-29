@@ -216,7 +216,7 @@ mod tests {
         b
     }
 
-    const NANO: &[u8] = include_bytes!("../../../crates/sound-bench/models/clean-amp-nano.nam");
+    const NANO: &[u8] = include_bytes!("../../../open-sharc-sounds/crates/sound-bench/models/clean-amp-nano.nam");
 
     // TRLC-LINKS: REQ-SND-728
     #[test]

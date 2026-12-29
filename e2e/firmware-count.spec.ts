@@ -47,7 +47,7 @@ interface There {
 async function converted(): Promise<There["items"]> {
   const wasm = readFileSync("public/tools/convert.wasm");
   globalThis.fetch = async () => new Response(wasm);
-  const model = readFileSync("../crates/sound-bench/models/clean-amp-nano.nam");
+  const model = readFileSync("../open-sharc-sounds/crates/sound-bench/models/clean-amp-nano.nam");
   const room = Float32Array.from({ length: 1500 }, (_, i) => Math.cos(i * i) * 0.995 ** i);
   return {
     model: await importData("Nano.nam", new Uint8Array(model)),

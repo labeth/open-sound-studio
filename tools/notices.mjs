@@ -240,7 +240,7 @@ function ofThePage() {
     "Faust is a program of its own beside the page: its licence is faust/COPYING.txt, and faust/SOURCE.txt names its source.",
     written([...npm, vite(), ...emscripten(), ...parts]),
     heading("What each part is used for, and what the sounds are built on"),
-    read(root, "../docs/third-party.md"),
+    read(root, "docs/third-party.md"),
   ];
 }
 // TRLC-LINKS: REQ-SND-1003

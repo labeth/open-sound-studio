@@ -14,7 +14,7 @@ type Step =
   | { event: keyof typeof T }
   | { ask: keyof typeof T; say: Field[]; answer?: Field[]; error?: [number, string] };
 const at = (name: string) => new URL(`../${name}`, import.meta.url);
-const STEPS: Step[] = JSON.parse(readFileSync(at("../protocol/editor.json"), "utf8"));
+const STEPS: Step[] = JSON.parse(readFileSync(at("../open-sharc-sounds/protocol/editor.json"), "utf8"));
 const FILES = ["wide", "clean_boost", "heavy"];
 
 /** What the fields mean, for a request and for an answer. */

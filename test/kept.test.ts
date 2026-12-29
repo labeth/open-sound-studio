@@ -1,7 +1,7 @@
 // ENGMODEL-OWNER-UNIT: FU-SND-STUDIO
 // What a preset of the unit has and the studio does not know comes back as it was.
 import { describe, expect, test } from "vitest";
-import cases from "../../protocol/every-function.json" with { type: "json" };
+import cases from "../../open-sharc-sounds/protocol/every-function.json" with { type: "json" };
 import type { ModuleInfo } from "../src/lib/faustui.ts";
 import { Keeper } from "../src/lib/kept.ts";
 import { type Preset, withBlock, withoutBlock } from "../src/lib/preset.ts";

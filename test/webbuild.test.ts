@@ -79,7 +79,7 @@ describeWithBuilder(() => {
   }
   test.each([
     ["an effect", request(read("files/clean_boost.dsp"))],
-    ["a delay with its memory", request(read("../../library/delay/digital_delay.dsp"))],
+    ["a delay with its memory", request(read("../../open-sharc-sounds/library/delay/digital_delay.dsp"))],
     ["a synth with voices", request(read("../src/templates/synth.dsp"))],
     ["a sound in C", MIDI],
   ])("measure %s as soundc does", { timeout: BUILD_MS }, measureAsSoundcDoes);
@@ -96,7 +96,7 @@ describeWithBuilder(() => {
     expect(images).toEqual(here.images);
   }
   test.each([
-    ["in Faust", request(read("../../library/delay/digital_delay.dsp"))],
+    ["in Faust", request(read("../../open-sharc-sounds/library/delay/digital_delay.dsp"))],
     ["in C", MIDI],
   ])("make the same program of a sound %s", { timeout: BUILD_MS }, makeTheSameProgram);
   // TRLC-LINKS: REQ-SND-730

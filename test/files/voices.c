@@ -18,7 +18,7 @@
 /* (what soundc writes for the controls freq and gain) */
 #define HX_PITCH(note) hx_freq(note)
 #define HX_LEVEL(v)    (v)
-#include "../../../crates/soundc/c/voices.h"
+#include "../../../open-sharc-sounds/crates/soundc/c/voices.h"
 
 typedef struct {
     float freq, gain, gate;

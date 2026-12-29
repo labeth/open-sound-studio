@@ -20,7 +20,7 @@ import { BUILD_MS } from "./builder.ts";
 const PYTHON = process.env.PYTHON ?? "python3";
 const TOOLS = hasEmcc() && spawnSync(PYTHON, ["-c", "import numpy, scipy"]).status === 0;
 if (process.env.CI && !TOOLS) throw new Error("emcc and Python with numpy and scipy are needed.");
-const LIBRARY = join(import.meta.dirname, "../../library");
+const LIBRARY = join(import.meta.dirname, "../../open-sharc-sounds/library");
 const RATE = 48000;
 /** An event with its time in samples; velocities and bends to the digits that the module's own host writes. */
 type Event = [at: number, kind: string, value: number, velocity: number];

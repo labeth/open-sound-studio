@@ -117,7 +117,7 @@ async function measured(size: SoundSize, cycles: number): Promise<{ module: stri
   const header = { ...m.header, size, cycles, cyclesBound: cycles };
   return { module, data: await writeModule({ ...m, header, images, meta: { ...m.meta, module } }, null) };
 }
-const LIMITS = readFileSync("../crates/soundpack/abi/limits.toml", "utf8");
+const LIMITS = readFileSync("../open-sharc-sounds/crates/soundpack/abi/limits.toml", "utf8");
 const AT_LIMIT = { normal: "normal_cycles", large: "large_cycles", unit: "large_cycles" } as const;
 // TRLC-LINKS: REQ-SND-067
 async function playsAtItsLimit(size: SoundSize): Promise<void> {

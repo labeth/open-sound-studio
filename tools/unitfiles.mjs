@@ -17,7 +17,7 @@ const reason = (e) =>
     .trim()
     .split("\n")
     .at(-1);
-const unproven = readFileSync(new URL("../../library/unproven.txt", import.meta.url), "utf8")
+const unproven = readFileSync(new URL("../../open-sharc-sounds/library/unproven.txt", import.meta.url), "utf8")
   .split("\n")
   .filter((line) => line && !line.startsWith("#"));
 /** Can soundc not prove the memory accesses of this sound yet? Then it is built as experimental and has that mark. */

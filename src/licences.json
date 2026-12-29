@@ -1,9 +1,14 @@
 {
   "own": [
     {
-      "name": "Sound Studio and the sounds of the open library",
+      "name": "Sound Studio",
       "licence": "GPL-3.0-or-later",
-      "source": "https://github.com/labeth/open-helixlt-sounds"
+      "source": "https://github.com/labeth/open-sound-studio"
+    },
+    {
+      "name": "Sound library, module compiler and converter",
+      "licence": "GPL-3.0-or-later",
+      "source": "https://github.com/labeth/open-sharc-sounds"
     }
   ],
   "programs": [

@@ -323,7 +323,7 @@ function aMissingLimitIsNamed(): void {
 }
 test("a number that is missing in the file of the limits is named", aMissingLimitIsNamed);
 describe("the limits of the module contract", () => {
-  const FILE = readFileSync(new URL("../../crates/soundpack/abi/limits.toml", import.meta.url), "utf8");
+  const FILE = readFileSync(new URL("../../open-sharc-sounds/crates/soundpack/abi/limits.toml", import.meta.url), "utf8");
   const of = (key: string) => Number(new RegExp(`^${key} = (\\d+)$`, "m").exec(FILE)![1]);
   // TRLC-LINKS: REQ-SND-066
   function areTheRoomBesideTheEngine(): void {

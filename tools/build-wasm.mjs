@@ -29,7 +29,7 @@ function build(crate, product, to) {
 // TRLC-LINKS: REQ-SND-707
 function buildScreen() {
   const renderer = resolve(
-    process.env.OHFW_SCREEN ?? join(root, "../../open-helixlt-firmware/host/crates/ohfw-screen"),
+    process.env.OHFW_SCREEN ?? join(root, "../open-helixlt-firmware/host/crates/ohfw-screen"),
   );
   if (!existsSync(join(renderer, "Cargo.toml"))) {
     console.log(`unit screen: ${renderer} is missing; the page will say that it has no unit screen`);

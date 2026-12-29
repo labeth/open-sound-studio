@@ -1,7 +1,7 @@
 // ENGMODEL-OWNER-UNIT: FU-SND-STUDIO
 // A version is read as the unit reads it: protocol/figures.json.
 import { describe, expect, test } from "vitest";
-import cases from "../../protocol/figures.json" with { type: "json" };
+import cases from "../../open-sharc-sounds/protocol/figures.json" with { type: "json" };
 import { readModule, writeModule } from "../src/lib/ohx.ts";
 import { versionOf } from "../src/lib/version.ts";
 import { parts } from "./helpers.ts";

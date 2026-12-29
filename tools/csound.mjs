@@ -6,7 +6,7 @@ import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
-const root = join(import.meta.dirname, "../..");
+const root = join(import.meta.dirname, "../../open-sharc-sounds");
 const HOST = join(root, "library/host");
 const INCLUDED = [HOST, join(root, "library/lib"), join(root, "crates/soundpack/abi")];
 const FLAGS = [

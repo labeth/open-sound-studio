@@ -10,7 +10,7 @@ import { definitionsOf } from "../../src/workshop/tree.ts";
 import { beginning, goodWithLibrary as built } from "./helpers.ts";
 import { bracketed } from "./written.ts";
 
-const LIBRARY = join(import.meta.dirname, "../../../library");
+const LIBRARY = join(import.meta.dirname, "../../../open-sharc-sounds/library");
 const FILES = readdirSync(LIBRARY, { recursive: true }).map(String);
 const read = (name: string) => readFileSync(join(LIBRARY, name), "utf8");
 const TUTORIAL = `import("stdfaust.lib");

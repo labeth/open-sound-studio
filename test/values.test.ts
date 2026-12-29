@@ -318,7 +318,7 @@ describe("declarations", () => {
     expect(text).not.toMatch(/ENGMODEL|TRLC/);
     expect(text.split("/*").length).toBe(text.split("*/").length);
   }
-  test.each(["../src/templates/midi.c", "../../library/midi/guitar-to-midi.c", "../../library/keys/piano.c"])(
+  test.each(["../src/templates/midi.c", "../../open-sharc-sounds/library/midi/guitar-to-midi.c", "../../open-sharc-sounds/library/keys/piano.c"])(
     "no marker is left in %s",
     noMarkerIsLeftInATemplateOrALibrarySoundInC,
   );

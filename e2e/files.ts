@@ -72,7 +72,7 @@ const FILES: Record<string, () => Buffer | Promise<Buffer>> = {
   "gone.json": () => chain("Gone", [{ module: "org.gone" }]),
   "two_bars.json": () => readFileSync("test/files/two_bars.json"),
   "Room.wav": () => Buffer.from(decay()),
-  "Nano.nam": () => readFileSync("../crates/sound-bench/models/clean-amp-nano.nam"),
+  "Nano.nam": () => readFileSync("../open-sharc-sounds/crates/sound-bench/models/clean-amp-nano.nam"),
   "damaged.ohx": () => Buffer.from("not a sound"),
   "other.hxf": () => Buffer.from("not a package"),
   "saved.key": () => Buffer.from("07".repeat(32)),

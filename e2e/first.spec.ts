@@ -66,7 +66,7 @@ async function theNoticeIsWhole({ page }: Args): Promise<void> {
   const about = page.getByRole("dialog", { name: "About Sound Studio" });
   await expect(about).toContainText(NOTICE);
   const source = about.getByRole("link", { name: "The source of exactly this page" });
-  await expect(source).toHaveAttribute("href", /\/open-helixlt-sounds\/tree\/[0-9a-f]{40}$/);
+  await expect(source).toHaveAttribute("href", /\/open-sound-studio\/tree\/[0-9a-f]{40}$/);
 }
 test("the notice is said word for word, and About leads to the source of this page", theNoticeIsWhole);
 // TRLC-LINKS: REQ-SND-1007

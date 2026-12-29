@@ -12,7 +12,7 @@ version = "0.1.0"
 crate-type = ["cdylib"]
 
 [dependencies]
-ohfw-screen = { path = "../../../open-helixlt-firmware/host/crates/ohfw-screen" }
+ohfw-screen = { path = "../../open-helixlt-firmware/host/crates/ohfw-screen" }
 
 [profile.release]
 opt-level = "s"

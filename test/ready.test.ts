@@ -16,7 +16,7 @@ import { compileC, hasEmcc } from "../tools/csound.mjs";
 import { BUILD_MS } from "./builder.ts";
 import { good } from "./helpers.ts";
 
-const LIBRARY = new URL("../../library/", import.meta.url);
+const LIBRARY = new URL("../../open-sharc-sounds/library/", import.meta.url);
 // TRLC-LINKS: REQ-SND-777
 async function shared(name: string): Promise<string | null> {
   const file = new URL(`lib/${name}`, LIBRARY);

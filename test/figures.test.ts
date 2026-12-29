@@ -1,7 +1,7 @@
 // ENGMODEL-OWNER-UNIT: FU-SND-STUDIO
 // The figures that a file may say are the same for the studio and for the unit: protocol/figures.json.
 import { describe, expect, test } from "vitest";
-import cases from "../../protocol/figures.json" with { type: "json" };
+import cases from "../../open-sharc-sounds/protocol/figures.json" with { type: "json" };
 import { hasGoodFigures } from "../src/lib/figures.ts";
 import { type ModuleParts, readModule, writeModule } from "../src/lib/ohx.ts";
 import { imageOf, parts, partsWith } from "./helpers.ts";

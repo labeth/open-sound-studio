@@ -93,7 +93,7 @@ function click(): Buffer {
   for (let i = 0; i < 480; i++) b.writeInt16LE(Math.round(20000 * Math.exp(-i / 200)), 44 + 2 * i);
   return b;
 }
-const nano = () => readFileSync("../crates/sound-bench/models/clean-amp-nano.nam", "utf8");
+const nano = () => readFileSync("../open-sharc-sounds/crates/sound-bench/models/clean-amp-nano.nam", "utf8");
 // TRLC-LINKS: REQ-SND-728
 function modelFile(name: string, text: string): Upload {
   return { name, mimeType: "application/json", buffer: Buffer.from(text) };

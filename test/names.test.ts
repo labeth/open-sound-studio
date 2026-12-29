@@ -5,11 +5,11 @@ import { expect, test } from "vitest";
 
 /** Also over the end of a line, with the signs of a comment or a quoted text in between. */
 const OLD = /practice[-\s"\\/*]+unit\b/i;
-const PLACES = ["src", "src-tauri/src", "../docs", "../model"];
+const PLACES = ["src", "src-tauri/src", "docs"];
 // TRLC-LINKS: REQ-SND-741
 function texts(): string[] {
   const all = PLACES.flatMap((p) => readdirSync(p, { recursive: true, encoding: "utf8" }).map((f) => `${p}/${f}`));
-  return ["index.html", "DESIGN.md", "../README.md", ...all].filter((f) =>
+  return ["index.html", "DESIGN.md", "README.md", ...all].filter((f) =>
     /\.(tsx?|html|svg|md|ya?ml|rs|json)$/.test(f),
   );
 }
@@ -20,7 +20,6 @@ function isTheTrialUnitEverywhere(): void {
     "src/app.tsx",
     "src/dialogs/help.tsx",
     "src/pages/unit/connection.tsx",
-    "../docs/editor-protocol.md",
   ])
     expect(all).toContain(f);
   expect(all.filter((f) => OLD.test(readFileSync(f, "utf8")))).toEqual([]);

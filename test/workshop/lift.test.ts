@@ -10,7 +10,7 @@ import { parse } from "../../src/workshop/parse.ts";
 import { allDefinitions } from "../../src/workshop/probe.ts";
 import { goodWithLibrary, libraryFile } from "./helpers.ts";
 
-const LIBRARY = join(import.meta.dirname, "../../../library");
+const LIBRARY = join(import.meta.dirname, "../../../open-sharc-sounds/library");
 // TRLC-LINKS: REQ-SND-980
 function liftedFrom(text: string, name: string, lanes: string | null = null): string {
   const program = parse(text);

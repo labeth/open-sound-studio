@@ -27,7 +27,7 @@ test(
 );
 // TRLC-LINKS: REQ-SND-757
 function docsThirdPartyMdListsEveryNpmPackageAlsoThoseForDevelopment(): void {
-  const doc = read("../../docs/third-party.md");
+  const doc = read("../docs/third-party.md");
   const direct = lock.packages[""] as unknown as { dependencies: object; devDependencies: object };
   for (const name of [
     ...Object.keys(direct.dependencies),
@@ -46,13 +46,13 @@ function theAboutPageNamesEveryLibraryInRust(): void {
   const packages = locks.join("\n").split("[[package]]");
   const names = packages.filter((p) => p.includes("\nsource =")).map((p) => /name = "([^"]+)"/.exec(p)![1]);
   expect(licences.native.map((l) => l.name).sort()).toEqual([...new Set(names)].sort());
-  const doc = read("../../docs/third-party.md");
+  const doc = read("../docs/third-party.md");
   expect(names.filter((n) => !doc.includes(`\`${n}\``))).toEqual([]);
 }
 test("the About page names every library in Rust", theAboutPageNamesEveryLibraryInRust);
 // TRLC-LINKS: REQ-SND-1007
 function dataThatAPartWasTrainedOnIsCredited(): void {
-  const rows = read("../../docs/third-party.md").split("\n");
+  const rows = read("../docs/third-party.md").split("\n");
   expect(licences.data).not.toEqual([]);
   for (const { file, licence, source, terms } of licences.data) {
     expect(read(`../src/lib/practice/${file}`)).not.toBe("");

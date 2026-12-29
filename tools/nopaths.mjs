@@ -11,7 +11,7 @@ import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 
 /** The folder that holds the checkouts of all the repositories. */
-const BESIDE = resolve(import.meta.dirname, "../../..");
+const BESIDE = resolve(import.meta.dirname, "../..");
 /** Each folder and the name that it gets; of two that fit, the later one counts. */
 // TRLC-LINKS: REQ-SND-641
 function folders() {

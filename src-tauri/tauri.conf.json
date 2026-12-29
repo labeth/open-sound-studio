@@ -18,7 +18,7 @@
     "active": true,
     "targets": "all",
     "license": "GPL-3.0-or-later",
-    "licenseFile": "../../LICENSE",
+    "licenseFile": "../LICENSE",
     "category": "Music",
     "shortDescription": "Make sounds for an open guitar processor",
     "icon": ["icons/32x32.png", "icons/128x128.png", "icons/icon.icns", "icons/icon.ico"],

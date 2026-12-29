@@ -8,7 +8,7 @@ import { withoutFolder, withoutSourceFolder } from "../tools/copy-faust.mjs";
 import { mustNameNoFolder, named, withoutPaths } from "../tools/nopaths.mjs";
 
 const PUBLIC = join(import.meta.dirname, "../public");
-const BESIDE = resolve(import.meta.dirname, "../../..");
+const BESIDE = resolve(import.meta.dirname, "../..");
 // TRLC-LINKS: REQ-SND-641
 function noPartNamesAFolder(file: string): void {
   expect(named(join(PUBLIC, file))).toEqual([]);
@@ -29,7 +29,7 @@ function aFolderIsFound(): void {
     writeFileSync(file, Buffer.concat([Buffer.from([0, 255]), Buffer.from(`${BESIDE}/a.rs`), Buffer.from([0])]));
     expect(named(file)).toContain(BESIDE);
     expect(() => mustNameNoFolder(file)).toThrow("part.bin names folders of this computer");
-    writeFileSync(file, "src/open-helixlt-sounds/a.rs");
+    writeFileSync(file, "src/open-sharc-sounds/a.rs");
     expect(named(file)).toEqual([]);
   } finally {
     rmSync(dir, { recursive: true });

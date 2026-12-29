@@ -17,7 +17,7 @@ const EMCC = hasEmcc();
 if (process.env.CI && !EMCC) throw new Error("emcc of Emscripten is not on the PATH.");
 const BUILD_MS = 60_000;
 const RATE = 48000;
-const LIBRARY = join(import.meta.dirname, "../../library");
+const LIBRARY = join(import.meta.dirname, "../../open-sharc-sounds/library");
 
 // TRLC-LINKS: REQ-SND-783
 function sound(name: string, dir = LIBRARY): { spec: ModuleSpec; at: (label: string) => number } {

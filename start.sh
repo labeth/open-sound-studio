@@ -4,18 +4,18 @@
 # Starts Sound Studio from a clean checkout: builds what is missing, then serves the page at
 # http://127.0.0.1:4173 (loopback only) until it is stopped.
 #
-#   studio/start.sh            the page
-#   studio/start.sh native     the native app (its system packages: https://tauri.app/start/prerequisites/)
+#   ./start.sh                 the page
+#   ./start.sh native     the native app (its system packages: https://tauri.app/start/prerequisites/)
 #
 # Needs Node 22, Rust, GCC, clang, CMake and git, and beside this repository the checkouts of
-# open-sharc-toolchain, open-helixlt-sim, open-helixlt-firmware and, for the native app,
+# open-sharc-sounds, open-sharc-toolchain, open-helixlt-sim, open-helixlt-firmware and, for the native app,
 # open-helixlt-sdk. The Faust compiler is built once, in open-sharc-toolchain/target; FAUST_WASM names a
 # finished build instead. If emcc is not on PATH, Emscripten is fetched into the same folder (network and
 # about 1.5 GB): Faust for the page and the library's sounds in C need it.
 set -euo pipefail
 
 HERE=$(cd "$(dirname "$0")" && pwd)
-SIBLINGS=$(cd "$HERE/../.." && pwd)
+SIBLINGS=$(cd "$HERE/.." && pwd)
 TOOLCHAIN=$SIBLINGS/open-sharc-toolchain
 EMSDK_VERSION=4.0.23
 export FAUST_WASM=${FAUST_WASM:-$TOOLCHAIN/target/faust-wasm/dist}
@@ -26,7 +26,7 @@ die() {
 }
 # TRLC-LINKS: REQ-SND-767
 check() {
-    local need=(open-sharc-toolchain open-helixlt-sim open-helixlt-firmware) d t
+    local need=(open-sharc-sounds open-sharc-toolchain open-helixlt-sim open-helixlt-firmware) d t
     [ "$1" = native ] && need+=(open-helixlt-sdk)
     for d in "${need[@]}"; do
         [ -d "$SIBLINGS/$d" ] || die "$d is missing; clone it to $SIBLINGS/$d"
@@ -62,7 +62,7 @@ faust() {
 mode=${1:-page}
 case $mode in
     page | native) ;;
-    *) die "usage: studio/start.sh [native]" ;;
+    *) die "usage: ./start.sh [native]" ;;
 esac
 check "$mode"
 faust

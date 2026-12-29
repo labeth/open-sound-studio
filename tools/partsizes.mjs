@@ -24,7 +24,7 @@ declare helix_size "large";
 import("stdfaust.lib");
 `;
 const PLAIN = { "1-1": "_", "1-2": "_ <: _,_", "2-1": "_,_ :> _", "2-2": "_,_" };
-const LIB = join(import.meta.dirname, "../../library/lib");
+const LIB = join(import.meta.dirname, "../../open-sharc-sounds/library/lib");
 const soundc = process.env.SOUNDC ?? "soundc";
 const FIELDS = ["cycles", "code", "state", "data"];
 

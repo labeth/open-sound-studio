@@ -12,8 +12,8 @@ version = "0.1.0"
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-soundconv = { path = "../../crates/soundconv" }
-soundpack = { path = "../../crates/soundpack" }
+soundconv = { path = "../../open-sharc-sounds/crates/soundconv" }
+soundpack = { path = "../../open-sharc-sounds/crates/soundpack" }
 
 [profile.release]
 opt-level = "s"

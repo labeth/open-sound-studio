@@ -10,7 +10,7 @@ import { namesOf } from "../src/lib/names.ts";
 import { definesEffect, voicesOf } from "../src/lib/polyphony.ts";
 import { good, node } from "./helpers.ts";
 
-const SOUNDS = `${import.meta.dirname}/../../crates/soundc/tests/sounds/`;
+const SOUNDS = `${import.meta.dirname}/../../open-sharc-sounds/crates/soundc/tests/sounds/`;
 // TRLC-LINKS: REQ-SND-701
 function program(name: string): string {
   return readFileSync(`${SOUNDS}web_${name}.dsp`, "utf8");

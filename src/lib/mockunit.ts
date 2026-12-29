@@ -1,6 +1,6 @@
 // ENGMODEL-OWNER-UNIT: FU-SND-STUDIO
 // A unit made of memory: the device side of the protocol, for trying everything without hardware. It answers as the
-// unit's host program does, in the same words: both are tested with ../../../protocol/editor.json.
+// unit's host program does, in the same words: both are tested with ../../../open-sharc-sounds/protocol/editor.json.
 import { fromHex, hex, Reader, sha256, Writer } from "./bytes.ts";
 import type { Transport } from "./client.ts";
 import { magicOf } from "./container.ts";

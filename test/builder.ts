@@ -17,6 +17,6 @@ export function describeWithBuilder(tests: () => void): void {
 /** A source with the shared files of the library, as the page gives it to the builder. */
 // TRLC-LINKS: REQ-SND-726, REQ-SND-729
 export function wholeText(source: string): Promise<string> {
-  const lib = (f: string) => join(import.meta.dirname, "../../library/lib", f);
+  const lib = (f: string) => join(import.meta.dirname, "../../open-sharc-sounds/library/lib", f);
   return collect(source, async (f) => (existsSync(lib(f)) ? readFileSync(lib(f), "utf8") : null));
 }

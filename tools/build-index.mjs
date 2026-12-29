@@ -1,7 +1,7 @@
 // ENGMODEL-OWNER-UNIT: FU-SND-STUDIO
-// Builds public/library from ../library: every sound compiled for the preview, its control panel, its
+// Builds public/library from ../open-sharc-sounds/library: every sound compiled for the preview, its control panel, its
 // presets and its print (what it does to the test phrase of its kind).
-//   STUDIO_LIBRARY  library folders that go before ../library, separated by ':'
+//   STUDIO_LIBRARY  library folders that go before ../open-sharc-sounds/library, separated by ':'
 //   FAUST_WASM      folder of the Faust compiler (tools/copy-faust.mjs)
 //   PATH            with emcc of Emscripten on it, the sounds in C can be heard too
 //   SOUNDC          the unit's builder; with it each sound also gets its unit file and its size, and the library is
@@ -53,7 +53,7 @@ function filesOf(dir) {
 /** The files of all folders; a file of an earlier folder hides one of the same name in a later one. */
 // TRLC-LINKS: REQ-SND-718
 function library() {
-  const dirs = [...(process.env.STUDIO_LIBRARY ?? "").split(":"), join(root, "../library")].filter(
+  const dirs = [...(process.env.STUDIO_LIBRARY ?? "").split(":"), join(root, "../open-sharc-sounds/library")].filter(
     (d) => d && existsSync(d),
   );
   const first = new Map();
@@ -146,7 +146,7 @@ const presetsOf = (path) =>
 function sourceText(path) {
   const text = readFileSync(path, "utf8");
   if (path.endsWith(".dsp")) return text;
-  const places = [dirname(path), join(root, "../library/lib")];
+  const places = [dirname(path), join(root, "../open-sharc-sounds/library/lib")];
   return collect(text, async (name) => {
     const file = places.map((d) => join(d, name)).find((f) => existsSync(f));
     return file ? readFileSync(file, "utf8") : null;
@@ -248,7 +248,7 @@ function needsEmcc(emcc, files) {
 /** The sizes of the parts whose text is still the one that was measured, for the page. */
 // TRLC-LINKS: REQ-SND-993
 function shareSizes() {
-  const file = join(root, "../library/partsizes.json");
+  const file = join(root, "../open-sharc-sounds/library/partsizes.json");
   const all = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : {};
   // TRLC-LINKS: REQ-SND-993
   const textOf = (id) => join(out, "shelf", `${id}.dsp`);

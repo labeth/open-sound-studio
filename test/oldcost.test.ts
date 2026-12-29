@@ -6,7 +6,7 @@ import { type DataItem, KIND_IR, KIND_MODEL } from "../src/lib/dataitem.ts";
 import { dataItems, loadData, takeData } from "../src/state/data.ts";
 import { db } from "../src/state/db.ts";
 
-const FILE = readFileSync(new URL("../../crates/soundpack/abi/limits.toml", import.meta.url), "utf8");
+const FILE = readFileSync(new URL("../../open-sharc-sounds/crates/soundpack/abi/limits.toml", import.meta.url), "utf8");
 const of = (key: string) => Number(new RegExp(`^${key} = (\\d+)$`, "m").exec(FILE)![1]);
 const old = (kind: number) => ({ id: `${kind}`, name: `${kind}`, kind, cycles: 5 }) as DataItem;
 // TRLC-LINKS: REQ-SND-768

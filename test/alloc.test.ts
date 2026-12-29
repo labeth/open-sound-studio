@@ -12,7 +12,7 @@ const at = (p: string) => join(import.meta.dirname, p);
 // TRLC-LINKS: REQ-SND-709
 function onTheUnit(voices: number, events: string[]): string[] {
   const program = join(mkdtempSync(join(tmpdir(), "voices-")), "voices");
-  const flags = [`-DHX_NV=${voices}u`, `-I${at("../../crates/soundpack/abi")}`, "-ffp-contract=off"];
+  const flags = [`-DHX_NV=${voices}u`, `-I${at("../../open-sharc-sounds/crates/soundpack/abi")}`, "-ffp-contract=off"];
   execFileSync("cc", [...flags, at("files/voices.c"), "-o", program, "-lm"]);
   const out = execFileSync(program, { input: events.join("\n"), encoding: "utf8", maxBuffer: 1 << 26 });
   return out.trimEnd().split("\n");
