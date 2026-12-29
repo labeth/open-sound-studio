@@ -1,0 +1,245 @@
+# CI for open-sound-studio: Rust crates (builder, convert, bridge, screen, unit, src-tauri),
+# web page checks/tests/e2e, native Linux app lane, and dependency licences (cargo-deny).
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '17 3 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+env:
+  CARGO_TERM_COLOR: always
+  RUST_VERSION: '1.94.0'
+  TOOLCHAIN_REF: 547b370b4e40e6430ab525c48f5593e1f8d9fbfc
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  rust:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09   # v5
+        with:
+          path: open-sound-studio
+          persist-credentials: false
+      - uses: ./open-sound-studio/.github/actions/neighbours
+        with:
+          toolchain: ${{ env.TOOLCHAIN_REF }}
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31   # master
+        with:
+          toolchain: ${{ env.RUST_VERSION }}
+          components: rustfmt, clippy
+          targets: wasm32-unknown-unknown
+      - name: libraries of the native app
+        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev librsvg2-dev
+      - name: clippy (studio crates)
+        working-directory: open-sound-studio
+        run: |
+          mkdir -p dist
+          for w in bridge screen convert builder unit src-tauri; do
+            (cd "$w" && cargo clippy --all-targets -- -D warnings) || exit 1
+          done
+      - name: test (studio crates)
+        working-directory: open-sound-studio
+        run: |
+          for w in src-tauri bridge convert builder; do
+            (cd "$w" && cargo test) || exit 1
+          done
+
+  studio:
+    runs-on: ubuntu-24.04
+    env:
+      FAUST_WASM: ${{ github.workspace }}/open-sharc-toolchain/target/faust-wasm/dist
+      SOUNDC: ${{ github.workspace }}/open-sharc-sounds/target/release/soundc
+      DSP_RENDER: ${{ github.workspace }}/unit-tools/dsp-render
+      ENGINE_LDR: ${{ github.workspace }}/unit-tools/engine.ldr
+      FAUST_SIR: ${{ github.workspace }}/open-sharc-toolchain/target/faust-sir/bin/faust
+      PYTHONPATH: ${{ github.workspace }}/python
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09   # v5
+        with:
+          path: open-sound-studio
+          persist-credentials: false
+      - uses: ./open-sound-studio/.github/actions/neighbours
+        with:
+          toolchain: ${{ env.TOOLCHAIN_REF }}
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31   # master
+        with:
+          toolchain: ${{ env.RUST_VERSION }}
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0   # v2
+        with:
+          workspaces: |
+            open-sharc-sounds -> target
+            open-sound-studio/unit -> target
+          key: studio
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444   # v5
+        with:
+          node-version: '22'
+      - name: Emscripten, for Faust and for the library's sounds in C
+        run: |
+          git clone --depth 1 --branch 4.0.23 https://github.com/emscripten-core/emsdk.git
+          emsdk/emsdk install 4.0.23
+          emsdk/emsdk activate 4.0.23
+          echo "$PWD/emsdk/upstream/emscripten" >> "$GITHUB_PATH"
+      - id: faust
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830   # v4
+        with:
+          path: |
+            ${{ env.FAUST_WASM }}
+            open-sharc-toolchain/target/faust-sir/bin
+            open-sharc-toolchain/target/faust-sir/share
+          key: faust-ubuntu-24.04-${{ hashFiles('open-sharc-toolchain/tools/faust-sir/**') }}
+      - name: the Faust compiler, for this computer and as WebAssembly
+        if: steps.faust.outputs.cache-hit != 'true'
+        run: |
+          CC=gcc CXX=g++ open-sharc-toolchain/tools/faust-sir/build.sh
+          env -u FAUST_SIR open-sharc-toolchain/tools/faust-sir/build-wasm.sh
+      - name: the unit's builder
+        working-directory: open-sharc-sounds
+        run: cargo build --release -p soundc
+      - name: the simulated unit, and what plays guitar for the tests
+        working-directory: open-sharc-sounds
+        run: |
+          scripts/unit-tools.sh "$GITHUB_WORKSPACE/unit-tools"
+          python3 -m pip install --quiet --target "$GITHUB_WORKSPACE/python" --requirement library/test/requirements.txt
+      - name: the parts of the page in Rust, and the index of the library
+        working-directory: open-sound-studio
+        run: npm ci && npm run wasm && npm run index
+      - name: format, lint, types, tests
+        working-directory: open-sound-studio
+        run: npm run --silent check
+      - name: the page
+        working-directory: open-sound-studio
+        run: npx vite build && npx playwright install --with-deps chromium && npm run e2e
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02   # v4
+        with:
+          name: studio-page
+          path: open-sound-studio/dist
+          if-no-files-found: error
+
+  studio-native:
+    runs-on: ubuntu-22.04
+    needs: studio
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09   # v5
+        with:
+          path: open-sound-studio
+          persist-credentials: false
+      - uses: ./open-sound-studio/.github/actions/neighbours
+        with:
+          toolchain: ${{ env.TOOLCHAIN_REF }}
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31   # master
+        with:
+          toolchain: ${{ env.RUST_VERSION }}
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0   # v2
+        with:
+          workspaces: open-sound-studio/src-tauri -> target
+          key: studio-native
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444   # v5
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093   # v4
+        with:
+          name: studio-page
+          path: open-sound-studio/dist
+      - name: the web view and what drives it
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev librsvg2-dev gstreamer1.0-plugins-base \
+            gstreamer1.0-plugins-good webkit2gtk-driver xvfb dbus pulseaudio pulseaudio-utils
+      - name: from its tests to its first sound
+        working-directory: open-sound-studio
+        run: npm ci && tools/native-lane.sh "$RUNNER_TEMP/native.png"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02   # v4
+        if: always()
+        with:
+          name: studio-native-window
+          path: ${{ runner.temp }}/native.png
+          if-no-files-found: ignore
+
+  studio-app:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    needs: studio
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            args: ''
+          - os: macos-latest
+            args: --target universal-apple-darwin
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09   # v5
+        with:
+          path: open-sound-studio
+          persist-credentials: false
+      - uses: ./open-sound-studio/.github/actions/neighbours
+        with:
+          toolchain: ${{ env.TOOLCHAIN_REF }}
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31   # master
+        with:
+          toolchain: ${{ env.RUST_VERSION }}
+          targets: ${{ runner.os == 'macOS' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0   # v2
+        with:
+          workspaces: open-sound-studio/src-tauri -> target
+          key: studio-app
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444   # v5
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093   # v4
+        with:
+          name: studio-page
+          path: open-sound-studio/dist
+      - name: the app and its installers
+        working-directory: open-sound-studio
+        env:
+          ARGS: ${{ matrix.args }}
+        run: |
+          npm ci
+          # shellcheck disable=SC2086
+          node tools/nopaths.mjs run node node_modules/@tauri-apps/cli/tauri.js \
+            build --config '{"build":{"beforeBuildCommand":null}}' $ARGS
+      - name: the app names no folder of this computer
+        working-directory: open-sound-studio
+        run: |
+          # shellcheck disable=SC2046
+          node tools/nopaths.mjs check $(find src-tauri/target -path '*/release/sound-studio*' -type f \
+            \( -name sound-studio -o -name sound-studio.exe \))
+
+  deny:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09   # v5
+        with:
+          path: open-sound-studio
+          persist-credentials: false
+      - uses: ./open-sound-studio/.github/actions/neighbours
+        with:
+          toolchain: ${{ env.TOOLCHAIN_REF }}
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31   # master
+        with:
+          toolchain: ${{ env.RUST_VERSION }}
+      - uses: taiki-e/install-action@4fead11d320dd82fe0017341561c0da863a5896b   # v2
+        with:
+          tool: cargo-deny@0.22.3
+      - name: licences of every Rust workspace
+        working-directory: open-sound-studio
+        run: |
+          for l in $(git ls-files '*/Cargo.lock'); do
+            d=$(dirname "$l"); echo "== $d"
+            (cd "$d" && cargo deny check licenses)
+          done

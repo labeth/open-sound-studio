@@ -1,0 +1,54 @@
+# The sibling repositories next to open-sound-studio, for every CI job.
+# They are public: no token, no key. This repository itself is already checked out in open-sound-studio.
+name: neighbours
+description: The sibling repositories at their pinned commits
+inputs:
+  toolchain:
+    description: The commit of the compiler
+    required: true
+runs:
+  using: composite
+  steps:
+    - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09   # v5
+      with:
+        repository: labeth/open-sharc-sounds
+        path: open-sharc-sounds
+        persist-credentials: false
+    - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09   # v5
+      with:
+        repository: labeth/open-helixlt-firmware
+        path: open-helixlt-firmware
+        persist-credentials: false
+    - id: pins
+      shell: bash
+      working-directory: open-helixlt-firmware
+      run: |
+        while read -r name file; do
+          ref=$(tr -d ' \n' < "$file")
+          grep -Eqx '[0-9a-f]{40}' <<<"$ref" || { echo "::error::$file is not a full commit id: $ref"; exit 1; }
+          echo "$name=$ref" | tee -a "$GITHUB_OUTPUT"
+        done <<<"simulator dsp/SIM_PIN
+        sdk host/SDK_PIN"
+    - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09   # v5
+      with:
+        repository: labeth/open-sharc-toolchain
+        path: open-sharc-toolchain
+        ref: ${{ inputs.toolchain }}
+        persist-credentials: false
+    - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09   # v5
+      with:
+        repository: labeth/open-helixlt-sim
+        path: open-helixlt-sim
+        ref: ${{ steps.pins.outputs.simulator }}
+        persist-credentials: false
+    - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09   # v5
+      with:
+        repository: labeth/open-helixlt-sdk
+        path: open-helixlt-sdk
+        ref: ${{ steps.pins.outputs.sdk }}
+        persist-credentials: false
+    - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09   # v5
+      with:
+        repository: labeth/open-sharc-sim
+        path: open-sharc-sim
+        persist-credentials: false
