@@ -23,6 +23,8 @@ struct Asked {
     ui: Option<String>,
     presets: Option<String>,
     experimental: bool,
+    #[serde(default, alias = "blockSize")]
+    block_size: Option<u32>,
 }
 
 /// What Faust is asked for, and what it gives.
@@ -127,6 +129,7 @@ fn request(asked: Asked) -> Request {
         ui: asked.ui,
         presets: asked.presets,
         experimental: asked.experimental,
+        block_size: asked.block_size.unwrap_or(soundpack::Module::DEFAULT_BLOCK),
         progress: host::progress,
         ..Request::new(asked.source, lang, asked.name)
     }
@@ -225,4 +228,144 @@ pub extern "C" fn module() -> *const u8 {
 #[no_mangle]
 pub extern "C" fn module_len() -> usize {
     MODULE.with_borrow(Vec::len)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const GAIN_C: &str = r#"/*
+ * declare name "Studio Gain";
+ * declare author "open-sound-studio";
+ * declare license "GPL-3.0-or-later";
+ * declare version "1.0.0";
+ * declare helix_class "utility";
+ * declare helix_module "org.openhelix.utility.studiogain";
+ */
+#include "block.h"
+
+typedef struct {
+    float gain;
+} gain_st;
+
+static const blk_param gain_params[] = {
+    { 0.0f, 2.0f, 0.5f, 0u },
+};
+
+static int gain_init(void *s) {
+    gain_st *g = (gain_st *)s;
+    g->gain = 0.5f;
+    return 1;
+}
+
+static void gain_param(void *s, uint32_t id, float v) {
+    gain_st *g = (gain_st *)s;
+    if (id == 0u) g->gain = v;
+}
+
+static void gain_process(void *s, float *const *in, float *const *out, uint32_t n) {
+    gain_st *g = (gain_st *)s;
+    const float *x = in[0];
+    float *y = out[0];
+    float k = g->gain;
+    uint32_t i;
+    for (i = 0u; i < n; i++) {
+        y[i] = x[i] * k;
+    }
+}
+
+const blk_class module_class = {
+    0u,
+    1u, 1u, 1u,
+    gain_params,
+    (uint32_t)sizeof(gain_st),
+    gain_init,
+    gain_param,
+    gain_process,
+    0,
+    0,
+    0
+};
+"#;
+
+    const GAIN_UI: &str = r#"{
+  "name": "Studio Gain",
+  "inputs": 1,
+  "outputs": 1,
+  "ui": [
+    {
+      "type": "vgroup",
+      "label": "Studio Gain",
+      "items": [
+        {
+          "type": "hslider",
+          "label": "Gain",
+          "shortname": "Gain",
+          "address": "/Studio_Gain/Gain",
+          "init": 0.5,
+          "min": 0.0,
+          "max": 2.0,
+          "step": 0.01
+        }
+      ]
+    }
+  ]
+}"#;
+
+    fn run_ffi(json: &str) -> (serde_json::Value, Vec<u8>) {
+        let bytes = json.as_bytes();
+        let at = alloc(bytes.len());
+        // SAFETY: `alloc` returned a unique buffer of `bytes.len()` bytes; `build` takes ownership.
+        unsafe {
+            std::ptr::copy_nonoverlapping(bytes.as_ptr(), at, bytes.len());
+            build(at, bytes.len());
+            let rep = std::slice::from_raw_parts(text(), text_len()).to_vec();
+            let ohx = std::slice::from_raw_parts(module(), module_len()).to_vec();
+            (serde_json::from_slice(&rep).unwrap(), ohx)
+        }
+    }
+
+    #[test]
+    fn builds_block_16_and_default_32_modules() {
+        for (req_block, want_block) in [(None, 32u32), (Some(16u32), 16u32)] {
+            let req = serde_json::json!({
+                "source": GAIN_C,
+                "lang": "c",
+                "name": "studio_gain",
+                "ui": GAIN_UI,
+                "presets": null,
+                "experimental": false,
+                "blockSize": req_block,
+            });
+            let (rep, ohx) = run_ffi(&req.to_string());
+            assert_eq!(rep["ok"], true, "build failed: {rep}");
+            let m = soundpack::Module::from_bytes(&ohx).expect("valid ohx");
+            assert_eq!(m.block_size(), want_block);
+            assert_eq!(m.image.n_in, 1);
+            assert_eq!(m.image.n_out, 1);
+            assert_eq!(m.params.len(), 1);
+            if let Ok(dir) = std::env::var("STUDIO_BUILDER_TEST_OUT") {
+                if want_block == 16 {
+                    std::fs::write(std::path::Path::new(&dir).join("studio_gain_b16.ohx"), &ohx)
+                        .expect("write test ohx");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn rejects_unsupported_block_size() {
+        let req = serde_json::json!({
+            "source": GAIN_C,
+            "lang": "c",
+            "name": "studio_gain",
+            "ui": GAIN_UI,
+            "presets": null,
+            "experimental": false,
+            "blockSize": 24,
+        });
+        let (rep, ohx) = run_ffi(&req.to_string());
+        assert_eq!(rep["ok"], false);
+        assert!(ohx.is_empty());
+    }
 }

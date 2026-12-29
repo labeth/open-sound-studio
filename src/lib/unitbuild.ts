@@ -17,6 +17,8 @@ export interface BuildRequest {
   /** As in the PRES chunk (moduletext.ts, presetsText). */
   presets: string | null;
   experimental: boolean;
+  /** Samples per process() block (32 by default; 16 for 16-sample targets such as hxtra). */
+  blockSize?: 16 | 32;
 }
 export interface BuildResult {
   ok: boolean;

@@ -62,6 +62,8 @@ export type ModuleHeader = Record<(typeof HEADER_FIELDS)[number], number> & {
   size: SoundSize;
   /** The most samples of an impulse response that it plays; 0 is all. */
   irSamples: number;
+  /** Samples per process() block (32 by default; 16 when built for 16-sample hosts). */
+  blockSamples?: 16 | 32;
 };
 export interface ModuleParts {
   header: ModuleHeader;
@@ -90,6 +92,26 @@ export interface Measured {
   code: number;
   state: number;
   data: number;
+}
+/** Import table indices referenced by a DSPX image (docs/sound-modules.md §5). */
+export function dspxImportIds(image: Uint8Array): number[] {
+  if (image.length < 64 || (image.length & 3) !== 0)
+    throw new DecodeError("The DSP program image is truncated.");
+  const v = new DataView(image.buffer, image.byteOffset, image.byteLength);
+  if (v.getUint32(0, true) !== 0x4f485831)
+    throw new DecodeError("The DSP program image has a bad magic.");
+  const totalWords = v.getUint32(8, true);
+  if (totalWords * 4 !== image.byteLength)
+    throw new DecodeError("The DSP program image size does not match its header.");
+  const nCode = v.getUint32(16, true);
+  const nData = v.getUint32(20, true);
+  const nRelocs = v.getUint32(28, true);
+  const nImports = v.getUint32(32, true);
+  const codeWords = Math.ceil((nCode * 3) / 2);
+  const impOff = 16 + codeWords + nData + nRelocs * 2;
+  if (impOff + nImports !== totalWords)
+    throw new DecodeError("The DSP program image layout does not match its header.");
+  return Array.from({ length: nImports }, (_, k) => v.getUint32((impOff + k) * 4, true));
 }
 /** Words of an image's initialised and cleared data (docs/sound-modules.md §5). */
 // TRLC-LINKS: REQ-SND-733
@@ -222,7 +244,8 @@ function writeHeader(p: ModuleParts): Uint8Array {
   return w
     .u32((h.experimental ? EXPERIMENTAL : 0) | (SIZES.indexOf(h.size) << 1) | (h.unfinished ? UNFINISHED : 0))
     .u32(h.irSamples)
-    .bytes(new Uint8Array(8))
+    .u32(h.blockSamples === 16 ? 16 : 0)
+    .u32(0)
     .finish();
 }
 // TRLC-LINKS: REQ-SND-724
@@ -243,7 +266,14 @@ function readHeader(b: Uint8Array): { header: ModuleHeader; nParams: number } {
     (typeof HEADER_FIELDS)[number],
     number
   >;
-  return { header: { nIn, nOut, cls, ...rest, ...readFlags(r.u32()), irSamples: r.u32() }, nParams };
+  const flags = readFlags(r.u32());
+  const irSamples = r.u32();
+  const rawBlock = r.u32();
+  const res1 = r.u32();
+  if ((rawBlock !== 0 && rawBlock !== 16 && rawBlock !== 32) || res1 !== 0)
+    throw new DecodeError("The module header has an unsupported block size or reserved field.");
+  const blockSamples: 16 | 32 = rawBlock === 16 ? 16 : 32;
+  return { header: { nIn, nOut, cls, ...rest, ...flags, irSamples, blockSamples }, nParams };
 }
 const MAX_IR_SAMPLES = 144_000;
 /** How much a sound plays of an impulse response. */
