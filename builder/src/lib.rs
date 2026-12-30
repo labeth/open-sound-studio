@@ -2,6 +2,8 @@
 //! `soundc` for the browser, with the simulator that measures a sound. The page calls [`build`] with
 //! a request as JSON; Faust is another WebAssembly module, which this one asks for its C code through
 //! the page (`host`). Texts go both ways in buffers of [`alloc`].
+pub mod stomp;
+
 use serde::{Deserialize, Serialize};
 use soundc::faust::{patch_library, Faust, FaustOutput, Job};
 use soundc::{Built, Lang, Request, Severity};
@@ -12,6 +14,9 @@ thread_local! {
     /// The module of the last build, and its report or the last text.
     static MODULE: RefCell<Vec<u8>> = const { RefCell::new(Vec::new()) };
     static TEXT: RefCell<Vec<u8>> = const { RefCell::new(Vec::new()) };
+    /// Cached stock HX Stomp 3.80.0 entries (Entries 0, 2, 3, 4) and last binary blob.
+    static STOMP_STOCK: RefCell<Option<stomp::StockCache>> = const { RefCell::new(None) };
+    static STOMP_BLOB: RefCell<Vec<u8>> = const { RefCell::new(Vec::new()) };
 }
 
 /// As `BuildRequest` in src/lib/unitbuild.ts.
@@ -228,6 +233,187 @@ pub extern "C" fn module() -> *const u8 {
 #[no_mangle]
 pub extern "C" fn module_len() -> usize {
     MODULE.with_borrow(Vec::len)
+}
+
+#[no_mangle]
+pub extern "C" fn stomp_blob() -> *const u8 {
+    STOMP_BLOB.with_borrow(Vec::as_ptr)
+}
+
+#[no_mangle]
+pub extern "C" fn stomp_blob_len() -> usize {
+    STOMP_BLOB.with_borrow(Vec::len)
+}
+
+#[derive(Serialize)]
+struct StompStockReply {
+    ok: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    error: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    md5: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    unit: Option<String>,
+}
+
+/// Validate and unpack a stock HX Stomp 3.80.0 `.hxf` file; caches Entries 0, 2, 3, 4 in memory
+/// and places the compact serialized cache in [`stomp_blob`] for IndexedDB persistence.
+///
+/// # Safety
+/// `at` is a buffer of [`alloc`] of `len` bytes.
+#[no_mangle]
+pub unsafe extern "C" fn stomp_load_stock(at: *mut u8, len: usize) {
+    // SAFETY: the caller's contract.
+    let raw = unsafe { taken(at, len) };
+    let reply = match stomp::StockCache::from_stock_hxf(&raw) {
+        Ok(cache) => {
+            let bin = cache.to_bytes();
+            let md5 = cache.md5.clone();
+            let unit = cache.unit.clone();
+            STOMP_STOCK.set(Some(cache));
+            STOMP_BLOB.set(bin);
+            StompStockReply {
+                ok: true,
+                error: None,
+                md5: Some(md5),
+                unit: Some(unit),
+            }
+        }
+        Err(error) => {
+            STOMP_BLOB.set(Vec::new());
+            StompStockReply {
+                ok: false,
+                error: Some(error),
+                md5: None,
+                unit: None,
+            }
+        }
+    };
+    TEXT.set(serde_json::to_vec(&reply).unwrap_or_default());
+}
+
+/// Restore a previously cached stock HX Stomp 3.80.0 entry bundle (`HXS1`) from IndexedDB.
+///
+/// # Safety
+/// `at` is a buffer of [`alloc`] of `len` bytes.
+#[no_mangle]
+pub unsafe extern "C" fn stomp_load_cache(at: *mut u8, len: usize) {
+    // SAFETY: the caller's contract.
+    let raw = unsafe { taken(at, len) };
+    let reply = match stomp::StockCache::from_bytes(&raw) {
+        Ok(cache) => {
+            let md5 = cache.md5.clone();
+            let unit = cache.unit.clone();
+            STOMP_STOCK.set(Some(cache));
+            StompStockReply {
+                ok: true,
+                error: None,
+                md5: Some(md5),
+                unit: Some(unit),
+            }
+        }
+        Err(error) => StompStockReply {
+            ok: false,
+            error: Some(error),
+            md5: None,
+            unit: None,
+        },
+    };
+    TEXT.set(serde_json::to_vec(&reply).unwrap_or_default());
+}
+
+/// Build the HX Stomp RAM-run plan (SDRAM regions + eMMC checks) from the loaded stock cache
+/// and a compiled `.ohx` module. JSON manifest goes to [`text`]; concatenated region bytes go
+/// to [`stomp_blob`].
+///
+/// # Safety
+/// `ohx_at` and `opts_at` are buffers of [`alloc`] with lengths `ohx_len` and `opts_len`.
+#[no_mangle]
+pub unsafe extern "C" fn stomp_build_ram(
+    ohx_at: *mut u8,
+    ohx_len: usize,
+    opts_at: *mut u8,
+    opts_len: usize,
+) {
+    // SAFETY: the caller's contract.
+    let ohx = unsafe { taken(ohx_at, ohx_len) };
+    // SAFETY: the caller's contract.
+    let opts_raw = unsafe { taken(opts_at, opts_len) };
+    let opts: stomp::StompOpts = serde_json::from_slice(&opts_raw).unwrap_or_default();
+    let res = STOMP_STOCK.with_borrow(|slot| match slot.as_ref() {
+        Some(stock) => stomp::build_ram_from_cache(stock, &ohx, &opts),
+        None => Err("Load your stock HX Stomp 3.80.0 .hxf firmware first.".into()),
+    });
+    match res {
+        Ok((rep, blob)) => {
+            STOMP_BLOB.set(blob);
+            TEXT.set(serde_json::to_vec(&rep).unwrap_or_default());
+        }
+        Err(error) => {
+            STOMP_BLOB.set(Vec::new());
+            let rep = stomp::RamBuildReport {
+                ok: false,
+                error: Some(error),
+                unit: None,
+                display_name: None,
+                category: None,
+                preset_id: None,
+                dsp_cost: None,
+                e2_bytes: None,
+                e3_bytes: None,
+                overlay_sectors: None,
+                total_bytes: None,
+                regions: Vec::new(),
+                checks: Vec::new(),
+            };
+            TEXT.set(serde_json::to_vec(&rep).unwrap_or_default());
+        }
+    }
+}
+
+/// Full `.hxf` -> patched `.hxf` build (used by offline verification tests to assert exact
+/// byte-for-byte identity with the CLI build). Returns JSON `{ ok, error }` in [`text`] and
+/// the packed `.hxf` bytes in [`stomp_blob`].
+///
+/// # Safety
+/// `hxf_at`, `ohx_at`, `opts_at` are buffers of [`alloc`] with their given lengths.
+#[no_mangle]
+pub unsafe extern "C" fn stomp_patch_hxf(
+    hxf_at: *mut u8,
+    hxf_len: usize,
+    ohx_at: *mut u8,
+    ohx_len: usize,
+    opts_at: *mut u8,
+    opts_len: usize,
+) {
+    // SAFETY: the caller's contract.
+    let hxf = unsafe { taken(hxf_at, hxf_len) };
+    // SAFETY: the caller's contract.
+    let ohx = unsafe { taken(ohx_at, ohx_len) };
+    // SAFETY: the caller's contract.
+    let opts_raw = unsafe { taken(opts_at, opts_len) };
+    let opts: stomp::StompOpts = serde_json::from_slice(&opts_raw).unwrap_or_default();
+    let reply = match stomp::patch_full_hxf(&hxf, &ohx, &opts) {
+        Ok((_l6ia, patched_hxf, _plan)) => {
+            STOMP_BLOB.set(patched_hxf);
+            StompStockReply {
+                ok: true,
+                error: None,
+                md5: None,
+                unit: None,
+            }
+        }
+        Err(error) => {
+            STOMP_BLOB.set(Vec::new());
+            StompStockReply {
+                ok: false,
+                error: Some(error),
+                md5: None,
+                unit: None,
+            }
+        }
+    };
+    TEXT.set(serde_json::to_vec(&reply).unwrap_or_default());
 }
 
 #[cfg(test)]

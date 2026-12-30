@@ -12,8 +12,15 @@ version = "0.1.0"
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
+crc32fast = "1"
+flate2 = { version = "1", default-features = false, features = ["zlib-rs"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+sharc-as = { path = "../../open-sharc-toolchain/crates/sharc-as" }
+sharc-binutils = { path = "../../open-sharc-toolchain/crates/sharc-binutils" }
+sharc-cc = { path = "../../open-sharc-toolchain/crates/sharc-cc", default-features = false }
+sharc-ld = { path = "../../open-sharc-toolchain/crates/sharc-ld" }
+sharc-obj = { path = "../../open-sharc-toolchain/crates/sharc-obj" }
 soundc = { path = "../../open-sharc-sounds/crates/soundc", default-features = false, features = ["sim"] }
 soundpack = { path = "../../open-sharc-sounds/crates/soundpack" }
 
