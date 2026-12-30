@@ -22,12 +22,16 @@ export const HXTRA_SDRAM_STATE_MAX = 394_224;
 export const HXTRA_SHIM_INSNS = 849;
 /** Fixed 32-bit DM words (.data + .bss + private stack) of the hxtra host shim. */
 export const HXTRA_SHIM_DM_WORDS = 402;
+/** Initialized 32-bit DM words of the hxtra host shim (remainder is zero-filled .bss). */
+export const HXTRA_SHIM_DM_INIT_WORDS = 22;
+/** Overhead bytes for Entry 2 LDR block headers and the primitive hook record. */
+export const HXTRA_LDR_OVERHEAD_BYTES = 128;
 
-/** Block 3 word budgets by remaining neural-model slot count in hxtra. */
+/** Block 3 word and Entry 2 boot-stream byte budgets by remaining neural-model slot count in hxtra. */
 export const HXTRA_SLOT_BUDGETS = [
-  { slots: 2, words: 2_528 },
-  { slots: 1, words: 7_290 },
-  { slots: 0, words: 14_239 },
+  { slots: 2, words: 2_528, e2Bytes: 8_856 },
+  { slots: 1, words: 7_290, e2Bytes: 8_888 },
+  { slots: 0, words: 14_239, e2Bytes: 33_640 },
 ] as const;
 
 /** Engine imports that hxtra cannot supply on stock firmware. */
@@ -80,6 +84,7 @@ export interface HxtraReport {
   codeWords: number;
   dataWords: number;
   estimatedBlock3Words: number;
+  estimatedEntry2Bytes: number;
   maxNamSlots: 2 | 1 | 0 | null;
   imports: string[];
   refusedImports: string[];
@@ -194,19 +199,31 @@ export function checkHxtra(
 
   const totalPmInsns = measured.code + HXTRA_SHIM_INSNS;
   const totalDmWords = measured.data + HXTRA_SHIM_DM_WORDS;
+  const modInitDm =
+    m.images.length >= 1 && m.images[0].length >= 24
+      ? new DataView(m.images[0].buffer, m.images[0].byteOffset, m.images[0].byteLength).getUint32(20, true)
+      : measured.data;
   const estimatedBlock3Words = 3 * Math.ceil(totalPmInsns / 2) + 3 * Math.ceil(totalDmWords / 3);
-  const fit = HXTRA_SLOT_BUDGETS.find((b) => estimatedBlock3Words <= b.words);
+  const estimatedEntry2Bytes = 6 * totalPmInsns + 4 * (modInitDm + HXTRA_SHIM_DM_INIT_WORDS) + HXTRA_LDR_OVERHEAD_BYTES;
+  const fit = HXTRA_SLOT_BUDGETS.find((b) => estimatedBlock3Words <= b.words && estimatedEntry2Bytes <= b.e2Bytes);
   const maxNamSlots = fit ? fit.slots : null;
-  if (maxNamSlots === null) {
+  if (estimatedBlock3Words > HXTRA_SLOT_BUDGETS[2].words) {
     issues.push(
       `Estimated Block 3 footprint (~${estimatedBlock3Words} words) exceeds 0-slot room (${HXTRA_SLOT_BUDGETS[2].words} words).`,
+    );
+  }
+  if (estimatedEntry2Bytes > HXTRA_SLOT_BUDGETS[2].e2Bytes) {
+    issues.push(
+      `Estimated Entry 2 payload (~${estimatedEntry2Bytes} B) exceeds 0-slot room (${HXTRA_SLOT_BUDGETS[2].e2Bytes} B).`,
     );
   }
   const hasLibm = imports.some(
     (s) => s.startsWith("_") && !s.startsWith("__sharc_") && !s.startsWith("_mem_") && !s.startsWith("_mod_"),
   );
   if (hasLibm) {
-    warnings.push("Imports math library routines; linked libm code adds extra Block 3 words at patch time.");
+    warnings.push(
+      "Imports math library routines; linked libm adds Block 3 words and Entry 2 bytes (often requires 0 NAM slots).",
+    );
   }
 
   const ok = issues.length === 0;
@@ -225,8 +242,8 @@ export function checkHxtra(
     `Knobs: ${m.params.length} / ${HXTRA_MAX_KNOBS}`,
     `Measured cycles: ${measured.cycles} cycles/${blockSamples}-sample block (est. DSP cost ${pct}%)`,
     `State memory: ${h.stateInt} DM words, ${h.stateExt} SDRAM words`,
-    `Image size: ${measured.code} insns, ${measured.data} data+bss w (~${estimatedBlock3Words} Block 3 w + libm)`,
-    `Estimated Block 3 fit: ${maxNamSlots === null ? "does not fit" : `fits with up to ${maxNamSlots} NAM slot(s)`}`,
+    `Image size: ${measured.code} insns, ${measured.data} data+bss w (~${estimatedBlock3Words} Block 3 w, ~${estimatedEntry2Bytes} B Entry 2 + libm)`,
+    `Estimated fit: ${maxNamSlots === null ? "does not fit" : `fits with up to ${maxNamSlots} NAM slot(s)`}`,
     `Imports (${imports.length}): ${imports.length ? imports.join(", ") : "(none)"}`,
   ];
   if (warnings.length > 0) {
@@ -253,6 +270,7 @@ export function checkHxtra(
     codeWords: measured.code,
     dataWords: measured.data,
     estimatedBlock3Words,
+    estimatedEntry2Bytes,
     maxNamSlots,
     imports,
     refusedImports,

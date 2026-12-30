@@ -110,6 +110,7 @@ test("decodes DSPX import IDs and passes clean 16-sample mono effect", async () 
   expect(rep.issues).toEqual([]);
   expect(rep.warnings).toEqual([]);
   expect(rep.estimatedBlock3Words).toBe(2_058);
+  expect(rep.estimatedEntry2Bytes).toBeLessThanOrEqual(8_856);
   expect(rep.maxNamSlots).toBe(2);
   expect(rep.imports).toEqual(["__sharc_fdiv", "__sharc_restore_r0"]);
   expect(rep.reportText).toContain("COMPATIBLE");
@@ -141,6 +142,39 @@ test("enforces mono FX DM and SDRAM state limits", async () => {
   expect(checkHxtra(await mk(HXTRA_DM_STATE_MAX, HXTRA_SDRAM_STATE_MAX)).ok).toBe(true);
   expect(checkHxtra(await mk(HXTRA_DM_STATE_MAX + 1, 0)).ok).toBe(false);
   expect(checkHxtra(await mk(16, HXTRA_SDRAM_STATE_MAX + 1)).ok).toBe(false);
+});
+
+test("accounts for Entry 2 boot-stream headroom alongside Block 3 words", async () => {
+  const mkCode = async (nCode: number) =>
+    readModule(
+      await writeModule(
+        {
+          ...parts,
+          header: {
+            ...parts.header,
+            nIn: 1,
+            nOut: 1,
+            blockSamples: 16,
+            cycles: 4000,
+            codeWords48: nCode,
+            stateInt: 32,
+          },
+          images: [makeImage(parts.params, [], nCode, 4)],
+        },
+        null,
+      ),
+    );
+
+  // Fits 1-slot Block 3 words (< 7,290) but exceeds 1-slot Entry 2 bytes (> 8,888) -> requires 0 NAM slots.
+  const mid = checkHxtra(await mkCode(1_100));
+  expect(mid.ok).toBe(true);
+  expect(mid.maxNamSlots).toBe(0);
+
+  // Fits 0-slot Block 3 words (< 14,239) but exceeds 0-slot Entry 2 bytes (> 33,640) -> incompatible.
+  const huge = checkHxtra(await mkCode(4_900));
+  expect(huge.ok).toBe(false);
+  expect(huge.maxNamSlots).toBeNull();
+  expect(huge.issues.some((e) => e.includes("Entry 2"))).toBe(true);
 });
 
 test("hxtra export dialog carries the expected hardware-warning and status notices", () => {
