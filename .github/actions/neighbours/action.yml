@@ -19,16 +19,6 @@ runs:
         repository: labeth/open-helixlt-firmware
         path: open-helixlt-firmware
         persist-credentials: false
-    - id: pins
-      shell: bash
-      working-directory: open-helixlt-firmware
-      run: |
-        while read -r name file; do
-          ref=$(tr -d ' \n' < "$file")
-          grep -Eqx '[0-9a-f]{40}' <<<"$ref" || { echo "::error::$file is not a full commit id: $ref"; exit 1; }
-          echo "$name=$ref" | tee -a "$GITHUB_OUTPUT"
-        done <<<"simulator dsp/SIM_PIN
-        sdk host/SDK_PIN"
     - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09   # v5
       with:
         repository: labeth/open-sharc-toolchain
@@ -37,15 +27,15 @@ runs:
         persist-credentials: false
     - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09   # v5
       with:
-        repository: labeth/open-helixlt-sim
-        path: open-helixlt-sim
-        ref: ${{ steps.pins.outputs.simulator }}
+        repository: labeth/open-helix-sim
+        path: open-helix-sim
+        ref: PIN_OPEN_HELIX_SIM
         persist-credentials: false
     - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09   # v5
       with:
         repository: labeth/open-helixlt-sdk
         path: open-helixlt-sdk
-        ref: ${{ steps.pins.outputs.sdk }}
+        ref: PIN_OPEN_HELIXLT_SDK
         persist-credentials: false
     - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09   # v5
       with:

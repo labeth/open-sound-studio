@@ -17,7 +17,7 @@ function start(beside: string[], ...args: string[]): { status: number | null; st
   rmSync(all, { recursive: true });
   return { status, stderr };
 }
-const PAGE = ["open-sharc-sounds", "open-sharc-toolchain", "open-helixlt-sim", "open-helixlt-firmware"];
+const PAGE = ["open-sharc-sounds", "open-sharc-toolchain", "open-helix-sim", "open-helixlt-firmware"];
 // TRLC-LINKS: REQ-SND-767
 function namesWhatIsMissing(beside: string[], args: string[], says: RegExp): void {
   const { status, stderr } = start(beside, ...args);

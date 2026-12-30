@@ -10,7 +10,7 @@ license = "GPL-3.0-or-later"
 version = "0.1.0"
 
 [dependencies]
-usbip = { path = "../../open-helixlt-sim/crates/usbip" }
+usbip = { path = "../../open-helix-sim/crates/usbip" }
 
 
 # Lints for every member crate (`[lints] workspace = true` in its Cargo.toml). Enforced by CI's

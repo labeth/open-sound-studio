@@ -9,7 +9,7 @@ when the length is a multiple of the packet size). See `docs/editor-protocol.md`
 
     cargo run --release -- --usbip 127.0.0.1:3240 --listen 127.0.0.1:8765
 
-Separate Cargo workspace: it depends on `open-helixlt-sim/crates/usbip` (MIT) by path, so the
+Separate Cargo workspace: it depends on `open-helix-sim/crates/usbip` (MIT) by path, so the
 simulator repository must be checked out next to this one. The simulator runs below real time;
 the studio uses a 60 s request timeout on this connection.
 
