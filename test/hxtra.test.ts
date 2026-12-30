@@ -110,7 +110,7 @@ test("decodes DSPX import IDs and passes clean 16-sample mono effect", async () 
   expect(rep.ok).toBe(true);
   expect(rep.issues).toEqual([]);
   expect(rep.warnings).toEqual([]);
-  expect(rep.estimatedBlock3Words).toBe(2_319);
+  expect(rep.estimatedBlock3Words).toBe(2_325);
   expect(rep.estimatedEntry2Bytes).toBeLessThanOrEqual(8_856);
   expect(rep.maxNamSlots).toBe(2);
   expect(rep.imports).toEqual(["__sharc_fdiv", "__sharc_restore_r0"]);

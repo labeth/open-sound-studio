@@ -18,8 +18,10 @@ export const HXTRA_MAX_DSP_COST = 7_500;
 export const HXTRA_DM_STATE_MAX = 760;
 /** Maximum per-instance external SDRAM state words for the mono FX host arena (0x60400 - 16). */
 export const HXTRA_SDRAM_STATE_MAX = 394_224;
-/** Fixed 48-bit PM instructions of the hxtra host shim and minimal runtime helpers. */
-export const HXTRA_SHIM_INSNS = 918;
+/** Fixed 48-bit PM instructions of the hxtra host shim and minimal runtime helpers (16-sample direct). */
+export const HXTRA_SHIM_INSNS = 923;
+/** Fixed 48-bit PM instructions of the hxtra host shim and minimal runtime helpers (32-sample buffered). */
+export const HXTRA_SHIM_INSNS_32 = 952;
 /** Fixed 32-bit DM words (.data + .bss + private stack) of the hxtra host shim. */
 export const HXTRA_SHIM_DM_WORDS = 404;
 /** Initialized 32-bit DM words of the hxtra host shim (remainder is zero-filled .bss). */
@@ -364,7 +366,8 @@ export function checkHxtra(
   }
 
   const libm = estimateLibmFootprint(imports);
-  const totalPmInsns = measured.code + HXTRA_SHIM_INSNS + libm.insns;
+  const shimInsns = blockSamples === 16 ? HXTRA_SHIM_INSNS : HXTRA_SHIM_INSNS_32;
+  const totalPmInsns = measured.code + shimInsns + libm.insns;
   const totalDmWords = measured.data + HXTRA_SHIM_DM_WORDS + libm.data;
   const modInitDm =
     m.images.length >= 1 && m.images[0].length >= 24
