@@ -11,6 +11,7 @@ import { InstallDialog, InUseDialog } from "./dialogs/install.tsx";
 import { KeysDialog, ReplaceKey } from "./dialogs/keys.tsx";
 import { NewDialog } from "./dialogs/new.tsx";
 import { ShareDialog } from "./dialogs/share.tsx";
+import { StompDialog } from "./dialogs/stomp.tsx";
 import { WorkDialog } from "./dialogs/work.tsx";
 import { Create } from "./pages/create/page.tsx";
 import { Library } from "./pages/library/page.tsx";
@@ -43,6 +44,7 @@ import { leave, stage } from "./state/practice.ts";
 import { openPreset } from "./state/presets.ts";
 import { sharing } from "./state/share.ts";
 import { keyboardOpen } from "./state/source.ts";
+import { tryingStomp } from "./state/stomp.ts";
 import { canRedo, canUndo, redo, undo } from "./state/undo.ts";
 import { items, type LinkKind, link } from "./state/unit.ts";
 import { FirstWords } from "./ui/firstwords.tsx";
@@ -187,6 +189,7 @@ function Windows() {
       <Questions />
       {sharing.value && <ShareDialog sound={sharing.value} />}
       {exportingHxtra.value && <HxtraDialog sound={exportingHxtra.value} />}
+      {tryingStomp.value && <StompDialog sound={tryingStomp.value} />}
       {coming.value && <ReplaceKey />}
     </>
   );

@@ -543,6 +543,16 @@
         "control": "Share New Drive / checkbox Include the source code",
         "open": ["Page / button More", "Menu / menuitem Share as a file"],
         "shows": ["The source code will be missing"]
+      },
+      {
+        "control": "Page / button Try on HX Stomp",
+        "open": ["Share New Drive / button Close"],
+        "do": "look"
+      },
+      {
+        "control": "Menu / menuitem Export for hxtra (.ohx)",
+        "open": ["Page / button More"],
+        "do": "look"
       }
     ],
     "changing": ["Press play to see the signal"]

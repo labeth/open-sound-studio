@@ -456,3 +456,85 @@ export function checkHxtra(
     reportText: `${lines.join("\n")}\n`,
   };
 }
+
+export interface StompFitAdvice {
+  fits: boolean;
+  changes: string[];
+  notes: string[];
+}
+
+/** Plain-language pre-build fit check and actionable changes for the one-click HX Stomp RAM run. */
+export function stompPrecheckAdvice(info: ModuleInfo): StompFitAdvice {
+  const changes: string[] = [];
+  const notes: string[] = [];
+  if (info.size === "unit") {
+    changes.push("Use a single-block sound instead of a whole-unit (two-DSP) sound; HX Stomp has one DSP.");
+  }
+  if (info.nIn === 2) {
+    notes.push("This sound has stereo inputs; HX Stomp runs it as a mono effect (stereo input summed to mono).");
+  } else if (info.nIn !== 1) {
+    changes.push(`Change the sound to 1 or 2 audio inputs (it currently has ${info.nIn}).`);
+  }
+  if (info.nOut !== 1 && info.nOut !== 2) {
+    changes.push(`Change the sound to 1 or 2 audio outputs (it currently has ${info.nOut}).`);
+  }
+  if (info.params.length === 0) {
+    changes.push("Add at least 1 control so the HX Stomp block has a knob.");
+  } else if (info.params.length > HXTRA_MAX_KNOBS) {
+    const extra = info.params.length - HXTRA_MAX_KNOBS;
+    changes.push(
+      `Remove ${extra} control${extra === 1 ? "" : "s"} (it has ${info.params.length}; HX Stomp maps at most ${HXTRA_MAX_KNOBS}).`,
+    );
+  }
+  if (info.params.some((p) => p.resource === "ir" || p.resource === "model")) {
+    changes.push("Remove the impulse response or amp model loader; HX Stomp RAM run cannot load external resources.");
+  }
+  return { fits: changes.length === 0, changes, notes };
+}
+
+/** Plain-language post-compile advice saying what to change when a built .ohx does not fit HX Stomp. */
+export function stompReportAdvice(rep: HxtraReport): StompFitAdvice {
+  if (rep.ok) {
+    return {
+      fits: true,
+      changes: [],
+      notes: rep.nIn === 2 ? ["Stereo input is summed to mono on the HX Stomp."] : [],
+    };
+  }
+  const changes: string[] = [];
+  if (rep.nParams === 0) {
+    changes.push("Add at least 1 control so the HX Stomp block has a knob.");
+  } else if (rep.nParams > HXTRA_MAX_KNOBS) {
+    changes.push(`Remove ${rep.nParams - HXTRA_MAX_KNOBS} control(s) to stay within 8 knobs.`);
+  }
+  if (rep.refusedImports.length > 0) {
+    changes.push(`Remove features that require unsupported runtime helpers (${rep.refusedImports.join(", ")}).`);
+  }
+  if (rep.stateInt > HXTRA_DM_STATE_MAX) {
+    changes.push(
+      `Reduce internal state memory from ${rep.stateInt} to at most ${HXTRA_DM_STATE_MAX} words (shorten small buffers or filter banks).`,
+    );
+  }
+  if (rep.stateExt > HXTRA_SDRAM_STATE_MAX) {
+    changes.push(
+      `Shorten delay lines so external memory drops from ${rep.stateExt} to at most ${HXTRA_SDRAM_STATE_MAX} words.`,
+    );
+  }
+  if (rep.dspCost > HXTRA_MAX_DSP_COST) {
+    changes.push(
+      `Simplify the DSP chain so CPU usage drops from ${(rep.dspCost / 100).toFixed(1)}% to at most ${HXTRA_MAX_DSP_COST / 100}%.`,
+    );
+  }
+  if (
+    rep.estimatedBlock3Words > HXTRA_SLOT_BUDGETS[2].words ||
+    rep.estimatedEntry2Bytes > HXTRA_SLOT_BUDGETS[2].e2Bytes
+  ) {
+    changes.push(
+      "Simplify the sound or use fewer heavy math functions (sin/cos/tan/pow) so its compiled code fits in HX Stomp memory.",
+    );
+  }
+  if (changes.length === 0) {
+    changes.push(...rep.issues);
+  }
+  return { fits: false, changes, notes: [] };
+}

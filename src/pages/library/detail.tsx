@@ -19,6 +19,7 @@ import { thereOf } from "../../state/placed.ts";
 import { besideOf, bring, needOf, presets } from "../../state/presets.ts";
 import { hearOrStop, put, settingsHere, setValue, valuesHere } from "../../state/selection.ts";
 import { sharing } from "../../state/share.ts";
+import { tryingStomp } from "../../state/stomp.ts";
 import { ClassMark, Icon } from "../../ui/icons.tsx";
 import { Marks } from "../../ui/marks.tsx";
 import { type Action, TextMenu } from "../../ui/menu.tsx";
@@ -147,6 +148,14 @@ function Actions({ s, busy }: { s: Sound; busy: boolean }) {
         {mine ? "Edit" : "Edit a copy"}
       </button>
       <IconButton icon="export" label="Share as a file" onClick={() => (sharing.value = s)} />
+      <button
+        class="btn"
+        title="Build and run this sound from RAM on an HX Stomp (writes nothing)"
+        disabled={busy}
+        onClick={() => (tryingStomp.value = s)}
+      >
+        Try on HX Stomp
+      </button>
       <button
         class="btn"
         title="Build 16-sample .ohx and check hxtra compatibility"

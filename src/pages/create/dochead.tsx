@@ -12,6 +12,7 @@ import { jobs } from "../../state/jobs.ts";
 import { sounds } from "../../state/library.ts";
 import { thereOf } from "../../state/placed.ts";
 import { sharing } from "../../state/share.ts";
+import { tryingStomp } from "../../state/stomp.ts";
 import { ClassMark, Icon } from "../../ui/icons.tsx";
 import { Marks } from "../../ui/marks.tsx";
 import { type Action, MoreMenu } from "../../ui/menu.tsx";
@@ -116,6 +117,14 @@ function UnitActions() {
         <button class="btn main" disabled={broken.value || !info.value} onClick={() => void addDoc()}>
           {there ? "Update on unit" : "Add to unit"}
         </button>
+        <button
+          class="btn"
+          title="Build and run this sound from RAM on an HX Stomp (writes nothing)"
+          disabled={broken.value || !info.value}
+          onClick={() => void tryOnStomp()}
+        >
+          Try on HX Stomp
+        </button>
         <DocMenu />
       </div>
     </>
@@ -148,6 +157,9 @@ async function share(): Promise<void> {
 }
 async function exportHxtra(): Promise<void> {
   exportingHxtra.value = await save();
+}
+async function tryOnStomp(): Promise<void> {
+  tryingStomp.value = await save();
 }
 const EXT = { c: "c", faust: "dsp" };
 // TRLC-LINKS: REQ-SND-726, REQ-SND-729
