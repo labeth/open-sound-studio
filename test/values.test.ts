@@ -322,10 +322,7 @@ describe("declarations", () => {
     "../src/templates/midi.c",
     "../../open-sharc-sounds/library/midi/guitar-to-midi.c",
     "../../open-sharc-sounds/library/keys/piano.c",
-  ])(
-    "no marker is left in %s",
-    noMarkerIsLeftInATemplateOrALibrarySoundInC,
-  );
+  ])("no marker is left in %s", noMarkerIsLeftInATemplateOrALibrarySoundInC);
   // TRLC-LINKS: REQ-SND-756
   function licenceAsksForTheSource(l: string, yes: boolean): void {
     expect(needsSource(l)).toBe(yes);

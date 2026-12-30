@@ -17,8 +17,7 @@ import { good } from "./helpers.ts";
 import { readWav, writeWav } from "./wav.ts";
 
 /** Where soundc finds it too (crates/soundc/src/native.rs). */
-const FAUST =
-  process.env.FAUST ?? join(import.meta.dirname, "../../open-sharc-toolchain/target/faust-sir/bin/faust");
+const FAUST = process.env.FAUST ?? join(import.meta.dirname, "../../open-sharc-toolchain/target/faust-sir/bin/faust");
 const RATE = 48000;
 const BLOCKS = 3000;
 /**

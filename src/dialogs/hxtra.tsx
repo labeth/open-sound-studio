@@ -40,7 +40,7 @@ export function HxtraDialog({ sound: s }: { sound: Sound }) {
       <button class="btn" disabled={!hasBuilder || !!job || !pre.ok} onClick={() => void runBuild()}>
         {built ? "Rebuild & check" : "Build & check (.ohx)"}
       </button>
-      <button class="btn main" disabled={!built || !built.report.ok || !!job} onClick={runSave}>
+      <button class="btn main" disabled={!built?.report.ok || !!job} onClick={runSave}>
         Save .ohx + report
       </button>
     </>
@@ -49,8 +49,8 @@ export function HxtraDialog({ sound: s }: { sound: Sound }) {
   return (
     <Dialog title={`Export ${s.info.title} for hxtra`} onClose={close} footer={footer} kind="wide">
       <p>
-        Builds a 16-sample <code>.ohx</code> sound module and checks its imports, knobs, memory and cycle budget
-        against hxtra&apos;s mono FX target.
+        Builds a 16-sample <code>.ohx</code> sound module and checks its imports, knobs, memory and cycle budget against
+        hxtra&apos;s mono FX target.
       </p>
       <Note tone="warn" title="Not tested on real hardware">
         This export path has been verified in simulation only. Start at a low output level before listening on speakers

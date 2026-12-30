@@ -9,19 +9,12 @@ const PLACES = ["src", "src-tauri/src", "docs"];
 // TRLC-LINKS: REQ-SND-741
 function texts(): string[] {
   const all = PLACES.flatMap((p) => readdirSync(p, { recursive: true, encoding: "utf8" }).map((f) => `${p}/${f}`));
-  return ["index.html", "DESIGN.md", "README.md", ...all].filter((f) =>
-    /\.(tsx?|html|svg|md|ya?ml|rs|json)$/.test(f),
-  );
+  return ["index.html", "DESIGN.md", "README.md", ...all].filter((f) => /\.(tsx?|html|svg|md|ya?ml|rs|json)$/.test(f));
 }
 // TRLC-LINKS: REQ-SND-741
 function isTheTrialUnitEverywhere(): void {
   const all = texts();
-  for (const f of [
-    "src/app.tsx",
-    "src/dialogs/help.tsx",
-    "src/pages/unit/connection.tsx",
-  ])
-    expect(all).toContain(f);
+  for (const f of ["src/app.tsx", "src/dialogs/help.tsx", "src/pages/unit/connection.tsx"]) expect(all).toContain(f);
   expect(all.filter((f) => OLD.test(readFileSync(f, "utf8")))).toEqual([]);
   expect(readFileSync("src/pages/unit/connection.tsx", "utf8")).toContain('name="Trial unit"');
 }
