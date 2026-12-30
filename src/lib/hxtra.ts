@@ -24,6 +24,8 @@ export const HXTRA_SHIM_INSNS = 923;
 export const HXTRA_SHIM_INSNS_32 = 952;
 /** Fixed 32-bit DM words (.data + .bss + private stack) of the hxtra host shim. */
 export const HXTRA_SHIM_DM_WORDS = 404;
+/** DM alignment headroom added by hxtra's Block 3 linker (even-alignment + section padding). */
+export const HXTRA_DM_ALIGN_WORDS = 3;
 /** Initialized 32-bit DM words of the hxtra host shim (remainder is zero-filled .bss). */
 export const HXTRA_SHIM_DM_INIT_WORDS = 23;
 /** Overhead bytes for Entry 2 LDR block headers and the primitive hook record. */
@@ -368,7 +370,7 @@ export function checkHxtra(
   const libm = estimateLibmFootprint(imports);
   const shimInsns = blockSamples === 16 ? HXTRA_SHIM_INSNS : HXTRA_SHIM_INSNS_32;
   const totalPmInsns = measured.code + shimInsns + libm.insns;
-  const totalDmWords = measured.data + HXTRA_SHIM_DM_WORDS + libm.data;
+  const totalDmWords = measured.data + HXTRA_SHIM_DM_WORDS + HXTRA_DM_ALIGN_WORDS + libm.data;
   const modInitDm =
     m.images.length >= 1 && m.images[0].length >= 24
       ? new DataView(m.images[0].buffer, m.images[0].byteOffset, m.images[0].byteLength).getUint32(20, true)
