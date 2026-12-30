@@ -26,7 +26,7 @@ import numpy as np
 from scipy.io import wavfile
 from scipy.signal import resample_poly, sosfiltfilt
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'library/midi/test'))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'open-sharc-sounds/library/midi/test'))
 import electric
 import pluck
 import recordings

@@ -16,7 +16,7 @@ import { BUILD_MS } from "./builder.ts";
 
 const TOOLS = ["SOUNDC", "DSP_RENDER", "ENGINE_LDR"].every((name) => process.env[name]) && hasEmcc();
 if (process.env.CI && !TOOLS) throw new Error("SOUNDC, DSP_RENDER, ENGINE_LDR and emcc are needed.");
-const ROOT = join(import.meta.dirname, "../..");
+const ROOT = join(import.meta.dirname, "../../open-sharc-sounds");
 const RATE = 48000;
 /** A pause, in which the unit loads the file and its filters come to rest, then a chord that decays. */
 const PAUSE = RATE / 5;
