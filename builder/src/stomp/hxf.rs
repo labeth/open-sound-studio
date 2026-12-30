@@ -257,7 +257,10 @@ pub fn parse_l6ia(data: &[u8]) -> Result<Vec<L6iaEntry>, String> {
         }
         let idx = be32(data, off);
         if &data[off + 4..off + 8] != b"\x03\x80\x00\x00" {
-            return Err(format!("Bad L6IA entry marker at {:#x} (entry {n}).", off + 4));
+            return Err(format!(
+                "Bad L6IA entry marker at {:#x} (entry {n}).",
+                off + 4
+            ));
         }
         let etype = be32(data, off + 8);
         let words = be32(data, off + 0x10);
@@ -288,14 +291,22 @@ pub fn parse_l6ia(data: &[u8]) -> Result<Vec<L6iaEntry>, String> {
     Ok(entries)
 }
 
-pub fn get_entry_raw<'a>(l6ia: &'a [u8], entries: &[L6iaEntry], idx: usize) -> Result<&'a [u8], String> {
+pub fn get_entry_raw<'a>(
+    l6ia: &'a [u8],
+    entries: &[L6iaEntry],
+    idx: usize,
+) -> Result<&'a [u8], String> {
     let e = entries
         .get(idx)
         .ok_or_else(|| format!("L6IA missing entry {idx}."))?;
     Ok(&l6ia[e.payload_off..e.payload_off + e.payload_len])
 }
 
-pub fn get_entry_swapped(l6ia: &[u8], entries: &[L6iaEntry], idx: usize) -> Result<Vec<u8>, String> {
+pub fn get_entry_swapped(
+    l6ia: &[u8],
+    entries: &[L6iaEntry],
+    idx: usize,
+) -> Result<Vec<u8>, String> {
     Ok(swap32(get_entry_raw(l6ia, entries, idx)?))
 }
 

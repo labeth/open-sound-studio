@@ -13,8 +13,8 @@ pub mod patch;
 pub mod ramplan;
 
 use hxf::{
-    get_entry_raw, get_entry_swapped, pack_hxf, parse_l6ia, rebuild_l6ia, swap32,
-    unpack_stock_hxf, verify_l6ia,
+    get_entry_raw, get_entry_swapped, pack_hxf, parse_l6ia, rebuild_l6ia, swap32, unpack_stock_hxf,
+    verify_l6ia,
 };
 use link::{link_studio_zero_slots, parse_ohx, validate_ohx};
 use patch::{patch_studio_entries, E3_SAFE_MAX};
@@ -328,13 +328,17 @@ mod tests {
             }
         }
         let our_rt = hxf::unpack_any_hxf(&our_hxf, None).expect("round-trip unpack our hxf");
-        assert_eq!(our_rt.l6ia, cli_unpacked.l6ia, "Round-trip L6IA differs from CLI!");
+        assert_eq!(
+            our_rt.l6ia, cli_unpacked.l6ia,
+            "Round-trip L6IA differs from CLI!"
+        );
 
         // Compare StockCache round-trip + build_ram_from_cache against CLI plan.json & region files
         let cache = StockCache::from_stock_hxf(&stock_hxf).expect("from_stock_hxf");
         let cache_bytes = cache.to_bytes();
         let restored = StockCache::from_bytes(&cache_bytes).expect("from_bytes");
-        let (rep, blob) = build_ram_from_cache(&restored, &ohx, &opts).expect("build_ram_from_cache");
+        let (rep, blob) =
+            build_ram_from_cache(&restored, &ohx, &opts).expect("build_ram_from_cache");
         assert!(rep.ok);
 
         let cli_meta: serde_json::Value = serde_json::from_slice(
@@ -353,7 +357,10 @@ mod tests {
             .expect("read cli region");
             let our_bytes = &blob[r.offset..r.offset + r.length];
             assert_eq!(our_bytes, cli_bytes.as_slice(), "Region {i} bytes differ!");
-            assert_eq!(plan.regions[i].bytes, cli_bytes, "Full-plan region {i} differs!");
+            assert_eq!(
+                plan.regions[i].bytes, cli_bytes,
+                "Full-plan region {i} differs!"
+            );
         }
         let cli_checks: Vec<[u32; 4]> =
             serde_json::from_value(cli_meta["checks"].clone()).expect("cli checks");

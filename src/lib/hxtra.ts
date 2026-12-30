@@ -19,9 +19,9 @@ export const HXTRA_DM_STATE_MAX = 760;
 /** Maximum per-instance external SDRAM state words for the mono FX host arena (0x60400 - 16). */
 export const HXTRA_SDRAM_STATE_MAX = 394_224;
 /** Fixed 48-bit PM instructions of the hxtra host shim and minimal runtime helpers (16-sample direct). */
-export const HXTRA_SHIM_INSNS = 923;
+export const HXTRA_SHIM_INSNS = 962;
 /** Fixed 48-bit PM instructions of the hxtra host shim and minimal runtime helpers (32-sample buffered). */
-export const HXTRA_SHIM_INSNS_32 = 952;
+export const HXTRA_SHIM_INSNS_32 = 991;
 /** Fixed 32-bit DM words (.data + .bss + private stack) of the hxtra host shim. */
 export const HXTRA_SHIM_DM_WORDS = 404;
 /** DM alignment headroom added by hxtra's Block 3 linker (even-alignment + section padding). */

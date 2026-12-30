@@ -177,6 +177,25 @@ int engine_report(uint32_t id, const uint32_t *payload, uint32_t n)
     return 1;
 }
 
+static void transport_advance(uint32_t nsamp)
+{
+    int32_t mbpm = (int32_t)(g_tp.bpm * 1000.0f + 0.5f);
+    uint32_t rem;
+    if (mbpm < 1000)
+        mbpm = 1000;
+    else if (mbpm > 1000000)
+        mbpm = 1000000;
+    g_tp.mbpm = (uint32_t)mbpm;
+    g_tp.inc = (float)mbpm * (1.0f / (float)TP_UNITS_PER_STEP);
+    rem = g_tp.rem + ((uint32_t)mbpm * nsamp);
+    if (rem >= TP_UNITS_PER_STEP) {
+        rem -= TP_UNITS_PER_STEP;
+        g_tp.step++;
+    }
+    g_tp.rem = rem;
+    g_tp.frac = (float)(int32_t)rem * (1.0f / (float)TP_UNITS_PER_STEP);
+}
+
 float transport_phase(float period_steps)
 {
     uint32_t s = g_tp.step;
@@ -386,6 +405,7 @@ void studio_dispatch(uint32_t *inst, const float *in16, float *out16, uint32_t *
         out_ptrs[0] = out_l;
         out_ptrs[1] = out_r;
         cls->process(state, in_ptrs, out_ptrs, 16u);
+        transport_advance(16u);
         write_guarded(out16, out_l, cls->n_out >= 2u ? out_r : (const float *)0);
     }
 #else
@@ -402,6 +422,7 @@ void studio_dispatch(uint32_t *inst, const float *in16, float *out16, uint32_t *
         out_ptrs[0] = out_l;
         out_ptrs[1] = out_r;
         cls->process(state, in_ptrs, out_ptrs, 32u);
+        transport_advance(32u);
         write_guarded(out16, out_l, cls->n_out >= 2u ? out_r : (const float *)0);
         inst[OFF_PHASE] = 0u;
     }

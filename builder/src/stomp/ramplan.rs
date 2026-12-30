@@ -42,7 +42,9 @@ const PART_START: [u32; 15] = [
     0x1209f7, 0x120a98, 0x1a14da, 0x222856,
 ];
 
-const PROLOGUE: [u8; 10] = [0x2d, 0xe9, 0xf0, 0x4f, 0x80, 0x4d, 0xd5, 0xf8, 0x48, 0x32];
+const PROLOGUE_LEN: usize = 10;
+/// CRC-32 of the expected 10-byte 3.80.0 eMMC block-I/O function prologue (checked by hash, no vendor bytes stored).
+const PROLOGUE_CRC32: u32 = 0x666d_b112;
 
 const RAMBOOT_HOOK_BIN: &[u8] = include_bytes!("assets/ramboot-hook.bin");
 
@@ -194,8 +196,9 @@ pub fn plan_ram_run(
     new_e0: &[u8],
     changed_entries: &[(usize, &[u8], &[u8])],
 ) -> Result<RamPlan, String> {
-    let app = app_of(stock_e0)
-        .ok_or_else(|| "Stock Entry 0 is not a recognized 3.80.0 HX Stomp application.".to_string())?;
+    let app = app_of(stock_e0).ok_or_else(|| {
+        "Stock Entry 0 is not a recognized 3.80.0 HX Stomp application.".to_string()
+    })?;
     let (stock_segs, _) = app_segments(stock_e0)?;
     let (mut segs, entry) = app_segments(new_e0)?;
     if stock_segs.last().map(|s| s.0) != segs.last().map(|s| s.0) {
@@ -211,7 +214,7 @@ pub fn plan_ram_run(
         ("read", app.read_fn, app.read_lit, H_READ),
         ("write", app.write_fn, app.write_lit, H_WRITE),
     ] {
-        if seg_read(&segs, fn_addr, PROLOGUE.len())? != PROLOGUE
+        if crc32(seg_read(&segs, fn_addr, PROLOGUE_LEN)?) != PROLOGUE_CRC32
             || le32(seg_read(&segs, lit_addr, 4)?, 0) != app.card
         {
             return Err(format!(
@@ -261,12 +264,7 @@ pub fn plan_ram_run(
         while ck < full {
             let c = (full - ck).min(2048);
             let slice = &a[ck * SECTOR..(ck + c) * SECTOR];
-            checks.push([
-                payload_sec + ck as u32,
-                c as u32,
-                crc32(slice),
-                idx as u32,
-            ]);
+            checks.push([payload_sec + ck as u32, c as u32, crc32(slice), idx as u32]);
             ck += c;
         }
     }

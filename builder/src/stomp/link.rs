@@ -37,7 +37,8 @@ const STUDIO_RT_C: &str = include_str!("assets/studio_rt.c");
 const SHARC_RT_MIN_S: &str = include_str!("assets/sharc_rt_min.s");
 const SHARC_FDIV_C: &str = include_str!("assets/sharc_fdiv.c");
 
-const IMPORTS_TXT: &str = include_str!("../../../../open-sharc-sounds/crates/soundpack/abi/imports.txt");
+const IMPORTS_TXT: &str =
+    include_str!("../../../../open-sharc-sounds/crates/soundpack/abi/imports.txt");
 
 fn import_names() -> &'static Vec<&'static str> {
     static NAMES: OnceLock<Vec<&'static str>> = OnceLock::new();
@@ -201,7 +202,9 @@ pub fn parse_ohx(raw: &[u8]) -> Result<OhxInfo, String> {
     hbuf.extend_from_slice(&raw[OHSX_HDR_SIZE..dir_end]);
     let calc_hcrc = crc32(&hbuf);
     if calc_hcrc != hcrc {
-        return Err(format!("OHSX header CRC mismatch ({calc_hcrc:#x} != {hcrc:#x})."));
+        return Err(format!(
+            "OHSX header CRC mismatch ({calc_hcrc:#x} != {hcrc:#x})."
+        ));
     }
 
     let mut chunks: HashMap<String, &[u8]> = HashMap::new();
@@ -406,7 +409,10 @@ pub fn validate_ohx(info: &OhxInfo, allow_stereo_fold: bool) -> Result<StudioSpe
     }
     if allow_stereo_fold {
         if m.n_in != 1 && m.n_in != 2 {
-            return Err(format!("Unsupported input count {} (expected 1 or 2).", m.n_in));
+            return Err(format!(
+                "Unsupported input count {} (expected 1 or 2).",
+                m.n_in
+            ));
         }
     } else if m.n_in != 1 {
         return Err(format!(
@@ -415,7 +421,10 @@ pub fn validate_ohx(info: &OhxInfo, allow_stereo_fold: bool) -> Result<StudioSpe
         ));
     }
     if m.n_out != 1 && m.n_out != 2 {
-        return Err(format!("Unsupported output count {} (expected 1 or 2).", m.n_out));
+        return Err(format!(
+            "Unsupported output count {} (expected 1 or 2).",
+            m.n_out
+        ));
     }
     let n_params = info.params.len();
     if n_params == 0 || n_params > MAX_KNOBS {
@@ -430,7 +439,10 @@ pub fn validate_ohx(info: &OhxInfo, allow_stereo_fold: bool) -> Result<StudioSpe
         .filter(|s| REFUSED_IMPORTS.contains(s))
         .collect();
     if !refused.is_empty() {
-        return Err(format!("Sound uses unsupported engine features: {}.", refused.join(", ")));
+        return Err(format!(
+            "Sound uses unsupported engine features: {}.",
+            refused.join(", ")
+        ));
     }
     let bad_rt: Vec<&str> = d
         .imports
@@ -484,7 +496,12 @@ pub fn validate_ohx(info: &OhxInfo, allow_stereo_fold: bool) -> Result<StudioSpe
         .get("name")
         .map(String::as_str)
         .filter(|s| !s.is_empty())
-        .or_else(|| info.ui.get("name").and_then(|v| v.as_str()).filter(|s| !s.is_empty()))
+        .or_else(|| {
+            info.ui
+                .get("name")
+                .and_then(|v| v.as_str())
+                .filter(|s| !s.is_empty())
+        })
         .unwrap_or("Studio FX");
     let display_name = {
         let c = ascii_clean(raw_name, 25);

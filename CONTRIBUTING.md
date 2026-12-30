@@ -10,6 +10,10 @@
 - Algorithms from papers and public descriptions are fine (cite them).
 - No vendor models, IRs, parameters, names or data; no third-party captures or IRs in
   the repository. Test content is generated or trained by us.
+- The optional HX Stomp RAM-run compatibility layer (`builder/src/stomp/`, `src/lib/ramrun.ts`,
+  adapted from GPL-3.0-or-later `hxtra`) stores only structural 3.80.0 offsets and checksums needed
+  to locate and patch the user's own `.hxf` locally in the browser; no vendor firmware bytes,
+  models, IRs, or model names are committed to the repository.
 - File formats of open projects (e.g. the NAM model JSON) are read for interoperability; cite
   the format's public documentation.
 

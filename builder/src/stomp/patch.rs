@@ -12,7 +12,8 @@ use std::collections::{BTreeMap, BTreeSet, HashMap};
 pub const MODEL_NAME: &str = "HD2_StudioEffectMono";
 pub const DEFAULT_PRESET_ID: u32 = 380;
 pub const DEFAULT_FOLDER: &str = "Studio";
-pub const HOST_MODEL: &str = "HD2_VolPanVolMono";
+/// CRC-32 of the stock Entry 3 mono volume/pan host model name (matched by hash; no vendor model names stored).
+const HOST_MODEL_CRC32: u32 = 0xeaa1_7dde;
 
 pub const E0_MAX: usize = 0x8000 * 512; // 16 MiB
 pub const E2_MAX: usize = 0x8_0000; // 512 KiB
@@ -52,18 +53,19 @@ fn fx_category_name(cat: u32) -> Option<&'static str> {
     })
 }
 
-fn fx_clone_name(cat: u32) -> Option<&'static str> {
+/// CRC-32 of the stock Entry 3 template model name for each HX Stomp FX category (matched by hash).
+fn fx_clone_crc32(cat: u32) -> Option<u32> {
     Some(match cat {
-        2 => "HD2_DistMinotaurMono",
-        3 => "HD2_CompressorAutoSwellMono",
-        4 => "HD2_EQSimple3BandMono",
-        5 => "HD2_ChorusMono",
-        6 => "HD2_DelaySimpleDelayMono",
-        7 => "HD2_ReverbGanymedeMono",
-        8 => "HD2_PitchSimplePitchMono",
-        9 => "HD2_FilterMutantFilterMono",
-        10 => "HD2_WahChromeMono",
-        16 => "HD2_VolPanGainMono",
+        2 => 0xc373_8187,
+        3 => 0xc599_63c0,
+        4 => 0xb90d_2060,
+        5 => 0xc42a_363e,
+        6 => 0x5ca4_0584,
+        7 => 0x8492_f7bc,
+        8 => 0x553d_53e1,
+        9 => 0x7d59_4a5d,
+        10 => 0x58d2_8fe8,
+        16 => 0x4aee_7fa6,
         _ => return None,
     })
 }
@@ -241,7 +243,11 @@ pub fn studio_params(info: &OhxInfo) -> Vec<StudioParam> {
             .and_then(|v| v.as_array())
             .map(|arr| {
                 arr.iter()
-                    .map(|x| x.as_str().map(str::to_string).unwrap_or_else(|| x.to_string()))
+                    .map(|x| {
+                        x.as_str()
+                            .map(str::to_string)
+                            .unwrap_or_else(|| x.to_string())
+                    })
                     .collect()
             })
             .unwrap_or_default();
@@ -255,7 +261,8 @@ pub fn studio_params(info: &OhxInfo) -> Vec<StudioParam> {
                             .map(str::to_string)
                             .unwrap_or_else(|| pair[0].to_string());
                         if let Some(num) = pair[1].as_f64() {
-                            choice_map.insert(num.round_ties_even() as i64, ascii_clean(&c_lbl, 16));
+                            choice_map
+                                .insert(num.round_ties_even() as i64, ascii_clean(&c_lbl, 16));
                         }
                     }
                 }
@@ -388,7 +395,6 @@ struct E3Model {
     words: [u32; 14],
     model_id: u32,
     name: String,
-    display_name: String,
     meta_category: Option<String>,
     params: Vec<E3Param>,
     blob_index: u32,
@@ -415,7 +421,9 @@ fn parse_entry3_full(e3: &[u8]) -> Result<E3Info, String> {
     for i in 0..nstr {
         let roff = le32(e3, str_off + 8 + 12 * i) as usize;
         let ln = le32(e3, str_off + 8 + 12 * i + 8) as usize;
-        strings.push(latin1_decode(&e3[sdata_base + roff..sdata_base + roff + ln]));
+        strings.push(latin1_decode(
+            &e3[sdata_base + roff..sdata_base + roff + ln],
+        ));
     }
     let mut models = Vec::with_capacity(mcnt);
     for i in 0..mcnt {
@@ -424,19 +432,14 @@ fn parse_entry3_full(e3: &[u8]) -> Result<E3Info, String> {
         for (j, slot) in m.iter_mut().enumerate() {
             *slot = le32(e3, off + j * 4);
         }
-        let mut display_name = String::new();
         let mut meta_category = None;
         for k in 0..m[0] as usize {
             let mo = m[1] as usize + k * 12;
             let ks = le32(e3, mo) as usize;
             let kt = le32(e3, mo + 4);
             let kv = le32(e3, mo + 8) as usize;
-            if kt == 7 && kv < strings.len() {
-                if strings[ks] == "displayName" {
-                    display_name = strings[kv].clone();
-                } else if strings[ks] == "category" {
-                    meta_category = Some(strings[kv].clone());
-                }
+            if kt == 7 && kv < strings.len() && strings[ks] == "category" {
+                meta_category = Some(strings[kv].clone());
             }
         }
         let mut params = Vec::with_capacity(m[7] as usize);
@@ -450,7 +453,6 @@ fn parse_entry3_full(e3: &[u8]) -> Result<E3Info, String> {
             words: m,
             model_id: m[3],
             name: strings[m[2] as usize].clone(),
-            display_name,
             meta_category,
             params,
             blob_index: m[13],
@@ -459,12 +461,15 @@ fn parse_entry3_full(e3: &[u8]) -> Result<E3Info, String> {
     Ok(E3Info { models })
 }
 
-fn find_model<'a>(info: &'a E3Info, query: &str) -> Result<&'a E3Model, String> {
-    let ql = query.to_lowercase();
+fn find_model_by_crc32<'a>(
+    info: &'a E3Info,
+    target_crc: u32,
+    label: &str,
+) -> Result<&'a E3Model, String> {
     info.models
         .iter()
-        .find(|m| m.name.to_lowercase() == ql || m.display_name.to_lowercase() == ql)
-        .ok_or_else(|| format!("Model {query:?} not found in Entry 3."))
+        .find(|m| crc32(m.name.as_bytes()) == target_crc)
+        .ok_or_else(|| format!("Expected {label} template model not found in Entry 3."))
 }
 
 fn add_model_entry3(
@@ -698,7 +703,9 @@ fn add_model_entry3(
                     let pad = align_up(tail_blobs.len(), 4) - tail_blobs.len();
                     tail_blobs.resize(tail_blobs.len() + pad, 0);
                 }
-                for w in [pm_cnt, pm_off, p_name_idx, p_type, p_slot, p_min, p_max, p_def] {
+                for w in [
+                    pm_cnt, pm_off, p_name_idx, p_type, p_slot, p_min, p_max, p_def,
+                ] {
                     resolved_p.extend_from_slice(&w.to_le_bytes());
                 }
             }
@@ -853,14 +860,20 @@ fn sharc_blob0_check(b0: &[u32], max_words: usize) -> Result<(), String> {
     for i in 0..ncomp {
         let h = rel(ctab) + 7 * i;
         if 20 * (w[h + 2] as usize) + (w[h + 3] as usize) > size {
-            return Err(format!("Blob 0 composite {:#x} members past end.", 0x600000 + i));
+            return Err(format!(
+                "Blob 0 composite {:#x} members past end.",
+                0x600000 + i
+            ));
         }
         w[h + 3] += base;
         let mtab = w[h + 3];
         let mcnt = w[h + 2] as usize;
         check_members(&mut w, mtab, mcnt, "composite")?;
         if 4 * (w[h + 4] as usize) + (w[h + 5] as usize) > size {
-            return Err(format!("Blob 0 composite {:#x} ports past end.", 0x600000 + i));
+            return Err(format!(
+                "Blob 0 composite {:#x} ports past end.",
+                0x600000 + i
+            ));
         }
         w[h + 5] += base;
     }
@@ -934,7 +947,9 @@ fn fx_host_member(
     let base = ct + 7 * ((comp_id - 0x600000) as usize);
     let n_mem = b0[base + 2];
     if n_mem != 3 {
-        return Err(format!("Composite {comp_id:#x} has {n_mem} members; expected 3."));
+        return Err(format!(
+            "Composite {comp_id:#x} has {n_mem} members; expected 3."
+        ));
     }
     let r = (b0[base + 3] as usize) + 20;
     let width = b0[r + 7];
@@ -966,9 +981,30 @@ fn nam_host_blob(comp_id: u32, params: &[StudioParam]) -> Vec<u32> {
 
     let mut pm: Vec<u32> = Vec::with_capacity(end as usize);
     pm.extend_from_slice(&[
-        a_off, 0, c_off, 0, c_off, 0, d_off, 0, e_off, 0, end, 0, //
-        5 * n, 2 * n, 3 * n, 3 * n, n, n, //
-        2 * n, 0, n, n, n, 0,
+        a_off,
+        0,
+        c_off,
+        0,
+        c_off,
+        0,
+        d_off,
+        0,
+        e_off,
+        0,
+        end,
+        0, //
+        5 * n,
+        2 * n,
+        3 * n,
+        3 * n,
+        n,
+        n, //
+        2 * n,
+        0,
+        n,
+        n,
+        n,
+        0,
     ]);
     for (k, p) in params.iter().enumerate() {
         pm.extend_from_slice(&[data_off, 0, k as u32, p.op, 1, 2, 0, 0, 1, 0]);
@@ -1001,7 +1037,18 @@ fn nam_host_blob(comp_id: u32, params: &[StudioParam]) -> Vec<u32> {
 
     let mut b: Vec<u32> = Vec::with_capacity(sub as usize);
     b.extend_from_slice(&[
-        3, 2, tree, 1, ini, 3 * n, pmo, pm.len() as u32, sub, 0, pin, 2 * n,
+        3,
+        2,
+        tree,
+        1,
+        ini,
+        3 * n,
+        pmo,
+        pm.len() as u32,
+        sub,
+        0,
+        pin,
+        2 * n,
     ]);
     b.extend_from_slice(&[1, 0, 1, 2]);
     for p in params.iter().chain(params.iter()) {
@@ -1061,7 +1108,14 @@ fn add_model_entry4(
         .collect();
 
     let (mut b0_words, new_comp_id) = clone_composite_in_blob0(b0_orig, src_comp_id)?;
-    fx_host_member(&mut b0_words, new_comp_id, prim_id, dm_words, pm_words, sdram_words)?;
+    fx_host_member(
+        &mut b0_words,
+        new_comp_id,
+        prim_id,
+        dm_words,
+        pm_words,
+        sdram_words,
+    )?;
     sharc_blob0_check(&b0_words, SHARC_BLOB0_MAX_WORDS)?;
     let new_blob = nam_host_blob(new_comp_id, params);
     added_blobs.push(new_blob);
@@ -1145,7 +1199,13 @@ struct E0Device {
 fn e0_device(seg6_dst: u32) -> Result<E0Device, String> {
     match seg6_dst {
         0x28d8_fa80 => Ok(E0Device {
-            tab1_base_ptrs: [0x28e0_1c08, 0x28e0_1c6c, 0x28e0_1c88, 0x28e0_1d2c, 0x28e0_1e80],
+            tab1_base_ptrs: [
+                0x28e0_1c08,
+                0x28e0_1c6c,
+                0x28e0_1c88,
+                0x28e0_1d2c,
+                0x28e0_1e80,
+            ],
             tab1_end_ptr: 0x28e0_1c70,
             tab1_cnt_m1_insns: [0x28e0_1c52, 0x28e0_1ca2, 0x28e0_1d78, 0x28e0_1e02],
             tab1_cnt_insn: 0x28e0_1c74,
@@ -1158,7 +1218,13 @@ fn e0_device(seg6_dst: u32) -> Result<E0Device, String> {
             subcat_names: 0x28e3_e2b8,
         }),
         0x28d9_2230 => Ok(E0Device {
-            tab1_base_ptrs: [0x28e0_7d28, 0x28e0_7d8c, 0x28e0_7da8, 0x28e0_7e4c, 0x28e0_7fa0],
+            tab1_base_ptrs: [
+                0x28e0_7d28,
+                0x28e0_7d8c,
+                0x28e0_7da8,
+                0x28e0_7e4c,
+                0x28e0_7fa0,
+            ],
             tab1_end_ptr: 0x28e0_7d90,
             tab1_cnt_m1_insns: [0x28e0_7d72, 0x28e0_7dc2, 0x28e0_7e98, 0x28e0_7f22],
             tab1_cnt_insn: 0x28e0_7d94,
@@ -1250,9 +1316,13 @@ fn e0_vaddr_to_foff(segs: &[E0Seg], va: u32, len: usize) -> Result<usize, String
 }
 
 fn fx_source_check(e0: &[u8], src: &E3Model, category: u32) -> Result<(), String> {
-    let want = fx_category_name(category).ok_or_else(|| format!("Invalid FX category {category}."))?;
+    let want =
+        fx_category_name(category).ok_or_else(|| format!("Invalid FX category {category}."))?;
     if src.meta_category.as_deref() != Some(want) {
-        return Err(format!("Source model {} is not in category {want}.", src.name));
+        return Err(format!(
+            "Source model {} is not in category {want}.",
+            src.name
+        ));
     }
     let segs = parse_e0_segments(e0)?;
     let a = e0_device(segs[6].dst)?;
@@ -1384,7 +1454,8 @@ fn add_model_entry0(
             break;
         }
     }
-    let mut src_row = src_row.ok_or_else(|| "Source model not found in Entry 0 Table 2.".to_string())?;
+    let mut src_row =
+        src_row.ok_or_else(|| "Source model not found in Entry 0 Table 2.".to_string())?;
     let mut sname_bytes = latin1_encode(short_name);
     sname_bytes.truncate(16);
     sname_bytes.resize(16, 0);
@@ -1443,8 +1514,8 @@ fn add_model_entry0(
             }
         }
     }
-    let btype_folder =
-        btype_folder.ok_or_else(|| "Source model not found in target browser category.".to_string())?;
+    let btype_folder = btype_folder
+        .ok_or_else(|| "Source model not found in target browser category.".to_string())?;
     let (cat, fname) = folder;
     let nsub = vu32(&e0, a.subcat_cnt + 4 * cat)?;
     let mut fbytes = latin1_encode(fname);
@@ -1571,29 +1642,54 @@ fn scan_e2_hooked(e2_raw: &[u8]) -> BTreeSet<u32> {
     hooked
 }
 
+const SHARC_HEAP6_BASE: u32 = 0x0030_d100;
+const SHARC_HEAP6_END: u32 = 0x0032_4497;
+const BLOB0_STOCK_CRC32: u32 = 0xf49e_d5fc;
+const BLOB0_EXPANDED_CRC32: u32 = 0xd86e_63e8;
+const HEAP6_STOCK_CRC32: u32 = 0xba66_2816;
+const HEAP6_MID_CRC32: u32 = 0x8895_9780;
+const HEAP6_EXPANDED_CRC32: u32 = 0x9d15_9c12;
+
+fn crc32_words(words: &[u32]) -> u32 {
+    let mut buf = Vec::with_capacity(words.len() * 4);
+    for &w in words {
+        buf.extend_from_slice(&w.to_le_bytes());
+    }
+    crc32(&buf)
+}
+
+/// Patch the 32-bit immediate field of a 48-bit SHARC immediate-load instruction stored across two
+/// consecutive 32-bit words (ADSP-2146x Programming Reference), preserving the existing opcode bits.
+fn patch_sharc_imm32(hi_word: &mut u32, lo_word: &mut u32, imm: u32) {
+    *hi_word = (*hi_word & 0xFFFF_0000) | (imm >> 16);
+    *lo_word = ((imm & 0xFFFF) << 16) | (*lo_word & 0x0000_FFFF);
+}
+
 fn expand_sharc_blob0_buffer(e2_raw: &[u8]) -> Result<Vec<u8>, String> {
     let mut w = u32_vec_from_le(e2_raw);
     if w.len() <= 41976 {
         return Err("Entry 2 too short for Blob 0 buffer expansion.".into());
     }
-    let pair = (w[37192], w[37193]);
-    if pair != (0x0f00_0007, 0x7aac_1901) && pair != (0x0f00_0008, 0xee00_1901) {
+    let pair_crc = crc32_words(&[w[37192], w[37193]]);
+    if pair_crc != BLOB0_STOCK_CRC32 && pair_crc != BLOB0_EXPANDED_CRC32 {
         return Err("Unexpected Entry 2 Blob 0 buffer size words.".into());
     }
-    w[37192] = 0x0f00_0008;
-    w[37193] = 0xee00_1901;
+    let (mut hi, mut lo) = (w[37192], w[37193]);
+    patch_sharc_imm32(&mut hi, &mut lo, SHARC_BLOB0_MAX_WORDS as u32);
+    w[37192] = hi;
+    w[37193] = lo;
 
-    let tup = (w[41966], w[41971], w[41975], w[41976]);
-    if tup != (0x0029_3eac, 0x002a_b243, 0x0f04_0029, 0x3eac_727e)
-        && tup != (0x0029_3eac, 0x002c_3397, 0x0f04_002a, 0xc000_727e)
-        && tup != (0x0030_d100, 0x0032_4497, 0x0f04_0030, 0xd100_727e)
+    let tup_crc = crc32_words(&[w[41966], w[41971], w[41975], w[41976]]);
+    if tup_crc != HEAP6_STOCK_CRC32 && tup_crc != HEAP6_MID_CRC32 && tup_crc != HEAP6_EXPANDED_CRC32
     {
         return Err("Unexpected Entry 2 Heap 6 words.".into());
     }
-    w[41966] = 0x0030_d100;
-    w[41971] = 0x0032_4497;
-    w[41975] = 0x0f04_0030;
-    w[41976] = 0xd100_727e;
+    w[41966] = SHARC_HEAP6_BASE;
+    w[41971] = SHARC_HEAP6_END;
+    let (mut hhi, mut hlo) = (w[41975], w[41976]);
+    patch_sharc_imm32(&mut hhi, &mut hlo, SHARC_HEAP6_BASE);
+    w[41975] = hhi;
+    w[41976] = hlo;
     Ok(le_bytes_from_u32(&w))
 }
 
@@ -1671,9 +1767,9 @@ pub fn patch_studio_entries(
 
     let params = studio_params(info);
     let cat = spec.hx_cat;
-    let clone_name = fx_clone_name(cat).ok_or_else(|| format!("Unsupported FX category {cat}."))?;
-    let src = find_model(&e3_info, clone_name)?;
-    let hm = find_model(&e3_info, HOST_MODEL)?;
+    let clone_crc = fx_clone_crc32(cat).ok_or_else(|| format!("Unsupported FX category {cat}."))?;
+    let src = find_model_by_crc32(&e3_info, clone_crc, "category")?;
+    let hm = find_model_by_crc32(&e3_info, HOST_MODEL_CRC32, "host")?;
     fx_source_check(stock_e0, src, cat)?;
 
     let (new_e4, blob, _comp) = add_model_entry4(
@@ -1716,7 +1812,9 @@ pub fn patch_studio_entries(
 
     let hooked = scan_e2_hooked(stock_e2_raw);
     if hooked.contains(&PRIM_ADDR) {
-        return Err(format!("Primitive {PRIM_ID:#06x} is already hooked in Entry 2."));
+        return Err(format!(
+            "Primitive {PRIM_ID:#06x} is already hooked in Entry 2."
+        ));
     }
     let e2_exp = expand_sharc_blob0_buffer(stock_e2_raw)?;
     let ldr_words = build_ldr_blocks(linked, pm_base)?;
