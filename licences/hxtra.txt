@@ -1,0 +1,6 @@
+hxtra — HX Stomp RAM runner (firmware-ramboot.dfu, ramboot-hook.bin), WebUSB runner
+(ramrun.js -> src/lib/ramrun.ts), and 3.80.0 patching/RAM-run layout (builder/src/stomp/)
+
+Copyright (C) 2026 Derek Bui
+Source: https://github.com/wisemandenny/hxtra (version 1.2.1)
+Licence: GNU General Public License, version 3 or later (GPL-3.0-or-later)

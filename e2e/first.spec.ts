@@ -42,7 +42,17 @@ async function theWholeStory({ page }: Args): Promise<void> {
 }
 test("About tells the dangers and has the licences as files", theWholeStory);
 /** What is in the page beside the packages of licences.json. */
-const MORE = ["Open Sans Semibold", "libsharc-rt", "Rust's standard library", "musl, the C library", "libc++ of LLVM"];
+const MORE = [
+  "Open Sans Semibold",
+  "libsharc-rt",
+  "hxtra",
+  "flate2",
+  "zlib-rs",
+  "crc32fast",
+  "Rust's standard library",
+  "musl, the C library",
+  "libc++ of LLVM",
+];
 // TRLC-LINKS: REQ-SND-1003
 async function everyPartHasItsText({ page }: Args): Promise<void> {
   const text = await (await page.request.get("./THIRD-PARTY.txt")).text();
@@ -53,6 +63,7 @@ async function everyPartHasItsText({ page }: Args): Promise<void> {
     "The Archivo Project Authors",
     "Google Corporation",
     "Marijn Haverbeke",
+    "Derek Bui",
   ])
     expect(text).toContain(words);
 }

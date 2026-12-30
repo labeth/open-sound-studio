@@ -16,6 +16,11 @@
       "name": "Faust compiler 2.79.3 and its libraries",
       "licence": "LGPL-2.1-or-later",
       "source": "./faust/SOURCE.txt"
+    },
+    {
+      "name": "hxtra 1.2.1 (HX Stomp RAM runner, WebUSB runner, and 3.80.0 patching layout; Copyright (C) 2026 Derek Bui)",
+      "licence": "GPL-3.0-or-later",
+      "source": "https://github.com/wisemandenny/hxtra"
     }
   ],
   "data": [

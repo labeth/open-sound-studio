@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, describe, expect, test } from "vitest";
-import { npmPackages, textsOf, written } from "../tools/notices.mjs";
+import { inOurs, npmPackages, textsOf, written } from "../tools/notices.mjs";
 
 const work = mkdtempSync(join(tmpdir(), "notices-"));
 // TRLC-LINKS: REQ-SND-1003
@@ -65,4 +65,13 @@ describe("the licence texts", () => {
       expect(textsOf(p, []).texts.join("\n"), p.name).toMatch(/copyright.+\d{4}|copyright.+\w/i);
   }
   test("are there for every npm package in the page", areThereForEveryNpmPackage);
+  test("include hxtra with its copyright and GPL notice", () => {
+    const text = written(inOurs([]));
+    expect(text).toContain(
+      "hxtra (HX Stomp RAM runner, WebUSB runner, and 3.80.0 patching layout) 1.2.1: GPL-3.0-or-later",
+    );
+    expect(text).toContain("Copyright (C) 2026 Derek Bui");
+    expect(text).toContain("https://github.com/wisemandenny/hxtra");
+    expect(text).toContain("GNU GENERAL PUBLIC LICENSE");
+  });
 });

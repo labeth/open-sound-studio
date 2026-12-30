@@ -79,6 +79,7 @@ function linked({ deps }) {
 // TRLC-LINKS: REQ-SND-1003
 function crates(folder, target) {
   const args = ["metadata", "--format-version", "1", "--filter-platform", target];
+  if (process.env.CARGO_NET_OFFLINE === "true") args.push("--offline");
   const { packages, resolve } = JSON.parse(run("cargo", args, join(root, folder)));
   const nodes = new Map(resolve.nodes.map((n) => [n.id, linked(n)]));
   const inside = new Set([resolve.root]);
@@ -119,7 +120,7 @@ function vite() {
 }
 /** The parts of our own repositories that are under another licence than the GPL, or hold something of others. */
 // TRLC-LINKS: REQ-SND-1003
-function inOurs(ours) {
+export function inOurs(ours) {
   const parts = [];
   const rt = ours.find((p) => p.name === "libsharc-rt");
   if (rt)
@@ -139,6 +140,12 @@ function inOurs(ours) {
         read(letters.folder, "fonts/LICENSE-Apache-2.0"),
       ],
     });
+  parts.push({
+    name: "hxtra (HX Stomp RAM runner, WebUSB runner, and 3.80.0 patching layout)",
+    version: "1.2.1",
+    licence: "GPL-3.0-or-later",
+    texts: [read(root, "licences/hxtra.txt"), read(root, "LICENSE")],
+  });
   return parts;
 }
 /** Of Rust's standard library: the notice that comes with the compiler, without its tags. */
@@ -160,10 +167,52 @@ function rustLibrary() {
     texts: [text],
   };
 }
+/** Extract previously generated Emscripten/musl/LLVM sections when em-config is not installed (reusing prebuilt WASM). */
+function emscriptenFromExisting(file) {
+  if (!existsSync(file)) return null;
+  const raw = read(file);
+  const sep = `\n${LINE}\n`;
+  const blocks = raw.split(sep);
+  const wanted = [
+    "Emscripten's runtime (in what Emscripten builds)",
+    "musl, the C library (in what Emscripten builds)",
+    "compiler-rt of LLVM (in what Emscripten builds)",
+    "libc++ of LLVM (in what Emscripten builds)",
+    "libc++abi of LLVM (in what Emscripten builds)",
+    "libunwind of LLVM (in what Emscripten builds)",
+    "libc of LLVM (in what Emscripten builds)",
+  ];
+  const found = [];
+  for (let i = 1; i + 1 < blocks.length; i += 2) {
+    const headerLines = blocks[i].trim().split("\n");
+    const body = blocks[i + 1].trim();
+    for (const hl of headerLines) {
+      for (const name of wanted) {
+        if (hl.startsWith(`${name} `)) {
+          const rest = hl.slice(name.length + 1);
+          const colon = rest.indexOf(": ");
+          const version = colon >= 0 ? rest.slice(0, colon) : "4.0.23";
+          const licence = colon >= 0 ? rest.slice(colon + 2) : "MIT";
+          found.push({ name, version, licence, texts: [body] });
+        }
+      }
+    }
+  }
+  return found.length === wanted.length ? found : null;
+}
 /** What Emscripten links into the Faust compiler: its own runtime, the C library and those of LLVM. */
 // TRLC-LINKS: REQ-SND-1003
 function emscripten() {
-  const home = run("em-config", ["EMSCRIPTEN_ROOT"]).trim();
+  let home;
+  try {
+    home = run("em-config", ["EMSCRIPTEN_ROOT"]).trim();
+  } catch (err) {
+    if (err?.code === "ENOENT") {
+      const cached = emscriptenFromExisting(process.env.EMSCRIPTEN_NOTICES ?? join(root, "public/THIRD-PARTY.txt"));
+      if (cached) return cached;
+    }
+    throw err;
+  }
   const version = JSON.parse(read(home, "emscripten-version.txt"));
   const lib = join(home, "system/lib");
   const llvm = "Apache-2.0 WITH LLVM-exception";
