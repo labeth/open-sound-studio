@@ -59,9 +59,20 @@ make no network requests outside their own origin and loopback.
 `node tools/native-check.mjs APP` starts the app on Linux, adds a sound to the trial unit, plays it into
 a silent local audio server, and verifies that nothing reaches an external address.
 
-## Export for hxtra
+## Try on HX Stomp (RAM run) and Export for hxtra
 
-Sound Studio can compile a 16-sample `.ohx` module (`--block 16`) and check its DSPX import whitelist,
-knob count, memory and cycle budget for `hxtra` ("Export for hxtra" on the Library and Create pages),
-writing the `.ohx` file and a plain-text compatibility report. This export path has been verified in
-simulation only and is **untested on real hardware**.
+Sound Studio includes a one-click **"Try on HX Stomp"** button on the Create and Library pages:
+
+- Runs completely in the browser (no server, no terminal, no compiler install, no NAM slot or preset
+  number to choose).
+- Takes your own stock `HX_Stomp_v3.80.0_0x103966115.hxf` once (kept locally in your browser's
+  IndexedDB; never uploaded). No Line 6 firmware is included in this repository.
+- Checks before building whether the sound fits HX Stomp and explains what to change if not.
+- Builds the 16-sample module and patches Entries 0, 2, 3, and 4 inside WebAssembly, producing the
+  same RAM-run SDRAM regions and eMMC CRC checks as the command-line `hxtra` bridge, then starts a
+  **RAM run** over WebUSB (writes nothing to eMMC; power-cycle to return to stock; installing is not
+  offered).
+
+For offline/command-line use, Sound Studio also keeps **"Export for hxtra"** to save a 16-sample
+`.ohx` module and its plain-text compatibility report. Both paths have been verified in simulation only
+and are **untested on real hardware**.

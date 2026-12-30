@@ -70,6 +70,7 @@ open-helixlt-sim (same project), not copied.
 | Rust's standard library | 1.94.0 | MIT OR Apache-2.0 | https://github.com/rust-lang/rust | the WebAssembly files and programs made with Rust |
 | Open Sans | 1.10 | Apache-2.0 | https://www.opensans.com/ | drawn into the picture of the unit's screen (open-helixlt-firmware, `host/crates/ohfw-gfx/fonts`) |
 | `libsharc-rt` | that of the compiler | MIT | https://github.com/labeth/open-sharc-toolchain | the unit files of the sounds |
+| `hxtra` (RAM runner `ramrun.js`, `firmware-ramboot.dfu`, `ramboot-hook.bin`, and HX Stomp 3.80.0 patching/RAM-run layout) | 1.2.1 | GPL-3.0-or-later | https://github.com/wisemandenny/hxtra (Copyright (C) 2026 Derek Bui) | `src/lib/ramrun.ts`, `public/stomp/firmware-ramboot.dfu`, `builder/src/stomp/` (no Line 6 firmware is included; users supply their own) |
 
 ### Development only (npm)
 
