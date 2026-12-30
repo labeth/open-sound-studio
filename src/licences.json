@@ -18,7 +18,7 @@
       "source": "./faust/SOURCE.txt"
     },
     {
-      "name": "hxtra 1.2.1 (HX Stomp RAM runner, WebUSB runner, and 3.80.0 patching layout; Copyright (C) 2026 Derek Bui)",
+      "name": "hxtra 1.2.1 by Denny Wiseman (built on hx-stomp-nam-lite by Derek Bui; Copyright (C) 2026 Derek Bui)",
       "licence": "GPL-3.0-or-later",
       "source": "https://github.com/wisemandenny/hxtra"
     }

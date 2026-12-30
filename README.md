@@ -18,6 +18,18 @@ as a native app. Split out of `open-sharc-sounds` with its history so Sound Stud
 devices while sharing the sound library, module format, `soundc` compiler and `soundconv` converter from
 the sibling checkout `../open-sharc-sounds`.
 
+## Credits for HX Stomp support
+
+Thank you to **Denny Wiseman** ([github.com/wisemandenny](https://github.com/wisemandenny)), who makes
+and maintains [hxtra](https://github.com/wisemandenny/hxtra), and to **Derek Bui**
+([github.com/nocaseguy](https://github.com/nocaseguy)), who created `hx-stomp-nam-lite`, on which
+`hxtra` is built (`Copyright (C) 2026 Derek Bui`, GPL-3.0-or-later). Sound Studio's "Try on HX Stomp"
+RAM-run path builds directly on their open-source work (the RAM runner, WebUSB transport, and 3.80.0
+layout).
+
+Denny Wiseman, Derek Bui, and the `hxtra` contributors have no affiliation with this project and did
+not test or approve it.
+
 Licence: GPL-3.0-or-later for every file of our own. Third-party code and fonts keep their licences
 (`docs/third-party.md`, `src/licences.json`).
 
@@ -30,7 +42,7 @@ Expected sibling checkouts in the parent directory (`..`):
 
 - `open-sharc-sounds` (sound library, `soundc`, `soundconv`, `soundpack`, shared protocol fixtures)
 - `open-sharc-toolchain` (Faust compiler for WebAssembly and SHARC toolchain)
-- `open-helixlt-sim` (simulator and USB/IP bridge dependency)
+- `open-helix-sim` (simulator and USB/IP bridge dependency)
 - `open-helixlt-firmware` (simulated unit app and screen renderer)
 - `open-helixlt-sdk` (for the native app)
 
@@ -75,4 +87,5 @@ Sound Studio includes a one-click **"Try on HX Stomp"** button on the Create and
 
 For offline/command-line use, Sound Studio also keeps **"Export for hxtra"** to save a 16-sample
 `.ohx` module and its plain-text compatibility report. Both paths have been verified in simulation only
-and are **untested on real hardware**.
+and are **untested on real hardware**. Volunteer hardware testing steps and safety precautions are in
+[docs/testers.md](docs/testers.md).

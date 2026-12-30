@@ -10,7 +10,7 @@ build of open-sharc-toolchain (`tools/faust-sir/build-wasm.sh`). `tools/copy-fau
 the whole build, with `COPYING.txt` and `SOURCE.txt`, which says where its exact source is.
 The About page of the studio shows this list (`src/licences.json`); a test compares both with
 `package-lock.json` and the `Cargo.lock` files of `open-sound-studio`. `bridge` depends by path on
-`usbip` of the sibling repository `open-helixlt-sim` (same project), not copied.
+`usbip` of the sibling repository `open-helix-sim` (same project), not copied.
 
 ### In the page (npm)
 
@@ -50,7 +50,7 @@ The About page of the studio shows this list (`src/licences.json`); a test compa
 | Rust's standard library | 1.94.0 | MIT OR Apache-2.0 | https://github.com/rust-lang/rust | the WebAssembly files and programs made with Rust |
 | Open Sans | 1.10 | Apache-2.0 | https://www.opensans.com/ | drawn into the picture of the unit's screen (open-helixlt-firmware, `host/crates/ohfw-gfx/fonts`) |
 | `libsharc-rt` | that of the compiler | MIT | https://github.com/labeth/open-sharc-toolchain | the unit files of the sounds |
-| `hxtra` (RAM runner `ramrun.js`, `firmware-ramboot.dfu`, `ramboot-hook.bin`, and HX Stomp 3.80.0 patching/RAM-run layout) | 1.2.1 | GPL-3.0-or-later | https://github.com/wisemandenny/hxtra (Copyright (C) 2026 Derek Bui) | `src/lib/ramrun.ts`, `public/stomp/firmware-ramboot.dfu`, `builder/src/stomp/` (no Line 6 firmware is included; users supply their own) |
+| `hxtra` (RAM runner `ramrun.js`, `firmware-ramboot.dfu`, `ramboot-hook.bin`, and HX Stomp 3.80.0 patching/RAM-run layout) | 1.2.1 | GPL-3.0-or-later | https://github.com/wisemandenny/hxtra (Denny Wiseman; built on `hx-stomp-nam-lite` by Derek Bui, https://github.com/nocaseguy; Copyright (C) 2026 Derek Bui) | `src/lib/ramrun.ts`, `public/stomp/firmware-ramboot.dfu`, `builder/src/stomp/` (no Line 6 firmware is included; users supply their own; hxtra's authors are not affiliated with this project and did not test or approve it) |
 
 ### Development only (npm)
 
