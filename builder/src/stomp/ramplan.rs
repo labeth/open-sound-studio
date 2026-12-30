@@ -88,58 +88,69 @@ fn app_of(e0: &[u8]) -> Option<AppInfo> {
 
 type AppSegs = Vec<(u32, Vec<u8>)>;
 
-fn app_segments(e0: &[u8]) -> Result<(AppSegs, u32), String> {
+fn check_app_crc(e0: &[u8], size: usize) -> Result<(), String> {
+    if size > APP_MAX || size > e0.len() {
+        return Err(format!("Entry 0: size {size:#x} exceeds {APP_MAX:#x}."));
+    }
+    let crc = le32(e0, 8);
+    if crc == 0 || crc32(&e0[0x34..size]) != crc {
+        return Err("Entry 0: CRC does not match its header.".into());
+    }
+    Ok(())
+}
+
+fn validate_app_header(e0: &[u8]) -> Result<(usize, u32), String> {
     if e0.len() < 0x34 {
         return Err("Entry 0 is too short.".into());
     }
     let magic = le32(e0, 0);
-    let size = le32(e0, 4) as usize;
-    let crc = le32(e0, 8);
     let kind = le32(e0, 12);
-    let nseg = le32(e0, 16) as usize;
-    let entry = le32(e0, 20);
-    let flags = le32(e0, 32);
     if magic != APP_MAGIC || kind != 2 {
         return Err(format!("Entry 0: bad magic {magic:#x} / kind {kind}."));
     }
-    if size > APP_MAX || size > e0.len() {
-        return Err(format!("Entry 0: size {size:#x} exceeds {APP_MAX:#x}."));
-    }
-    if crc == 0 || crc32(&e0[0x34..size]) != crc {
-        return Err("Entry 0: CRC does not match its header.".into());
-    }
-    if flags & 1 != 0 {
+    check_app_crc(e0, le32(e0, 4) as usize)?;
+    if le32(e0, 32) & 1 != 0 {
         return Err("Entry 0: flags bit 0 set.".into());
     }
+    Ok((le32(e0, 16) as usize, le32(e0, 20)))
+}
+
+fn parse_one_app_segment(e0: &[u8], off: usize) -> Result<((u32, Vec<u8>), usize), String> {
+    if off + 12 > e0.len() {
+        return Err("Entry 0: truncated segment header.".into());
+    }
+    let n = le32(e0, off) as usize;
+    let addr = le32(e0, off + 4);
+    let body_start = off + 12;
+    let body_end = body_start + n;
+    if body_end > e0.len() {
+        return Err("Entry 0: truncated segment body.".into());
+    }
+    let ok = ALLOWED
+        .iter()
+        .any(|&(lo, hi)| lo <= addr && addr.saturating_add(n as u32) <= hi);
+    if !ok {
+        return Err(format!(
+            "Entry 0: segment {addr:#x}+{n:#x} outside bootloader ranges."
+        ));
+    }
+    Ok(((addr, e0[body_start..body_end].to_vec()), body_end))
+}
+
+fn app_segments(e0: &[u8]) -> Result<(AppSegs, u32), String> {
+    let (nseg, entry) = validate_app_header(e0)?;
     let mut segs = Vec::with_capacity(nseg);
     let mut off = 0x34usize;
     for _ in 0..nseg {
-        if off + 12 > e0.len() {
-            return Err("Entry 0: truncated segment header.".into());
-        }
-        let n = le32(e0, off) as usize;
-        let addr = le32(e0, off + 4);
-        let body_start = off + 12;
-        let body_end = body_start + n;
-        if body_end > e0.len() {
-            return Err("Entry 0: truncated segment body.".into());
-        }
-        let ok = ALLOWED
-            .iter()
-            .any(|&(lo, hi)| lo <= addr && addr.saturating_add(n as u32) <= hi);
-        if !ok {
-            return Err(format!(
-                "Entry 0: segment {addr:#x}+{n:#x} outside bootloader ranges."
-            ));
-        }
-        segs.push((addr, e0[body_start..body_end].to_vec()));
-        off = body_end;
+        let (seg, next_off) = parse_one_app_segment(e0, off)?;
+        segs.push(seg);
+        off = next_off;
     }
     let entry_even = entry & !1;
-    if !segs
+    let has_entry = segs
         .iter()
-        .any(|(a, b)| *a <= entry_even && entry_even < a.saturating_add(b.len() as u32))
-    {
+        .any(|(a, b)| *a <= entry_even && entry_even < a.saturating_add(b.len() as u32));
+    if !has_entry {
         return Err(format!("Entry 0: entry point {entry:#x} is in no segment."));
     }
     Ok((segs, entry))
@@ -189,112 +200,120 @@ pub struct RamPlan {
     pub summary: RamSummary,
 }
 
-/// Build the exact RAM-run plan (`writes = "ram"`, `pool_sectors = 4096`) from stock and patched
-/// Entries `{0, 2, 3, 4}` (all in little-endian swapped form).
-pub fn plan_ram_run(
-    stock_e0: &[u8],
-    new_e0: &[u8],
-    changed_entries: &[(usize, &[u8], &[u8])],
-) -> Result<RamPlan, String> {
-    let app = app_of(stock_e0).ok_or_else(|| {
-        "Stock Entry 0 is not a recognized 3.80.0 HX Stomp application.".to_string()
-    })?;
-    let (stock_segs, _) = app_segments(stock_e0)?;
-    let (mut segs, entry) = app_segments(new_e0)?;
-    if stock_segs.last().map(|s| s.0) != segs.last().map(|s| s.0) {
-        return Err("Patched Entry 0 does not match the stock application base.".into());
-    }
-
-    let mut hook = RAMBOOT_HOOK_BIN.to_vec();
-    if hook.len() < 0x30 || le32(&hook, 0) != HOOK_MAGIC || le32(&hook, 4) != 1 {
-        return Err("Embedded ramboot-hook.bin is not a version 1 hook.".into());
-    }
-
+fn patch_emmc_hooks(segs: &mut [(u32, Vec<u8>)], app: &AppInfo, hook: &[u8]) -> Result<(), String> {
     for (name, fn_addr, lit_addr, h_off) in [
         ("read", app.read_fn, app.read_lit, H_READ),
         ("write", app.write_fn, app.write_lit, H_WRITE),
     ] {
-        if crc32(seg_read(&segs, fn_addr, PROLOGUE_LEN)?) != PROLOGUE_CRC32
-            || le32(seg_read(&segs, lit_addr, 4)?, 0) != app.card
-        {
+        let bad_pro = crc32(seg_read(segs, fn_addr, PROLOGUE_LEN)?) != PROLOGUE_CRC32;
+        let bad_lit = le32(seg_read(segs, lit_addr, 4)?, 0) != app.card;
+        if bad_pro || bad_lit {
             return Err(format!(
                 "Application {name}_blocks at {fn_addr:#x} does not match expected 3.80.0 bytes."
             ));
         }
-        let target = le32(&hook, h_off);
+        let target = le32(hook, h_off);
         let mut jump = [0u8; 8];
         jump[..4].copy_from_slice(&[0xdf, 0xf8, 0x00, 0xf0]);
         jump[4..8].copy_from_slice(&target.to_le_bytes());
-        seg_patch(&mut segs, fn_addr, &jump)?;
+        seg_patch(segs, fn_addr, &jump)?;
     }
+    Ok(())
+}
 
-    // Build sector overlay and stock eMMC CRC checks for every changed entry (2, 3, 4).
-    let mut sectors: Vec<(u32, [u8; SECTOR])> = Vec::new();
-    let mut checks: Vec<[u32; 4]> = Vec::new();
-    for &(idx, a, b) in changed_entries {
-        if a == b {
-            continue;
-        }
-        if idx == 1 || idx >= PART_START.len() {
-            return Err(format!("Unsupported changed entry {idx} for RAM run."));
-        }
-        let payload_sec = PART_START[idx] + 1;
-        if idx + 1 < PART_START.len() {
-            let room = ((PART_START[idx + 1] - payload_sec) as usize) * SECTOR;
-            if b.len() > room {
-                return Err(format!(
-                    "Entry {idx}: {:#x} bytes exceeds partition size {room:#x}.",
-                    b.len()
-                ));
-            }
-        }
-        let mut k = 0usize;
-        while k < b.len() {
-            let mut sb = [0u8; SECTOR];
-            let take = (b.len() - k).min(SECTOR);
-            sb[..take].copy_from_slice(&b[k..k + take]);
-            let differs = k + SECTOR > a.len() || a[k..k + SECTOR] != sb;
-            if differs {
-                sectors.push((payload_sec + (k / SECTOR) as u32, sb));
-            }
-            k += SECTOR;
-        }
-        let full = a.len() / SECTOR;
-        let mut ck = 0usize;
-        while ck < full {
-            let c = (full - ck).min(2048);
-            let slice = &a[ck * SECTOR..(ck + c) * SECTOR];
-            checks.push([payload_sec + ck as u32, c as u32, crc32(slice), idx as u32]);
-            ck += c;
+struct OverlayAcc {
+    sectors: Vec<(u32, [u8; SECTOR])>,
+    checks: Vec<[u32; 4]>,
+}
+
+fn diff_one_entry(acc: &mut OverlayAcc, change: (usize, &[u8], &[u8])) -> Result<(), String> {
+    let (idx, a, b) = change;
+    if a == b {
+        return Ok(());
+    }
+    if idx == 1 || idx >= PART_START.len() {
+        return Err(format!("Unsupported changed entry {idx} for RAM run."));
+    }
+    let payload_sec = PART_START[idx] + 1;
+    if idx + 1 < PART_START.len() {
+        let room = ((PART_START[idx + 1] - payload_sec) as usize) * SECTOR;
+        if b.len() > room {
+            return Err(format!(
+                "Entry {idx}: {:#x} bytes exceeds partition size {room:#x}.",
+                b.len()
+            ));
         }
     }
+    collect_diff_sectors(payload_sec, (a, b), &mut acc.sectors);
+    collect_emmc_checks((idx, payload_sec), a, &mut acc.checks);
+    Ok(())
+}
 
+fn collect_diff_sectors(
+    payload_sec: u32,
+    pair: (&[u8], &[u8]),
+    out: &mut Vec<(u32, [u8; SECTOR])>,
+) {
+    let (a, b) = pair;
+    let mut k = 0usize;
+    while k < b.len() {
+        let mut sb = [0u8; SECTOR];
+        let take = (b.len() - k).min(SECTOR);
+        sb[..take].copy_from_slice(&b[k..k + take]);
+        if k + SECTOR > a.len() || a[k..k + SECTOR] != sb {
+            out.push((payload_sec + (k / SECTOR) as u32, sb));
+        }
+        k += SECTOR;
+    }
+}
+
+fn collect_emmc_checks(loc: (usize, u32), a: &[u8], out: &mut Vec<[u32; 4]>) {
+    let (idx, payload_sec) = loc;
+    let full = a.len() / SECTOR;
+    let mut ck = 0usize;
+    while ck < full {
+        let c = (full - ck).min(2048);
+        let slice = &a[ck * SECTOR..(ck + c) * SECTOR];
+        out.push([payload_sec + ck as u32, c as u32, crc32(slice), idx as u32]);
+        ck += c;
+    }
+}
+
+fn coalesce_sector_runs(sectors: &mut [(u32, [u8; SECTOR])]) -> Vec<(u32, Vec<u8>)> {
     sectors.sort_by_key(|(s, _)| *s);
     let mut runs: Vec<(u32, Vec<u8>)> = Vec::new();
-    for (s, d) in &sectors {
-        if let Some(last) = runs.last_mut() {
-            if last.0 + (last.1.len() / SECTOR) as u32 == *s {
-                last.1.extend_from_slice(d);
-                continue;
-            }
+    for (s, d) in sectors.iter() {
+        let contiguous = runs
+            .last()
+            .is_some_and(|last| last.0 + (last.1.len() / SECTOR) as u32 == *s);
+        if contiguous {
+            runs.last_mut().unwrap().1.extend_from_slice(d);
+        } else {
+            runs.push((*s, d.to_vec()));
         }
-        runs.push((*s, d.to_vec()));
     }
+    runs
+}
 
+fn build_hook_region(
+    mut hook: Vec<u8>,
+    app: &AppInfo,
+    runs: &[(u32, Vec<u8>)],
+) -> Result<Vec<u8>, String> {
     let pool_sectors: u32 = 4096;
     let table = RB_HOOK_BASE + (((hook.len() as u32) + 15) & !15);
     let data = (table + 4 + 12 * (runs.len() as u32) + 15) & !15;
     let mut blob = Vec::new();
     blob.extend_from_slice(&(runs.len() as u32).to_le_bytes());
     let mut at = data;
-    for (s, d) in &runs {
+    for (s, d) in runs {
         blob.extend_from_slice(&s.to_le_bytes());
         blob.extend_from_slice(&((d.len() / SECTOR) as u32).to_le_bytes());
         blob.extend_from_slice(&at.to_le_bytes());
         at += d.len() as u32;
     }
     blob.resize((data - table) as usize, 0);
-    for (_, d) in &runs {
+    for (_, d) in runs {
         blob.extend_from_slice(d);
     }
     let pslots = (at + 15) & !15;
@@ -315,54 +334,111 @@ pub fn plan_ram_run(
     put_le32(&mut hook, H_PDATA, pdata);
     put_le32(&mut hook, H_PSECT, pool_sectors);
 
-    let mut hook_region = hook;
-    hook_region.resize((table - RB_HOOK_BASE) as usize, 0);
-    hook_region.extend_from_slice(&blob);
-    hook_region.resize((pdata - RB_HOOK_BASE) as usize, 0);
+    hook.resize((table - RB_HOOK_BASE) as usize, 0);
+    hook.extend_from_slice(&blob);
+    hook.resize((pdata - RB_HOOK_BASE) as usize, 0);
+    Ok(hook)
+}
 
-    let mut regions = Vec::new();
-    let mut copies: Vec<(u32, u32, u32)> = Vec::new();
-    let mut stage = RB_STAGE_BASE;
-    for (a, mut b) in segs {
-        let pad = (4 - (b.len() % 4)) % 4;
-        b.resize(b.len() + pad, 0);
-        if a >= 0x2800_0000 {
-            if a < RB_FREE_END && a.saturating_add(b.len() as u32) > RB_HOOK_BASE {
-                return Err(format!(
-                    "Application segment {a:#x}+{:#x} overlaps RAM-run SDRAM.",
-                    b.len()
-                ));
-            }
-            regions.push(RamRegion {
-                addr: a,
-                label: format!("segment {a:#010x}"),
-                bytes: b,
-            });
-        } else {
-            let blen = b.len() as u32;
-            regions.push(RamRegion {
-                addr: stage,
-                label: format!("segment {a:#010x} (staged)"),
-                bytes: b,
-            });
-            copies.push((a, stage, blen));
-            stage = (stage + blen + 15) & !15;
+fn place_one_segment(
+    seg: (u32, Vec<u8>),
+    regions: &mut Vec<RamRegion>,
+    staging: &mut (Vec<(u32, u32, u32)>, u32),
+) -> Result<(), String> {
+    let (a, mut b) = seg;
+    let pad = (4 - (b.len() % 4)) % 4;
+    b.resize(b.len() + pad, 0);
+    if a >= 0x2800_0000 {
+        if a < RB_FREE_END && a.saturating_add(b.len() as u32) > RB_HOOK_BASE {
+            return Err(format!(
+                "Application segment {a:#x}+{:#x} overlaps RAM-run SDRAM.",
+                b.len()
+            ));
         }
+        regions.push(RamRegion {
+            addr: a,
+            label: format!("segment {a:#010x}"),
+            bytes: b,
+        });
+        return Ok(());
     }
-    if stage > RB_DESC || copies.len() > MAX_COPIES {
-        return Err("SRAM segments do not fit the staging area.".into());
-    }
-    let param = le32(new_e0, 0x18);
+    let blen = b.len() as u32;
+    let stage = staging.1;
+    regions.push(RamRegion {
+        addr: stage,
+        label: format!("segment {a:#010x} (staged)"),
+        bytes: b,
+    });
+    staging.0.push((a, stage, blen));
+    staging.1 = (stage + blen + 15) & !15;
+    Ok(())
+}
+
+fn encode_boot_desc(entry: u32, param: u32, copies: &[(u32, u32, u32)]) -> Vec<u8> {
     let mut desc = Vec::with_capacity(16 + 12 * copies.len());
     for w in [DESC_MAGIC, entry, copies.len() as u32, param] {
         desc.extend_from_slice(&w.to_le_bytes());
     }
-    for (dst, src, len) in copies {
+    for &(dst, src, len) in copies {
         desc.extend_from_slice(&dst.to_le_bytes());
         desc.extend_from_slice(&src.to_le_bytes());
         desc.extend_from_slice(&len.to_le_bytes());
     }
+    desc
+}
 
+fn stage_app_segments(
+    segs: AppSegs,
+    entry: u32,
+    param: u32,
+) -> Result<(Vec<RamRegion>, Vec<u8>), String> {
+    let mut regions = Vec::new();
+    let mut staging = (Vec::new(), RB_STAGE_BASE);
+    for seg in segs {
+        place_one_segment(seg, &mut regions, &mut staging)?;
+    }
+    if staging.1 > RB_DESC || staging.0.len() > MAX_COPIES {
+        return Err("SRAM segments do not fit the staging area.".into());
+    }
+    Ok((regions, encode_boot_desc(entry, param, &staging.0)))
+}
+
+fn load_hook_binary() -> Result<Vec<u8>, String> {
+    let hook = RAMBOOT_HOOK_BIN.to_vec();
+    if hook.len() < 0x30 || le32(&hook, 0) != HOOK_MAGIC || le32(&hook, 4) != 1 {
+        return Err("Embedded ramboot-hook.bin is not a version 1 hook.".into());
+    }
+    Ok(hook)
+}
+
+/// Build the exact RAM-run plan (`writes = "ram"`, `pool_sectors = 4096`) from stock and patched
+/// Entries `{0, 2, 3, 4}` (all in little-endian swapped form).
+pub fn plan_ram_run(
+    stock_e0: &[u8],
+    new_e0: &[u8],
+    changed_entries: &[(usize, &[u8], &[u8])],
+) -> Result<RamPlan, String> {
+    let app = app_of(stock_e0).ok_or_else(|| {
+        "Stock Entry 0 is not a recognized 3.80.0 HX Stomp application.".to_string()
+    })?;
+    let (stock_segs, _) = app_segments(stock_e0)?;
+    let (mut segs, entry) = app_segments(new_e0)?;
+    if stock_segs.last().map(|s| s.0) != segs.last().map(|s| s.0) {
+        return Err("Patched Entry 0 does not match the stock application base.".into());
+    }
+    let hook = load_hook_binary()?;
+    patch_emmc_hooks(&mut segs, &app, &hook)?;
+
+    let mut acc = OverlayAcc {
+        sectors: Vec::new(),
+        checks: Vec::new(),
+    };
+    for &ch in changed_entries {
+        diff_one_entry(&mut acc, ch)?;
+    }
+    let runs = coalesce_sector_runs(&mut acc.sectors);
+    let hook_region = build_hook_region(hook, &app, &runs)?;
+    let (mut regions, desc) = stage_app_segments(segs, entry, le32(new_e0, 0x18))?;
     regions.push(RamRegion {
         addr: RB_HOOK_BASE,
         label: "hook, overlay table and sectors".into(),
@@ -377,11 +453,11 @@ pub fn plan_ram_run(
     let total_bytes = regions.iter().map(|r| r.bytes.len()).sum();
     Ok(RamPlan {
         regions,
-        checks,
+        checks: acc.checks,
         summary: RamSummary {
             unit: app.unit.into(),
             entry,
-            overlay_sectors: sectors.len(),
+            overlay_sectors: acc.sectors.len(),
             runs: runs.len(),
             total_bytes,
             writes: "ram",

@@ -6,6 +6,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, expect, test, vi } from "vitest";
+import { Dialog } from "../src/dialogs/dialog.tsx";
 import { StompDialogView, type StompDialogViewProps, stompCategoryLabel } from "../src/dialogs/stomp.tsx";
 import { Writer } from "../src/lib/bytes.ts";
 import type { ModuleInfo } from "../src/lib/faustui.ts";
@@ -154,14 +155,10 @@ test("stompReportAdvice translates compiled budget failures into plain changes",
       null,
     ),
   );
-  const rep = checkHxtra(mod);
-  const adv = stompReportAdvice(rep);
+  const adv = stompReportAdvice(checkHxtra(mod));
   expect(adv.fits).toBe(false);
-  expect(adv.changes.some((c) => c.includes("_acc_add"))).toBe(true);
-  expect(adv.changes.some((c) => c.includes("internal state memory"))).toBe(true);
-  expect(adv.changes.some((c) => c.includes("Shorten delay lines"))).toBe(true);
-  expect(adv.changes.some((c) => c.includes("CPU usage"))).toBe(true);
-  expect(adv.changes.some((c) => c.includes("compiled code fits"))).toBe(true);
+  const expected = ["_acc_add", "internal state memory", "Shorten delay lines", "CPU usage", "compiled code fits"];
+  expect(expected.every((needle) => adv.changes.some((c) => c.includes(needle)))).toBe(true);
 });
 
 test("WebUSB runRam completes all 3 stages against named StompUsbStandIn", async () => {
@@ -198,14 +195,24 @@ test("WebUSB runRam completes all 3 stages against named StompUsbStandIn", async
     servicePauseMs: 0,
   });
 
-  expect(stages).toEqual(["reboot", "dfu", "loader", "emmc", "upload", "start"]);
-  expect(standIn.phase).toBe("running");
-  expect(standIn.goTriggered).toBe(true);
-  expect(standIn.emmcChecksVerified).toBe(1);
+  expect({
+    stages,
+    phase: standIn.phase,
+    goTriggered: standIn.goTriggered,
+    emmcChecksVerified: standIn.emmcChecksVerified,
+    dfuOk: standIn.dfuImage.length === loader.length,
+    crcA: crc32(standIn.sdramWrites.get(0x2900_0000)!),
+  }).toEqual({
+    stages: ["reboot", "dfu", "loader", "emmc", "upload", "start"],
+    phase: "running",
+    goTriggered: true,
+    emmcChecksVerified: 1,
+    dfuOk: true,
+    crcA: crc32(regA),
+  });
   expect(standIn.dfuImage).toEqual(loader);
   expect(standIn.sdramWrites.get(0x2900_0000)).toEqual(regA);
   expect(standIn.sdramWrites.get(0x29ef_f000)).toEqual(regB);
-  expect(crc32(regA)).toBe(crc32(standIn.sdramWrites.get(0x2900_0000)!));
 });
 
 test("WebUSB runRam reports eMMC mismatch and DFU failure against StompUsbStandIn", async () => {
@@ -221,28 +228,12 @@ test("WebUSB runRam reports eMMC mismatch and DFU failure against StompUsbStandI
     corruptEmmc: true,
   });
   await expect(
-    runRam({
-      plan,
-      loader,
-      usb: badEmmc,
-      ask: async () => {},
-      sleep: async () => {},
-      drainMs: 0,
-      servicePauseMs: 0,
-    }),
+    runRam({ plan, loader, usb: badEmmc, ask: async () => {}, sleep: async () => {}, drainMs: 0, servicePauseMs: 0 }),
   ).rejects.toMatchObject({ code: "emmc" });
 
   const badDfu = new StompUsbStandIn({ initialPhase: "dfu", failDfu: true });
   await expect(
-    runRam({
-      plan,
-      loader,
-      usb: badDfu,
-      ask: async () => {},
-      sleep: async () => {},
-      drainMs: 0,
-      servicePauseMs: 0,
-    }),
+    runRam({ plan, loader, usb: badDfu, ask: async () => {}, sleep: async () => {}, drainMs: 0, servicePauseMs: 0 }),
   ).rejects.toBeInstanceOf(RamRunError);
 });
 
@@ -265,9 +256,32 @@ test("local firmware store persists stock cache and safety acknowledgment", asyn
   expect(hasAcceptedStompSafety()).toBe(true);
 });
 
+function isVNode(node: unknown): node is { type: unknown; props: Record<string, unknown> } {
+  if (!node || typeof node !== "object") return false;
+  return "type" in node && "props" in node;
+}
+
+function collectVNodeElement(
+  v: { type: unknown; props: Record<string, unknown> },
+  notes: string[],
+  texts: string[],
+): void {
+  if (v.type === Note && typeof v.props.title === "string") notes.push(v.props.title);
+  if (typeof v.type === "function" && v.type !== Note && v.type !== Dialog) {
+    collectVNodeNotesAndText((v.type as (p: Record<string, unknown>) => unknown)(v.props), notes, texts);
+    return;
+  }
+  collectVNodeNotesAndText(v.props.children, notes, texts);
+  if (v.props.footer) collectVNodeNotesAndText(v.props.footer, notes, texts);
+}
+
+function isTextLeaf(node: unknown): node is string | number {
+  return typeof node === "string" || typeof node === "number";
+}
+
 function collectVNodeNotesAndText(node: unknown, notes: string[], texts: string[]): void {
   if (node == null || typeof node === "boolean") return;
-  if (typeof node === "string" || typeof node === "number") {
+  if (isTextLeaf(node)) {
     texts.push(String(node));
     return;
   }
@@ -275,12 +289,7 @@ function collectVNodeNotesAndText(node: unknown, notes: string[], texts: string[
     for (const item of node) collectVNodeNotesAndText(item, notes, texts);
     return;
   }
-  if (typeof node === "object" && "type" in node && "props" in node) {
-    const v = node as { type: unknown; props: Record<string, unknown> };
-    if (v.type === Note && typeof v.props.title === "string") notes.push(v.props.title);
-    collectVNodeNotesAndText(v.props.children, notes, texts);
-    if (v.props.footer) collectVNodeNotesAndText(v.props.footer, notes, texts);
-  }
+  if (isVNode(node)) collectVNodeElement(node, notes, texts);
 }
 
 function renderStompView(over: Partial<StompDialogViewProps> = {}): { notes: string[]; text: string } {
@@ -325,35 +334,9 @@ function renderStompView(over: Partial<StompDialogViewProps> = {}): { notes: str
   return { notes, text: texts.join(" ") };
 }
 
-test("StompDialogView renders every status/warning/error notice and accurate HX Stomp category labels", () => {
-  expect(stompCategoryLabel("volume")).toBe("Volume/Pan");
-  expect(stompCategoryLabel("eq")).toBe("EQ");
-  expect(stompCategoryLabel("pitch")).toBe("Pitch/Synth");
-  expect(stompCategoryLabel("delay")).toBe("Delay");
-
-  // Missing builder + incompatible precheck
-  const bad = renderStompView({
-    hasBuilder: false,
-    pre: { fits: false, changes: ["Remove 1 control"], notes: [] },
-  });
-  expect(bad.notes).toContain("No unit builder in this page");
-  expect(bad.notes).toContain("Sound does not fit HX Stomp yet");
-
-  // Fitting stereo sound before stock selection, safety ack, and without WebUSB
-  const setup = renderStompView({
-    pre: { fits: true, changes: [], notes: ["Stereo input summed to mono."] },
-    hasUsb: false,
-    stock: null,
-    safetyDone: false,
-  });
-  expect(setup.notes).toContain("Mono conversion on HX Stomp");
-  expect(setup.notes).toContain("Step 1: Choose your stock HX Stomp 3.80.0 firmware (.hxf)");
-  expect(setup.notes).toContain("Read before your first HX Stomp run");
-  expect(setup.notes).toContain("WebUSB unavailable in this browser");
-
-  // Ready to run, sending, running (with Volume/Pan and EQ category labels), and error state
+function fakePrepared(category: string, displayName: string) {
   const plan: RamRunPlan = { regions: [], checks: [] };
-  const fakeReport = {
+  const report = {
     ok: true,
     issues: [],
     warnings: [],
@@ -375,79 +358,95 @@ test("StompDialogView renders every status/warning/error notice and accurate HX 
     unknownImportIds: [],
     reportText: "",
   };
+  return {
+    soundId: "s",
+    sourceKey: "k",
+    ohx: new Uint8Array(1),
+    report,
+    advice: { fits: true, changes: [], notes: [] },
+    stomp: { ok: true, category, displayName, totalBytes: 3_000_000, plan },
+    plan,
+    buildMs: 1200,
+  };
+}
+
+test("StompDialogView renders precheck, setup, and category labels", () => {
+  expect([
+    stompCategoryLabel("volume"),
+    stompCategoryLabel("eq"),
+    stompCategoryLabel("pitch"),
+    stompCategoryLabel("delay"),
+  ]).toEqual(["Volume/Pan", "EQ", "Pitch/Synth", "Delay"]);
+
+  const bad = renderStompView({
+    hasBuilder: false,
+    pre: { fits: false, changes: ["Remove 1 control"], notes: [] },
+  });
+  expect(bad.notes).toContain("No unit builder in this page");
+  expect(bad.notes).toContain("Sound does not fit HX Stomp yet");
+
+  const setup = renderStompView({
+    pre: { fits: true, changes: [], notes: ["Stereo input summed to mono."] },
+    hasUsb: false,
+    stock: null,
+    safetyDone: false,
+  });
+  for (const title of [
+    "Mono conversion on HX Stomp",
+    "Step 1: Choose your stock HX Stomp 3.80.0 firmware (.hxf)",
+    "Read before your first HX Stomp run",
+    "WebUSB unavailable in this browser",
+  ]) {
+    expect(setup.notes).toContain(title);
+  }
+});
+
+test("StompDialogView renders ready, sending, running, error, and hxtra credits", () => {
   const ready = renderStompView({
     stock: { md5: "x", unit: "HX Stomp", fileName: "stock.hxf", savedAt: 1, cache: new Uint8Array(1) },
     safetyDone: true,
-    prepared: {
-      soundId: "s",
-      sourceKey: "k",
-      ohx: new Uint8Array(1),
-      report: fakeReport,
-      advice: { fits: true, changes: [], notes: [] },
-      stomp: { ok: true, category: "volume", displayName: "Easy Gain", totalBytes: 3_000_000, plan },
-      plan,
-      buildMs: 1200,
-    },
+    prepared: fakePrepared("volume", "Easy Gain"),
   });
   expect(ready.notes).toContain("Ready for HX Stomp RAM run");
 
   const sending = renderStompView({ usbStage: "upload", usbFrac: 0.5 });
   expect(sending.notes).toContain("Sending to HX Stomp RAM");
 
-  const runningVol = renderStompView({
-    runDone: true,
-    prepared: {
-      soundId: "s",
-      sourceKey: "k",
-      ohx: new Uint8Array(1),
-      report: fakeReport,
-      advice: { fits: true, changes: [], notes: [] },
-      stomp: { ok: true, category: "volume", displayName: "Easy Gain", totalBytes: 3_000_000, plan },
-      plan,
-      buildMs: 1200,
-    },
-  });
+  const runningVol = renderStompView({ runDone: true, prepared: fakePrepared("volume", "Easy Gain") });
   expect(runningVol.notes).toContain("Running from HX Stomp RAM");
   expect(runningVol.text).toContain("Volume/Pan");
   expect(runningVol.text).toContain("Easy Gain");
 
-  const runningEq = renderStompView({
-    runDone: true,
-    prepared: {
-      soundId: "s",
-      sourceKey: "k",
-      ohx: new Uint8Array(1),
-      report: fakeReport,
-      advice: { fits: true, changes: [], notes: [] },
-      stomp: { ok: true, category: "eq", displayName: "Tone Tilt", totalBytes: 3_000_000, plan },
-      plan,
-      buildMs: 1200,
-    },
-  });
+  const runningEq = renderStompView({ runDone: true, prepared: fakePrepared("eq", "Tone Tilt") });
   expect(runningEq.text).toContain("EQ");
 
   const failed = renderStompView({ error: "USB cable unplugged." });
   expect(failed.notes).toContain("Could not run on HX Stomp");
-  expect(failed.text).toContain("USB cable unplugged.");
+  const wantStrings = [
+    "USB cable unplugged.",
+    "Denny Wiseman",
+    "Derek Bui",
+    "hx-stomp-nam-lite",
+    "Copyright (C) 2026 Derek Bui",
+    "did not test or approve",
+  ];
+  expect(wantStrings.every((w) => failed.text.includes(w))).toBe(true);
 });
 
-test("runtime error paths for WebUSB, loader fetch, worker failures, IndexedDB, and StompUsbStandIn", async () => {
+test("runtime error paths for WebUSB, loader fetch, IndexedDB, and StompUsbStandIn", async () => {
   const plan: RamRunPlan = { regions: [], checks: [] };
   const noopCb = { ask: async () => {}, unask: () => {}, stage: () => {}, progress: () => {}, log: () => {} };
 
-  // 1. Missing WebUSB
   vi.stubGlobal("navigator", {});
   await expect(executeStompRamRun(plan, noopCb)).rejects.toThrow(
     "This browser does not support WebUSB. Open Sound Studio in Chromium or Chrome to run on HX Stomp.",
   );
 
-  // 2. Loader .dfu fetch failure
   vi.stubGlobal("document", { baseURI: "http://127.0.0.1/" });
   vi.stubGlobal("navigator", { usb: new StompUsbStandIn() });
   vi.stubGlobal("fetch", async () => ({ ok: false, status: 404 }));
   await expect(executeStompRamRun(plan, noopCb)).rejects.toThrow("Could not load RAM runner image (404).");
 
-  // 3. StompUsbStandIn error paths
   const standIn = new StompUsbStandIn({ initialPhase: "loader" });
   await expect(standIn.requestDevice({ filters: [{ vendorId: 0x9999, productId: 0x9999 }] })).rejects.toThrow(
     "StompUsbStandIn: no matching simulated USB device present",
@@ -466,7 +465,6 @@ test("runtime error paths for WebUSB, loader fetch, worker failures, IndexedDB, 
     }),
   ).rejects.toThrow("bad GO_KEY");
 
-  // 4. IndexedDB open failure
   vi.stubGlobal("indexedDB", {
     open: () => {
       const req: { onerror?: () => void; error: null } = { error: null };
@@ -475,8 +473,10 @@ test("runtime error paths for WebUSB, loader fetch, worker failures, IndexedDB, 
     },
   });
   await expect(openStompDb()).rejects.toThrow("Could not open local firmware storage.");
+});
 
-  // 5. Worker crash, wrong stock .hxf, and failed source build
+test("runtime error paths for Stomp worker crash, wrong stock .hxf, and failed source build", async () => {
+  vi.stubGlobal("document", { baseURI: "http://127.0.0.1/" });
   vi.stubGlobal("location", { href: "http://127.0.0.1/" });
   let workerMode: "crash" | "bad-stock" | "bad-source" = "crash";
   class MockWorker {
@@ -534,11 +534,7 @@ test.runIf(Boolean(process.env.STOMP_TEST_STOCK_HXF))(
         b: Uint8Array,
         on?: unknown,
         opts?: { code?: BufferSource },
-      ): Promise<{
-        ok: boolean;
-        md5?: string;
-        cache?: Uint8Array;
-      }>;
+      ): Promise<{ ok: boolean; md5?: string; cache?: Uint8Array }>;
       buildStompRam(
         c: Uint8Array,
         o: Uint8Array,

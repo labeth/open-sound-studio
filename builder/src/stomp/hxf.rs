@@ -18,6 +18,9 @@ pub const PRODUCT_STOMP_XL: u16 = 0x000B;
 const ROOT: usize = 0x18;
 const EH: usize = 0x24;
 const SH: usize = 0x200;
+const LPC_MAGIC: u32 = 0x230b_0c5e;
+const DB_MAGIC: u32 = 0x4023_245e;
+const BLOB_MAGIC: u32 = 0x2826_7e5e;
 
 pub fn crc32(data: &[u8]) -> u32 {
     crc32fast::hash(data)
@@ -66,27 +69,39 @@ pub fn fletcher_words(buf: &[u8]) -> (u32, u32) {
     (a as u32, b as u32)
 }
 
+fn fix_lpc_crc(buf: &mut [u8]) {
+    let size = le32(buf, 4) as usize;
+    if size >= 0x34 && size <= buf.len() {
+        let icrc = crc32(&buf[0x34..size]);
+        put_le32(buf, 8, icrc);
+    }
+}
+
+fn fix_db_crc(buf: &mut [u8]) {
+    if buf.len() < 0x200 {
+        return;
+    }
+    let str_off = le32(buf, 0x0c) as usize;
+    let str_len = le32(buf, 0x14) as usize;
+    if str_off == 0 || str_off.saturating_add(str_len) > buf.len() {
+        return;
+    }
+    let total_len = buf.len() as u32;
+    put_le32(buf, 0x08, total_len);
+    let scrc = crc32(&buf[str_off..str_off + str_len]);
+    put_le32(buf, 0x10, scrc);
+}
+
 /// Recompute internal payload CRCs (Entry 0/1 LPC image CRC32, Entry 3/5 DB string table CRC32).
 pub fn fix_internal_crcs(swapped_payload: &[u8]) -> Vec<u8> {
     let mut buf = swapped_payload.to_vec();
-    if buf.len() >= 0x34 {
-        let magic = le32(&buf, 0);
-        if magic == 0x230b_0c5e {
-            let size = le32(&buf, 4) as usize;
-            if size >= 0x34 && size <= buf.len() {
-                let icrc = crc32(&buf[0x34..size]);
-                put_le32(&mut buf, 8, icrc);
-            }
-        } else if magic == 0x4023_245e && buf.len() >= 0x200 {
-            let str_off = le32(&buf, 0x0c) as usize;
-            let str_len = le32(&buf, 0x14) as usize;
-            if str_off != 0 && str_off.saturating_add(str_len) <= buf.len() {
-                let total_len = buf.len() as u32;
-                put_le32(&mut buf, 0x08, total_len);
-                let scrc = crc32(&buf[str_off..str_off + str_len]);
-                put_le32(&mut buf, 0x10, scrc);
-            }
-        }
+    if buf.len() < 0x34 {
+        return buf;
+    }
+    match le32(&buf, 0) {
+        LPC_MAGIC => fix_lpc_crc(&mut buf),
+        DB_MAGIC => fix_db_crc(&mut buf),
+        _ => {}
     }
     buf
 }
@@ -168,6 +183,35 @@ pub fn unpack_any_hxf(raw: &[u8], precomputed_md5: Option<String>) -> Result<Unp
     })
 }
 
+fn update_dinf_chunks(chunks: &[HxfChunk], l6ia_bytes: &[u8]) -> Vec<Vec<u8>> {
+    let mut dinfs: Vec<Vec<u8>> = chunks
+        .iter()
+        .filter(|c| &c.id == b"dinf")
+        .map(|c| c.body.clone())
+        .collect();
+    if dinfs.len() != 2 || !l6ia_bytes.starts_with(b"L6IA") || dinfs[1].len() < 16 {
+        return dinfs;
+    }
+    let old_trailer_len = be32(&dinfs[1], 12) as usize;
+    if old_trailer_len <= l6ia_bytes.len() {
+        let l6ia_end = (l6ia_bytes.len() - old_trailer_len) as u32;
+        put_be32(&mut dinfs[0], 8, 0);
+        put_be32(&mut dinfs[0], 12, l6ia_end);
+        put_be32(&mut dinfs[1], 8, l6ia_end);
+        put_be32(&mut dinfs[1], 12, old_trailer_len as u32);
+    }
+    dinfs
+}
+
+fn emit_iff_chunk(body: &mut Vec<u8>, cid: &[u8; 4], payload: &[u8]) {
+    body.extend_from_slice(cid);
+    body.extend_from_slice(&(payload.len() as u32).to_be_bytes());
+    body.extend_from_slice(payload);
+    if payload.len() & 1 != 0 {
+        body.push(0);
+    }
+}
+
 /// Pack an L6IA archive into an `.hxf` container using `donor_hxf`'s HEAD and dinf chunks,
 /// compressing with zlib level 9 (`zlib-rs`).
 pub fn pack_hxf(l6ia_bytes: &[u8], donor_hxf: &[u8]) -> Result<Vec<u8>, String> {
@@ -184,22 +228,7 @@ pub fn pack_hxf(l6ia_bytes: &[u8], donor_hxf: &[u8]) -> Result<Vec<u8>, String> 
     put_be32(&mut head, 16, l6ia_bytes.len() as u32);
     head[20..36].copy_from_slice(&md5(l6ia_bytes));
 
-    let mut dinfs: Vec<Vec<u8>> = chunks
-        .iter()
-        .filter(|c| &c.id == b"dinf")
-        .map(|c| c.body.clone())
-        .collect();
-    if dinfs.len() == 2 && l6ia_bytes.starts_with(b"L6IA") && dinfs[1].len() >= 16 {
-        let old_trailer_len = be32(&dinfs[1], 12) as usize;
-        if old_trailer_len <= l6ia_bytes.len() {
-            let l6ia_end = (l6ia_bytes.len() - old_trailer_len) as u32;
-            put_be32(&mut dinfs[0], 8, 0);
-            put_be32(&mut dinfs[0], 12, l6ia_end);
-            put_be32(&mut dinfs[1], 8, l6ia_end);
-            put_be32(&mut dinfs[1], 12, old_trailer_len as u32);
-        }
-    }
-
+    let dinfs = update_dinf_chunks(&chunks, l6ia_bytes);
     let mut enc = ZlibEncoder::new(Vec::new(), Compression::best());
     enc.write_all(l6ia_bytes)
         .map_err(|e| format!("zlib compress failed: {e}"))?;
@@ -209,19 +238,11 @@ pub fn pack_hxf(l6ia_bytes: &[u8], donor_hxf: &[u8]) -> Result<Vec<u8>, String> 
 
     let mut body = Vec::with_capacity(4 + 64 + comp.len());
     body.extend_from_slice(b"L6FF");
-    let mut emit = |cid: &[u8; 4], payload: &[u8]| {
-        body.extend_from_slice(cid);
-        body.extend_from_slice(&(payload.len() as u32).to_be_bytes());
-        body.extend_from_slice(payload);
-        if payload.len() & 1 != 0 {
-            body.push(0);
-        }
-    };
-    emit(b"HEAD", &head);
+    emit_iff_chunk(&mut body, b"HEAD", &head);
     for d in &dinfs {
-        emit(b"dinf", d);
+        emit_iff_chunk(&mut body, b"dinf", d);
     }
-    emit(b"data", &comp);
+    emit_iff_chunk(&mut body, b"data", &comp);
 
     let mut out = Vec::with_capacity(8 + body.len());
     out.extend_from_slice(b"FORM");
@@ -244,6 +265,39 @@ pub struct L6iaEntry {
     pub payload_len: usize,
 }
 
+fn parse_one_l6ia_entry(data: &[u8], off: usize, n: usize) -> Result<(L6iaEntry, usize), String> {
+    if off + EH + SH > data.len() {
+        return Err(format!("L6IA entry {n} header truncated."));
+    }
+    if &data[off + 4..off + 8] != b"\x03\x80\x00\x00" {
+        return Err(format!(
+            "Bad L6IA entry marker at {:#x} (entry {n}).",
+            off + 4
+        ));
+    }
+    let words = be32(data, off + 0x10);
+    let sub = data[off + EH..off + EH + SH].to_vec();
+    let plen = be32(&sub, 0x0c) as usize;
+    let payload_off = off + EH + SH;
+    let payload_len = (words as usize) * 4 - SH;
+    if plen != payload_len || payload_off + payload_len > data.len() {
+        return Err(format!("L6IA entry {n} length mismatch."));
+    }
+    let entry = L6iaEntry {
+        index: be32(data, off),
+        off,
+        etype: be32(data, off + 8),
+        words,
+        h1: be32(data, off + 0x14),
+        h2: be32(data, off + 0x18),
+        crc32: be32(&sub, 8),
+        sub,
+        payload_off,
+        payload_len,
+    };
+    Ok((entry, off + EH + (words as usize) * 4))
+}
+
 pub fn parse_l6ia(data: &[u8]) -> Result<Vec<L6iaEntry>, String> {
     if data.len() < ROOT || &data[..4] != b"L6IA" {
         return Err("Not an L6IA archive.".into());
@@ -252,41 +306,9 @@ pub fn parse_l6ia(data: &[u8]) -> Result<Vec<L6iaEntry>, String> {
     let mut entries = Vec::with_capacity(count);
     let mut off = ROOT;
     for n in 0..count {
-        if off + EH + SH > data.len() {
-            return Err(format!("L6IA entry {n} header truncated."));
-        }
-        let idx = be32(data, off);
-        if &data[off + 4..off + 8] != b"\x03\x80\x00\x00" {
-            return Err(format!(
-                "Bad L6IA entry marker at {:#x} (entry {n}).",
-                off + 4
-            ));
-        }
-        let etype = be32(data, off + 8);
-        let words = be32(data, off + 0x10);
-        let h1 = be32(data, off + 0x14);
-        let h2 = be32(data, off + 0x18);
-        let sub = data[off + EH..off + EH + SH].to_vec();
-        let crc_stored = be32(&sub, 8);
-        let plen = be32(&sub, 0x0c) as usize;
-        let payload_off = off + EH + SH;
-        let payload_len = (words as usize) * 4 - SH;
-        if plen != payload_len || payload_off + payload_len > data.len() {
-            return Err(format!("L6IA entry {n} length mismatch."));
-        }
-        entries.push(L6iaEntry {
-            index: idx,
-            off,
-            etype,
-            words,
-            h1,
-            h2,
-            crc32: crc_stored,
-            sub,
-            payload_off,
-            payload_len,
-        });
-        off = off + EH + (words as usize) * 4;
+        let (entry, next_off) = parse_one_l6ia_entry(data, off, n)?;
+        entries.push(entry);
+        off = next_off;
     }
     Ok(entries)
 }
@@ -310,6 +332,29 @@ pub fn get_entry_swapped(
     Ok(swap32(get_entry_raw(l6ia, entries, idx)?))
 }
 
+fn encode_replaced_entry(out: &mut Vec<u8>, e: &L6iaEntry, new_sw: &[u8]) {
+    let mut sw = fix_internal_crcs(new_sw);
+    let rem = sw.len() % 4;
+    if rem != 0 {
+        sw.resize(sw.len() + (4 - rem), 0);
+    }
+    let plen = sw.len();
+    let words = ((SH + plen) / 4) as u32;
+    let crc = crc32(&sw);
+    let raw_payload = swap32(&sw);
+    let mut sub = e.sub.clone();
+    put_be32(&mut sub, 8, crc);
+    put_be32(&mut sub, 0x0c, plen as u32);
+    let mut body = Vec::with_capacity(sub.len() + raw_payload.len());
+    body.extend_from_slice(&sub);
+    body.extend_from_slice(&raw_payload);
+    let (h1, h2) = fletcher_words(&body);
+    for w in [e.index, 0x0380_0000, e.etype, 4, words, h1, h2, 0, 0] {
+        out.extend_from_slice(&w.to_be_bytes());
+    }
+    out.extend_from_slice(&body);
+}
+
 /// Rebuild an L6IA archive replacing entries given in `replaced_swapped` (entry index -> little-endian payload).
 pub fn rebuild_l6ia(
     orig_data: &[u8],
@@ -319,33 +364,13 @@ pub fn rebuild_l6ia(
     let last = entries
         .last()
         .ok_or_else(|| "Empty L6IA archive.".to_string())?;
-    let old_l6ia_end = last.payload_off + last.payload_len;
-    let trailer = &orig_data[old_l6ia_end..];
+    let trailer = &orig_data[last.payload_off + last.payload_len..];
 
     let mut out = Vec::with_capacity(orig_data.len() + 0x24_0000);
     out.extend_from_slice(&orig_data[..ROOT]);
     for e in &entries {
         if let Some(new_sw) = replaced_swapped.get(&e.index) {
-            let mut sw = fix_internal_crcs(new_sw);
-            let rem = sw.len() % 4;
-            if rem != 0 {
-                sw.resize(sw.len() + (4 - rem), 0);
-            }
-            let plen = sw.len();
-            let words = ((SH + plen) / 4) as u32;
-            let crc = crc32(&sw);
-            let raw_payload = swap32(&sw);
-            let mut sub = e.sub.clone();
-            put_be32(&mut sub, 8, crc);
-            put_be32(&mut sub, 0x0c, plen as u32);
-            let mut body = Vec::with_capacity(sub.len() + raw_payload.len());
-            body.extend_from_slice(&sub);
-            body.extend_from_slice(&raw_payload);
-            let (h1, h2) = fletcher_words(&body);
-            for w in [e.index, 0x0380_0000, e.etype, 4, words, h1, h2, 0, 0] {
-                out.extend_from_slice(&w.to_be_bytes());
-            }
-            out.extend_from_slice(&body);
+            encode_replaced_entry(&mut out, e, new_sw);
         } else {
             out.extend_from_slice(&orig_data[e.off..e.payload_off + e.payload_len]);
         }
@@ -354,58 +379,73 @@ pub fn rebuild_l6ia(
     Ok(out)
 }
 
+fn verify_lpc_payload(idx: u32, sw: &[u8]) -> Result<(), String> {
+    let size = le32(sw, 4) as usize;
+    let icrc = le32(sw, 8);
+    if size < 0x34 || size > sw.len() || crc32(&sw[0x34..size]) != icrc {
+        return Err(format!("L6IA entry {idx} LPC image CRC mismatch."));
+    }
+    Ok(())
+}
+
+fn verify_db_payload(idx: u32, sw: &[u8]) -> Result<(), String> {
+    if sw.len() < 0x200 {
+        return Ok(());
+    }
+    let tsize = le32(sw, 8) as usize;
+    let str_off = le32(sw, 12) as usize;
+    let scrc = le32(sw, 16);
+    let str_len = le32(sw, 20) as usize;
+    let bad_bounds = tsize != sw.len() || str_off == 0 || str_off + str_len > sw.len();
+    if bad_bounds || crc32(&sw[str_off..str_off + str_len]) != scrc {
+        return Err(format!("L6IA entry {idx} DB CRC/size mismatch."));
+    }
+    Ok(())
+}
+
+fn verify_blob_payload(idx: u32, sw: &[u8]) -> Result<(), String> {
+    if sw.len() >= 24 && (le32(sw, 20) as usize) * 4 != sw.len() {
+        return Err(format!("L6IA entry {idx} blob size mismatch."));
+    }
+    Ok(())
+}
+
+fn verify_entry_payload(idx: u32, sw: &[u8]) -> Result<(), String> {
+    if sw.len() < 16 {
+        return Ok(());
+    }
+    match le32(sw, 0) {
+        LPC_MAGIC => verify_lpc_payload(idx, sw),
+        DB_MAGIC => verify_db_payload(idx, sw),
+        BLOB_MAGIC => verify_blob_payload(idx, sw),
+        _ => Ok(()),
+    }
+}
+
+fn verify_one_entry(data: &[u8], e: &L6iaEntry, e3_max: Option<usize>) -> Result<(), String> {
+    let body = &data[e.off + EH..e.off + EH + (e.words as usize) * 4];
+    if fletcher_words(body) != (e.h1, e.h2) {
+        return Err(format!("L6IA entry {} Fletcher-32 mismatch.", e.index));
+    }
+    let sw = swap32(&data[e.payload_off..e.payload_off + e.payload_len]);
+    if crc32(&sw) != e.crc32 {
+        return Err(format!("L6IA entry {} CRC-32 mismatch.", e.index));
+    }
+    verify_entry_payload(e.index, &sw)?;
+    if e.index == 3 && e3_max.is_some_and(|lim| e.payload_len > lim) {
+        let lim = e3_max.unwrap_or(0);
+        return Err(format!(
+            "Entry 3 size {:#x} exceeds safe limit {lim:#x}.",
+            e.payload_len
+        ));
+    }
+    Ok(())
+}
+
 /// Verify every L6IA integrity field (matches `tools/l6ia_verify.py`).
 pub fn verify_l6ia(data: &[u8], e3_max: Option<usize>) -> Result<(), String> {
-    let entries = parse_l6ia(data)?;
-    for e in &entries {
-        let body = &data[e.off + EH..e.off + EH + (e.words as usize) * 4];
-        let (h1, h2) = fletcher_words(body);
-        if (h1, h2) != (e.h1, e.h2) {
-            return Err(format!("L6IA entry {} Fletcher-32 mismatch.", e.index));
-        }
-        let raw = &data[e.payload_off..e.payload_off + e.payload_len];
-        let sw = swap32(raw);
-        let c = crc32(&sw);
-        if c != e.crc32 {
-            return Err(format!("L6IA entry {} CRC-32 mismatch.", e.index));
-        }
-        if sw.len() >= 16 {
-            let magic = le32(&sw, 0);
-            if magic == 0x230b_0c5e {
-                let size = le32(&sw, 4) as usize;
-                let icrc = le32(&sw, 8);
-                if size < 0x34 || size > sw.len() || crc32(&sw[0x34..size]) != icrc {
-                    return Err(format!("L6IA entry {} LPC image CRC mismatch.", e.index));
-                }
-            } else if magic == 0x4023_245e && sw.len() >= 0x200 {
-                let tsize = le32(&sw, 8) as usize;
-                let str_off = le32(&sw, 12) as usize;
-                let scrc = le32(&sw, 16);
-                let str_len = le32(&sw, 20) as usize;
-                if tsize != sw.len()
-                    || str_off == 0
-                    || str_off + str_len > sw.len()
-                    || crc32(&sw[str_off..str_off + str_len]) != scrc
-                {
-                    return Err(format!("L6IA entry {} DB CRC/size mismatch.", e.index));
-                }
-            } else if magic == 0x2826_7e5e && sw.len() >= 24 {
-                let twords = le32(&sw, 20) as usize;
-                if twords * 4 != sw.len() {
-                    return Err(format!("L6IA entry {} blob size mismatch.", e.index));
-                }
-            }
-        }
-        if e.index == 3 {
-            if let Some(lim) = e3_max {
-                if e.payload_len > lim {
-                    return Err(format!(
-                        "Entry 3 size {:#x} exceeds safe limit {lim:#x}.",
-                        e.payload_len
-                    ));
-                }
-            }
-        }
+    for e in &parse_l6ia(data)? {
+        verify_one_entry(data, e, e3_max)?;
     }
     Ok(())
 }

@@ -70,38 +70,40 @@ function reply(r: StompWorkerReply, transfer: Transferable[] = []): void {
   (globalThis as unknown as { postMessage(msg: unknown, transfer: Transferable[]): void }).postMessage(r, transfer);
 }
 
+function assertNetworkClean(): void {
+  const away = refusedAddress();
+  if (away) throw new Error(away);
+}
+
+function planTransfers(plan?: RamRunPlan): Transferable[] {
+  return plan ? plan.regions.map((r) => r.bytes.buffer) : [];
+}
+
+async function runJob(tool: BuilderMod, data: StompWorkerJob, on: Progress): Promise<void> {
+  if (data.kind === "stock") {
+    const result = await tool.loadStompStock(data.stockHxf, on);
+    assertNetworkClean();
+    reply({ t: "stock", result }, result.cache ? [result.cache.buffer] : []);
+    return;
+  }
+  if (data.kind === "patch") {
+    const result = await tool.buildStompRam(data.cache, data.ohx, { allowStereoFold: data.allowStereoFold }, on);
+    assertNetworkClean();
+    reply({ t: "patch", result }, planTransfers(result.plan));
+    return;
+  }
+  const result = await tool.buildStompFromSource(data.cache, data.req, { allowStereoFold: data.allowStereoFold }, on);
+  assertNetworkClean();
+  const transfers: Transferable[] = [...(result.ohx ? [result.ohx.buffer] : []), ...planTransfers(result.stomp?.plan)];
+  reply({ t: "source", result }, transfers);
+}
+
 closeNetwork();
 globalThis.onmessage = async ({ data }: MessageEvent<StompWorkerJob>) => {
   try {
     const tool = (await import(/* @vite-ignore */ data.url)) as BuilderMod;
     const on: Progress = (stage, done) => reply({ t: "progress", stage, done });
-    if (data.kind === "stock") {
-      const result = await tool.loadStompStock(data.stockHxf, on);
-      const away = refusedAddress();
-      if (away) throw new Error(away);
-      reply({ t: "stock", result }, result.cache ? [result.cache.buffer] : []);
-    } else if (data.kind === "patch") {
-      const result = await tool.buildStompRam(data.cache, data.ohx, { allowStereoFold: data.allowStereoFold }, on);
-      const away = refusedAddress();
-      if (away) throw new Error(away);
-      const transfers = result.plan ? result.plan.regions.map((r) => r.bytes.buffer) : [];
-      reply({ t: "patch", result }, transfers);
-    } else {
-      const result = await tool.buildStompFromSource(
-        data.cache,
-        data.req,
-        { allowStereoFold: data.allowStereoFold },
-        on,
-      );
-      const away = refusedAddress();
-      if (away) throw new Error(away);
-      const transfers: Transferable[] = [];
-      if (result.ohx) transfers.push(result.ohx.buffer);
-      if (result.stomp?.plan) {
-        for (const r of result.stomp.plan.regions) transfers.push(r.bytes.buffer);
-      }
-      reply({ t: "source", result }, transfers);
-    }
+    await runJob(tool, data, on);
   } catch (e) {
     reply({ t: "error", error: messageOf(e) });
   }

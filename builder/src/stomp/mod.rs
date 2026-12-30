@@ -6,9 +6,15 @@
 //! `HX_NAM_SLOTS=0 python3 hxtra/tools/patch_studio.py` + `hxtra/tools/hxf_ram.py plan`,
 //! entirely inside WebAssembly with no server and no native compiler installation.
 
+pub mod entry0;
+pub mod entry2;
+pub mod entry3;
+pub mod entry4;
 pub mod hxf;
 pub mod link;
 pub mod md5;
+pub mod ohx;
+pub mod params;
 pub mod patch;
 pub mod ramplan;
 
@@ -17,8 +23,8 @@ use hxf::{
     verify_l6ia,
 };
 use link::{link_studio_zero_slots, parse_ohx, validate_ohx};
-use patch::{patch_studio_entries, E3_SAFE_MAX};
-use ramplan::{plan_ram_run, RamPlan};
+use patch::{patch_studio_entries, LinkedBundle, PatchedEntries, StockEntries, E3_SAFE_MAX};
+use ramplan::{plan_ram_run, RamPlan, RamRegion};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
@@ -47,10 +53,6 @@ impl StockCache {
                 entries.len()
             ));
         }
-        let e0 = get_entry_swapped(&unpacked.l6ia, &entries, 0)?;
-        let e2_raw = get_entry_raw(&unpacked.l6ia, &entries, 2)?.to_vec();
-        let e3 = get_entry_swapped(&unpacked.l6ia, &entries, 3)?;
-        let e4 = get_entry_swapped(&unpacked.l6ia, &entries, 4)?;
         let unit = if unpacked.product == hxf::PRODUCT_STOMP_XL {
             "HX Stomp XL"
         } else {
@@ -59,10 +61,10 @@ impl StockCache {
         Ok(Self {
             md5: unpacked.md5_hex,
             unit: unit.into(),
-            e0,
-            e2_raw,
-            e3,
-            e4,
+            e0: get_entry_swapped(&unpacked.l6ia, &entries, 0)?,
+            e2_raw: get_entry_raw(&unpacked.l6ia, &entries, 2)?.to_vec(),
+            e3: get_entry_swapped(&unpacked.l6ia, &entries, 3)?,
+            e4: get_entry_swapped(&unpacked.l6ia, &entries, 4)?,
         })
     }
 
@@ -167,41 +169,13 @@ pub struct RamBuildReport {
     pub checks: Vec<[u32; 4]>,
 }
 
-/// Build the exact RAM-run plan (SDRAM regions + eMMC checks) from cached stock entries and `.ohx`.
-pub fn build_ram_from_cache(
-    stock: &StockCache,
-    ohx_bytes: &[u8],
-    opts: &StompOpts,
-) -> Result<(RamBuildReport, Vec<u8>), String> {
-    let info = parse_ohx(ohx_bytes)?;
-    let spec = validate_ohx(&info, opts.allow_stereo_fold)?;
-    let (linked, pm_base, dm_aligned) = link_studio_zero_slots(&info, &spec)?;
-    let patched = patch_studio_entries(
-        &stock.e0,
-        &stock.e2_raw,
-        &stock.e3,
-        &stock.e4,
-        &info,
-        &spec,
-        &linked,
-        pm_base,
-        dm_aligned,
-    )?;
-
-    let stock_e2_swapped = swap32(&stock.e2_raw);
-    let plan: RamPlan = plan_ram_run(
-        &stock.e0,
-        &patched.e0,
-        &[
-            (2, &stock_e2_swapped, &patched.e2_swapped),
-            (3, &stock.e3, &patched.e3),
-            (4, &stock.e4, &patched.e4),
-        ],
-    )?;
-
-    let mut blob = Vec::with_capacity(plan.summary.total_bytes);
-    let mut regions = Vec::with_capacity(plan.regions.len());
-    for r in plan.regions {
+fn pack_plan_regions(
+    plan_regions: Vec<RamRegion>,
+    total_bytes: usize,
+) -> (Vec<RegionMeta>, Vec<u8>) {
+    let mut blob = Vec::with_capacity(total_bytes);
+    let mut regions = Vec::with_capacity(plan_regions.len());
+    for r in plan_regions {
         let offset = blob.len();
         let length = r.bytes.len();
         blob.extend_from_slice(&r.bytes);
@@ -212,12 +186,16 @@ pub fn build_ram_from_cache(
             length,
         });
     }
+    (regions, blob)
+}
 
+fn make_ram_report(plan: RamPlan, patched: &PatchedEntries) -> (RamBuildReport, Vec<u8>) {
+    let (regions, blob) = pack_plan_regions(plan.regions, plan.summary.total_bytes);
     let rep = RamBuildReport {
         ok: true,
         error: None,
         unit: Some(plan.summary.unit),
-        display_name: Some(patched.display_name),
+        display_name: Some(patched.display_name.clone()),
         category: Some(patched.category.into()),
         preset_id: Some(patched.preset_id),
         dsp_cost: Some(patched.dsp_cost),
@@ -228,7 +206,53 @@ pub fn build_ram_from_cache(
         regions,
         checks: plan.checks,
     };
-    Ok((rep, blob))
+    (rep, blob)
+}
+
+fn link_and_patch(
+    stock: &StockEntries<'_>,
+    ohx_bytes: &[u8],
+    opts: &StompOpts,
+) -> Result<PatchedEntries, String> {
+    let info = parse_ohx(ohx_bytes)?;
+    let spec = validate_ohx(&info, opts.allow_stereo_fold)?;
+    let (linked, pm_base, dm_aligned) = link_studio_zero_slots(&info, &spec)?;
+    patch_studio_entries(
+        stock,
+        &LinkedBundle {
+            info: &info,
+            spec: &spec,
+            linked: &linked,
+            pm_base,
+            dm_aligned,
+        },
+    )
+}
+
+/// Build the exact RAM-run plan (SDRAM regions + eMMC checks) from cached stock entries and `.ohx`.
+pub fn build_ram_from_cache(
+    stock: &StockCache,
+    ohx_bytes: &[u8],
+    opts: &StompOpts,
+) -> Result<(RamBuildReport, Vec<u8>), String> {
+    let entries = StockEntries {
+        e0: &stock.e0,
+        e2_raw: &stock.e2_raw,
+        e3: &stock.e3,
+        e4: &stock.e4,
+    };
+    let patched = link_and_patch(&entries, ohx_bytes, opts)?;
+    let stock_e2_swapped = swap32(&stock.e2_raw);
+    let plan = plan_ram_run(
+        &stock.e0,
+        &patched.e0,
+        &[
+            (2, &stock_e2_swapped, &patched.e2_swapped),
+            (3, &stock.e3, &patched.e3),
+            (4, &stock.e4, &patched.e4),
+        ],
+    )?;
+    Ok(make_ram_report(plan, &patched))
 }
 
 /// Full `.hxf` -> patched L6IA + patched `.hxf` + RAM-run plan (used to prove exact byte-for-byte
@@ -245,21 +269,13 @@ pub fn patch_full_hxf(
     let stock_e2_swapped = swap32(stock_e2_raw);
     let stock_e3 = get_entry_swapped(&unpacked.l6ia, &entries, 3)?;
     let stock_e4 = get_entry_swapped(&unpacked.l6ia, &entries, 4)?;
-
-    let info = parse_ohx(ohx_bytes)?;
-    let spec = validate_ohx(&info, opts.allow_stereo_fold)?;
-    let (linked, pm_base, dm_aligned) = link_studio_zero_slots(&info, &spec)?;
-    let patched = patch_studio_entries(
-        &stock_e0,
-        stock_e2_raw,
-        &stock_e3,
-        &stock_e4,
-        &info,
-        &spec,
-        &linked,
-        pm_base,
-        dm_aligned,
-    )?;
+    let stock = StockEntries {
+        e0: &stock_e0,
+        e2_raw: stock_e2_raw,
+        e3: &stock_e3,
+        e4: &stock_e4,
+    };
+    let patched = link_and_patch(&stock, ohx_bytes, opts)?;
 
     let mut replaced = BTreeMap::new();
     replaced.insert(0u32, patched.e0.clone());
@@ -286,63 +302,26 @@ pub fn patch_full_hxf(
 mod tests {
     use super::*;
 
-    #[test]
-    fn matches_cli_build_byte_for_byte_when_firmware_given() {
-        let Ok(stock_path) = std::env::var("STOMP_TEST_STOCK_HXF") else {
-            return;
-        };
-        let ohx_path = std::env::var("STOMP_TEST_OHX").expect("STOMP_TEST_OHX");
-        let cli_hxf_path = std::env::var("STOMP_TEST_CLI_HXF").expect("STOMP_TEST_CLI_HXF");
-        let cli_plan_dir = std::env::var("STOMP_TEST_CLI_PLAN").expect("STOMP_TEST_CLI_PLAN");
-        let fold = std::env::var("STOMP_TEST_FOLD").is_ok_and(|v| v == "1");
-
-        let stock_hxf = std::fs::read(&stock_path).expect("read stock hxf");
-        let ohx = std::fs::read(&ohx_path).expect("read ohx");
-        let cli_hxf = std::fs::read(&cli_hxf_path).expect("read cli hxf");
-        let opts = StompOpts {
-            allow_stereo_fold: fold,
-        };
-
-        let (our_l6ia, our_hxf, plan) =
-            patch_full_hxf(&stock_hxf, &ohx, &opts).expect("patch_full_hxf");
-
-        // Compare decompressed L6IA byte-for-byte first
-        let cli_unpacked = hxf::unpack_any_hxf(&cli_hxf, None).expect("unpack cli hxf");
-        assert_eq!(
-            our_l6ia.len(),
-            cli_unpacked.l6ia.len(),
-            "L6IA length mismatch"
-        );
-        assert_eq!(our_l6ia, cli_unpacked.l6ia, "L6IA bytes differ from CLI!");
-
-        // Compare packed .hxf metadata (HEAD incl. payload MD5, dinf chunks) and round-trip L6IA
-        // (zlib-rs uses zlib-ng heuristics so the deflate stream is ~300 KiB smaller than C zlib,
-        // while every L6IA byte, HEAD/dinf chunk, and RAM-run SDRAM region is byte-for-byte equal).
-        let our_chunks = hxf::parse_hxf_chunks(&our_hxf).expect("parse our hxf chunks");
-        let cli_chunks = hxf::parse_hxf_chunks(&cli_hxf).expect("parse cli hxf chunks");
+    fn assert_hxf_matches(our_l6ia: &[u8], our_hxf: &[u8], cli_hxf: &[u8]) {
+        let cli_unpacked = hxf::unpack_any_hxf(cli_hxf, None).expect("unpack cli hxf");
+        assert_eq!(our_l6ia, cli_unpacked.l6ia.as_slice(), "L6IA bytes differ!");
+        let our_chunks = hxf::parse_hxf_chunks(our_hxf).expect("parse our chunks");
+        let cli_chunks = hxf::parse_hxf_chunks(cli_hxf).expect("parse cli chunks");
         assert_eq!(our_chunks.len(), cli_chunks.len());
         for (oc, cc) in our_chunks.iter().zip(cli_chunks.iter()) {
             assert_eq!(oc.id, cc.id);
             if &oc.id != b"data" {
-                assert_eq!(oc.body, cc.body, "HXF chunk {:?} differs from CLI!", oc.id);
+                assert_eq!(oc.body, cc.body, "HXF chunk {:?} differs!", oc.id);
             }
         }
-        let our_rt = hxf::unpack_any_hxf(&our_hxf, None).expect("round-trip unpack our hxf");
-        assert_eq!(
-            our_rt.l6ia, cli_unpacked.l6ia,
-            "Round-trip L6IA differs from CLI!"
-        );
+        let our_rt = hxf::unpack_any_hxf(our_hxf, None).expect("round-trip unpack");
+        assert_eq!(our_rt.l6ia, cli_unpacked.l6ia, "Round-trip L6IA differs!");
+    }
 
-        // Compare StockCache round-trip + build_ram_from_cache against CLI plan.json & region files
-        let cache = StockCache::from_stock_hxf(&stock_hxf).expect("from_stock_hxf");
-        let cache_bytes = cache.to_bytes();
-        let restored = StockCache::from_bytes(&cache_bytes).expect("from_bytes");
-        let (rep, blob) =
-            build_ram_from_cache(&restored, &ohx, &opts).expect("build_ram_from_cache");
-        assert!(rep.ok);
-
+    fn assert_plan_matches(rep: &RamBuildReport, blob: &[u8], ctx: (&RamPlan, &str)) {
+        let (plan, cli_plan_dir) = ctx;
         let cli_meta: serde_json::Value = serde_json::from_slice(
-            &std::fs::read(std::path::Path::new(&cli_plan_dir).join("plan.json"))
+            &std::fs::read(std::path::Path::new(cli_plan_dir).join("plan.json"))
                 .expect("read cli plan.json"),
         )
         .expect("parse cli plan.json");
@@ -352,11 +331,14 @@ mod tests {
         for (i, (r, cr)) in rep.regions.iter().zip(cli_regions.iter()).enumerate() {
             assert_eq!(u64::from(r.addr), cr["addr"].as_u64().unwrap());
             let cli_bytes = std::fs::read(
-                std::path::Path::new(&cli_plan_dir).join(cr["file"].as_str().unwrap()),
+                std::path::Path::new(cli_plan_dir).join(cr["file"].as_str().unwrap()),
             )
             .expect("read cli region");
-            let our_bytes = &blob[r.offset..r.offset + r.length];
-            assert_eq!(our_bytes, cli_bytes.as_slice(), "Region {i} bytes differ!");
+            assert_eq!(
+                &blob[r.offset..r.offset + r.length],
+                cli_bytes.as_slice(),
+                "Region {i} differs!"
+            );
             assert_eq!(
                 plan.regions[i].bytes, cli_bytes,
                 "Full-plan region {i} differs!"
@@ -365,6 +347,31 @@ mod tests {
         let cli_checks: Vec<[u32; 4]> =
             serde_json::from_value(cli_meta["checks"].clone()).expect("cli checks");
         assert_eq!(rep.checks, cli_checks, "eMMC checks differ!");
+    }
+
+    #[test]
+    fn matches_cli_build_byte_for_byte_when_firmware_given() {
+        let Ok(stock_path) = std::env::var("STOMP_TEST_STOCK_HXF") else {
+            return;
+        };
+        let ohx = std::fs::read(std::env::var("STOMP_TEST_OHX").expect("STOMP_TEST_OHX")).unwrap();
+        let stock_hxf = std::fs::read(&stock_path).expect("read stock hxf");
+        let cli_hxf = std::fs::read(std::env::var("STOMP_TEST_CLI_HXF").unwrap()).unwrap();
+        let cli_plan_dir = std::env::var("STOMP_TEST_CLI_PLAN").expect("STOMP_TEST_CLI_PLAN");
+        let opts = StompOpts {
+            allow_stereo_fold: std::env::var("STOMP_TEST_FOLD").is_ok_and(|v| v == "1"),
+        };
+
+        let (our_l6ia, our_hxf, plan) =
+            patch_full_hxf(&stock_hxf, &ohx, &opts).expect("patch_full_hxf");
+        assert_hxf_matches(&our_l6ia, &our_hxf, &cli_hxf);
+
+        let cache = StockCache::from_stock_hxf(&stock_hxf).expect("from_stock_hxf");
+        let restored = StockCache::from_bytes(&cache.to_bytes()).expect("from_bytes");
+        let (rep, blob) =
+            build_ram_from_cache(&restored, &ohx, &opts).expect("build_ram_from_cache");
+        assert!(rep.ok);
+        assert_plan_matches(&rep, &blob, (&plan, &cli_plan_dir));
 
         if let Ok(out_hxf) = std::env::var("STOMP_TEST_OUT_HXF") {
             std::fs::write(&out_hxf, &our_hxf).expect("write out hxf");

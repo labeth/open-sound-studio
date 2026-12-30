@@ -17,66 +17,93 @@ function builderUrl(): string {
   return new URL("unit/builder.mjs", document.baseURI).href;
 }
 
-function runWorker<T>(
-  job: StompWorkerJob,
-  expected: "stock" | "patch" | "source",
-  { on, stop }: Watch,
-  transfer: Transferable[] = [],
-): Promise<T> {
+interface WorkerRunSpec {
+  job: StompWorkerJob;
+  expected: "stock" | "patch" | "source";
+  transfer?: Transferable[];
+}
+
+function runWorker<T>(spec: WorkerRunSpec, { on, stop }: Watch): Promise<T> {
   const w = startWorker(stompWorkerUrl);
   const done = new Promise<T>((ok, no) => {
     w.onmessage = ({ data }: MessageEvent<StompWorkerReply>) => {
       if (data.t === "progress") on(data.stage, data.done);
-      else if (data.t === expected) ok(data.result as T);
+      else if (data.t === spec.expected) ok(data.result as T);
       else if (data.t === "error") no(new Error(data.error));
     };
     w.onerror = () => no(new Error("The HX Stomp firmware builder stopped."));
     stop.addEventListener("abort", () => no(new DOMException("Stopped", "AbortError")), { once: true });
   });
-  w.postMessage(job, transfer);
+  w.postMessage(spec.job, spec.transfer ?? []);
   return done.finally(() => w.terminate());
 }
 
 /** Validate and unpack the owner's stock HX Stomp 3.80.0 .hxf into a compact local cache. */
 export async function unpackStompStock(stockHxf: Uint8Array, watch: Watch): Promise<StompStockResult> {
   const copy = stockHxf.slice();
-  return runWorker<StompStockResult>({ kind: "stock", url: builderUrl(), stockHxf: copy }, "stock", watch, [
-    copy.buffer,
-  ]);
+  return runWorker<StompStockResult>(
+    {
+      job: { kind: "stock", url: builderUrl(), stockHxf: copy },
+      expected: "stock",
+      transfer: [copy.buffer],
+    },
+    watch,
+  );
+}
+
+export interface StompPatchParams {
+  cache: Uint8Array;
+  ohx: Uint8Array;
+  allowStereoFold: boolean;
 }
 
 /** Patch cached stock firmware for an already-compiled .ohx and build its RAM-run plan. */
-export async function patchStompOhx(
-  cache: Uint8Array,
-  ohx: Uint8Array,
-  allowStereoFold: boolean,
-  watch: Watch,
-): Promise<StompRamResult> {
-  const cacheCopy = cache.slice();
-  const ohxCopy = ohx.slice();
+export async function patchStompOhx(params: StompPatchParams, watch: Watch): Promise<StompRamResult> {
+  const cacheCopy = params.cache.slice();
+  const ohxCopy = params.ohx.slice();
   return runWorker<StompRamResult>(
-    { kind: "patch", url: builderUrl(), cache: cacheCopy, ohx: ohxCopy, allowStereoFold },
-    "patch",
+    {
+      job: {
+        kind: "patch",
+        url: builderUrl(),
+        cache: cacheCopy,
+        ohx: ohxCopy,
+        allowStereoFold: params.allowStereoFold,
+      },
+      expected: "patch",
+      transfer: [cacheCopy.buffer, ohxCopy.buffer],
+    },
     watch,
-    [cacheCopy.buffer, ohxCopy.buffer],
   );
+}
+
+export interface StompSourceParams {
+  cache: Uint8Array;
+  req: BuildRequest;
+  allowStereoFold: boolean;
 }
 
 /** Compile a 16-sample .ohx from source AND patch cached stock firmware in one worker pass. */
 export async function buildStompFromSourceInWorker(
-  cache: Uint8Array,
-  req: BuildRequest,
-  allowStereoFold: boolean,
+  params: StompSourceParams,
   watch: Watch,
 ): Promise<StompSourceBuildResult> {
-  const cacheCopy = cache.slice();
+  const cacheCopy = params.cache.slice();
   const res = await runWorker<StompSourceBuildResult>(
-    { kind: "source", url: builderUrl(), cache: cacheCopy, req, allowStereoFold },
-    "source",
+    {
+      job: {
+        kind: "source",
+        url: builderUrl(),
+        cache: cacheCopy,
+        req: params.req,
+        allowStereoFold: params.allowStereoFold,
+      },
+      expected: "source",
+      transfer: [cacheCopy.buffer],
+    },
     watch,
-    [cacheCopy.buffer],
   );
-  const own = `${req.name}.${req.lang === "c" ? "c" : "dsp"}`;
+  const own = `${params.req.name}.${params.req.lang === "c" ? "c" : "dsp"}`;
   return {
     ...res,
     diagnostics: (res.diagnostics ?? []).map((d) => forThePlayer(d, own)),

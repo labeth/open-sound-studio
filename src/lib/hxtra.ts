@@ -106,29 +106,24 @@ const SYMBOL_TO_LIBM_UNIT: Readonly<Record<string, string>> = {
   _copysignf: "fabs",
 };
 
+function addLibmUnit(needed: Set<string>, key: string): void {
+  if (needed.has(key)) return;
+  needed.add(key);
+  for (const dep of LIBM_UNITS[key]?.deps ?? []) addLibmUnit(needed, dep);
+}
+
 /** Estimate lazily linked libm / fdiv instruction and initialized DM word overhead for an import list. */
 export function estimateLibmFootprint(imports: readonly string[]): { insns: number; data: number } {
   const needed = new Set<string>();
-  const add = (key: string) => {
-    if (needed.has(key)) return;
-    needed.add(key);
-    const unit = LIBM_UNITS[key];
-    if (unit?.deps) {
-      for (const dep of unit.deps) add(dep);
-    }
-  };
   for (const sym of imports) {
     const key = SYMBOL_TO_LIBM_UNIT[sym];
-    if (key) add(key);
+    if (key) addLibmUnit(needed, key);
   }
   let insns = 0;
   let data = 0;
   for (const key of needed) {
-    const unit = LIBM_UNITS[key];
-    if (unit) {
-      insns += unit.insns;
-      data += unit.data;
-    }
+    insns += LIBM_UNITS[key]?.insns ?? 0;
+    data += LIBM_UNITS[key]?.data ?? 0;
   }
   return { insns, data };
 }
@@ -199,13 +194,10 @@ export const HXTRA_UNSUPPORTED_RT_IMPORTS: ReadonlySet<string> = new Set([
   "_memcmp",
 ]);
 
+const SAVE_RESTORE_PREFIXES = ["__sharc_save_r", "__sharc_restore_r", "__sharc_save_i", "__sharc_restore_i"];
+
 function isMinimalSaveRestore(sym: string): boolean {
-  return (
-    sym.startsWith("__sharc_save_r") ||
-    sym.startsWith("__sharc_restore_r") ||
-    sym.startsWith("__sharc_save_i") ||
-    sym.startsWith("__sharc_restore_i")
-  );
+  return SAVE_RESTORE_PREFIXES.some((p) => sym.startsWith(p));
 }
 
 /** Ordered symbol table parsed from crates/soundpack/abi/imports.txt. */
@@ -252,6 +244,29 @@ export interface HxtraReport {
   reportText: string;
 }
 
+function checkInputCount(
+  nIn: number,
+  opts: { allowStereoFold?: boolean; stereoWarn: string; stereoErr: string },
+  out: { issues: string[]; warnings: string[] },
+): void {
+  if (nIn === 1) return;
+  if (nIn === 2) {
+    if (opts.allowStereoFold) out.warnings.push(opts.stereoWarn);
+    else out.issues.push(opts.stereoErr);
+    return;
+  }
+  out.issues.push(`Unsupported input count (${nIn}): expected 1 mono input.`);
+}
+
+function checkOutAndKnobs(nOut: number, nParams: number, issues: string[]): void {
+  if (nOut !== 1 && nOut !== 2) {
+    issues.push(`Unsupported output count (${nOut}): expected 1 or 2 outputs.`);
+  }
+  if (nParams === 0 || nParams > HXTRA_MAX_KNOBS) {
+    issues.push(`Parameter count is ${nParams}; hxtra supports 1 to ${HXTRA_MAX_KNOBS} knobs.`);
+  }
+}
+
 /** Fast check before compiling, from the parsed UI/metadata of a sound. */
 export function precheckHxtra(info: ModuleInfo, options: HxtraCheckOptions = {}): HxtraPrecheck {
   const issues: string[] = [];
@@ -259,27 +274,214 @@ export function precheckHxtra(info: ModuleInfo, options: HxtraCheckOptions = {})
   if (info.size === "unit") {
     issues.push("Whole-unit (2-DSP) sounds are not supported on a single-DSP hxtra target.");
   }
-  if (info.nIn === 1) {
-    // mono input: directly supported
-  } else if (info.nIn === 2) {
-    if (options.allowStereoFold) {
-      warnings.push("2-input module: hxtra must be built with stereo-to-mono fold enabled.");
-    } else {
-      issues.push("2-input module: mono FX target expects 1 input (enable stereo-to-mono fold to allow 2 inputs).");
-    }
-  } else {
-    issues.push(`Unsupported input count (${info.nIn}): expected 1 mono input.`);
-  }
-  if (info.nOut !== 1 && info.nOut !== 2) {
-    issues.push(`Unsupported output count (${info.nOut}): expected 1 or 2 outputs.`);
-  }
-  if (info.params.length === 0 || info.params.length > HXTRA_MAX_KNOBS) {
-    issues.push(`Parameter count is ${info.params.length}; hxtra supports 1 to ${HXTRA_MAX_KNOBS} knobs.`);
-  }
+  checkInputCount(
+    info.nIn,
+    {
+      allowStereoFold: options.allowStereoFold,
+      stereoWarn: "2-input module: hxtra must be built with stereo-to-mono fold enabled.",
+      stereoErr: "2-input module: mono FX target expects 1 input (enable stereo-to-mono fold to allow 2 inputs).",
+    },
+    { issues, warnings },
+  );
+  checkOutAndKnobs(info.nOut, info.params.length, issues);
   if (info.params.some((p) => p.resource === "ir" || p.resource === "model")) {
     issues.push("Sounds that load impulse responses or amp models (res_get / mod_resource) cannot run in hxtra.");
   }
   return { ok: issues.length === 0, issues, warnings };
+}
+
+interface ImportScan {
+  imports: string[];
+  refusedImports: string[];
+  unknownImportIds: number[];
+}
+
+function reportImportIssues(
+  found: { unknownIds: number[]; refused: string[]; unsupportedRt: string[] },
+  issues: string[],
+): void {
+  if (found.unknownIds.length > 0) issues.push(`Unknown DSPX import IDs: ${found.unknownIds.join(", ")}.`);
+  const refusedEngine = found.refused.filter((s) => HXTRA_REFUSED_IMPORTS.has(s));
+  if (refusedEngine.length > 0) {
+    issues.push(`Refused engine imports (unsupported on hxtra): ${refusedEngine.join(", ")}.`);
+  }
+  if (found.unsupportedRt.length > 0) {
+    issues.push(
+      `Unsupported libsharc-rt imports (not linked under hxtra -nostdlib): ${found.unsupportedRt.join(", ")}.`,
+    );
+  }
+}
+
+function scanModuleImports(m: ModuleFile, importTable: readonly string[], issues: string[]): ImportScan {
+  const imports: string[] = [];
+  const refusedImports: string[] = [];
+  const unsupportedRt: string[] = [];
+  const unknownImportIds: number[] = [];
+  const ids = m.images.length >= 1 ? dspxImportIds(m.images[0]) : [];
+  for (const id of ids) {
+    const sym = importTable[id];
+    if (!sym) {
+      unknownImportIds.push(id);
+      continue;
+    }
+    imports.push(sym);
+    if (HXTRA_REFUSED_IMPORTS.has(sym)) {
+      refusedImports.push(sym);
+    } else if (HXTRA_UNSUPPORTED_RT_IMPORTS.has(sym)) {
+      refusedImports.push(sym);
+      unsupportedRt.push(sym);
+    }
+  }
+  reportImportIssues({ unknownIds: unknownImportIds, refused: refusedImports, unsupportedRt }, issues);
+  return { imports, refusedImports, unknownImportIds };
+}
+
+function isModeledImport(s: string): boolean {
+  if (HXTRA_SHIM_ENGINE_IMPORTS.has(s) || HXTRA_REFUSED_IMPORTS.has(s)) return true;
+  return HXTRA_UNSUPPORTED_RT_IMPORTS.has(s) || isMinimalSaveRestore(s) || s in SYMBOL_TO_LIBM_UNIT;
+}
+
+interface FootprintEstimate {
+  dspCost: number;
+  estimatedBlock3Words: number;
+  estimatedEntry2Bytes: number;
+  maxNamSlots: 2 | 1 | 0 | null;
+}
+
+function checkStateAndCpu(m: ModuleFile, cycles: number, issues: string[]): number {
+  const h = m.header;
+  if (h.stateInt > HXTRA_DM_STATE_MAX) {
+    issues.push(`Internal state (${h.stateInt} words) exceeds mono FX DM headroom (${HXTRA_DM_STATE_MAX} words).`);
+  }
+  if (h.stateExt > HXTRA_SDRAM_STATE_MAX) {
+    issues.push(`External state (${h.stateExt} words) exceeds SDRAM headroom (${HXTRA_SDRAM_STATE_MAX} words).`);
+  }
+  const dspCost = Math.max(100, Math.ceil(((cycles + HXTRA_SHIM_CYCLES) / HXTRA_CYCLE_BUDGET) * 10_000) + 100);
+  if (dspCost > HXTRA_MAX_DSP_COST) {
+    issues.push(
+      `Estimated DSP cost (${(dspCost / 100).toFixed(2)}%) exceeds preset headroom (${HXTRA_MAX_DSP_COST / 100}%).`,
+    );
+  }
+  return dspCost;
+}
+
+function checkFootprintFit(
+  estimatedBlock3Words: number,
+  estimatedEntry2Bytes: number,
+  out: { issues: string[]; warnings: string[]; imports: string[] },
+): 2 | 1 | 0 | null {
+  const fit = HXTRA_SLOT_BUDGETS.find((b) => estimatedBlock3Words <= b.words && estimatedEntry2Bytes <= b.e2Bytes);
+  if (estimatedBlock3Words > HXTRA_SLOT_BUDGETS[2].words) {
+    out.issues.push(
+      `Estimated Block 3 footprint (~${estimatedBlock3Words} words) exceeds 0-slot room (${HXTRA_SLOT_BUDGETS[2].words} words).`,
+    );
+  }
+  if (estimatedEntry2Bytes > HXTRA_SLOT_BUDGETS[2].e2Bytes) {
+    out.issues.push(
+      `Estimated Entry 2 payload (~${estimatedEntry2Bytes} B) exceeds 0-slot room (${HXTRA_SLOT_BUDGETS[2].e2Bytes} B).`,
+    );
+  }
+  const unmodeled = out.imports.filter((s) => !isModeledImport(s));
+  if (unmodeled.length > 0) {
+    out.warnings.push(
+      `Imports outside the built-in size estimate table (${unmodeled.join(", ")}); linked code adds Block 3 words and Entry 2 bytes.`,
+    );
+  }
+  return fit ? fit.slots : null;
+}
+
+function checkBudgetsAndFootprint(
+  m: ModuleFile,
+  ctx: { blockSamples: 16 | 32; measured: ReturnType<typeof measuredOf>; imports: string[] },
+  out: { issues: string[]; warnings: string[] },
+): FootprintEstimate {
+  const { blockSamples, measured, imports } = ctx;
+  const dspCost = checkStateAndCpu(m, measured.cycles, out.issues);
+  const libm = estimateLibmFootprint(imports);
+  const shimInsns = blockSamples === 16 ? HXTRA_SHIM_INSNS : HXTRA_SHIM_INSNS_32;
+  const totalPmInsns = measured.code + shimInsns + libm.insns;
+  const totalDmWords = measured.data + HXTRA_SHIM_DM_WORDS + HXTRA_DM_ALIGN_WORDS + libm.data;
+  const img0 = m.images[0];
+  const modInitDm =
+    img0 && img0.length >= 24
+      ? new DataView(img0.buffer, img0.byteOffset, img0.byteLength).getUint32(20, true)
+      : measured.data;
+  const estimatedBlock3Words = 3 * Math.ceil(totalPmInsns / 2) + 3 * Math.ceil(totalDmWords / 3);
+  const estimatedEntry2Bytes =
+    6 * totalPmInsns + 4 * (modInitDm + HXTRA_SHIM_DM_INIT_WORDS + libm.data) + HXTRA_LDR_OVERHEAD_BYTES;
+  const maxNamSlots = checkFootprintFit(estimatedBlock3Words, estimatedEntry2Bytes, {
+    issues: out.issues,
+    warnings: out.warnings,
+    imports,
+  });
+  return { dspCost, estimatedBlock3Words, estimatedEntry2Bytes, maxNamSlots };
+}
+
+function appendBulletSection(lines: string[], heading: string, items: readonly string[]): void {
+  if (items.length === 0) return;
+  lines.push("", heading);
+  for (const item of items) lines.push(`  - ${item}`);
+}
+
+function reportMetaHeader(m: ModuleFile, ok: boolean): string[] {
+  const title = m.meta.name || m.ui.name || "Studio sound";
+  return [
+    `hxtra export check report: ${title}`,
+    `Result: ${ok ? "COMPATIBLE" : "INCOMPATIBLE"}`,
+    "WARNING: Untested on real hardware. Tested in simulation only. Start at low output level.",
+    "",
+    `Module ID: ${m.meta.module || "(none)"}`,
+    `Version: ${m.meta.version || "(none)"}`,
+    `Item ID: ${m.id}`,
+  ];
+}
+
+function formatHxtraReport(m: ModuleFile, rep: Omit<HxtraReport, "reportText">): string {
+  const pct = (rep.dspCost / 100).toFixed(2);
+  const fitText = rep.maxNamSlots === null ? "does not fit" : `fits with up to ${rep.maxNamSlots} NAM slot(s)`;
+  const importsText = rep.imports.length ? rep.imports.join(", ") : "(none)";
+  const lines = [
+    ...reportMetaHeader(m, rep.ok),
+    `Block size: ${rep.blockSamples} samples`,
+    `I/O: ${rep.nIn} in -> ${rep.nOut} out`,
+    `Knobs: ${rep.nParams} / ${HXTRA_MAX_KNOBS}`,
+    `Measured cycles: ${rep.cycles} cycles/${rep.blockSamples}-sample block (est. DSP cost ${pct}%)`,
+    `State memory: ${rep.stateInt} DM words, ${rep.stateExt} SDRAM words`,
+    `Image size: ${rep.codeWords} insns, ${rep.dataWords} data+bss w (~${rep.estimatedBlock3Words} Block 3 w, ~${rep.estimatedEntry2Bytes} B Entry 2 incl. shim & libm)`,
+    `Estimated fit: ${fitText}`,
+    `Imports (${rep.imports.length}): ${importsText}`,
+  ];
+  appendBulletSection(lines, "Warnings:", rep.warnings);
+  appendBulletSection(lines, "Issues (must be resolved before patching):", rep.issues);
+  return `${lines.join("\n")}\n`;
+}
+
+function checkModuleShape(
+  m: ModuleFile,
+  options: HxtraCheckOptions,
+  out: { issues: string[]; warnings: string[] },
+): 16 | 32 {
+  const h = m.header;
+  const blockSamples: 16 | 32 = h.blockSamples === 16 ? 16 : 32;
+  if (m.images.length !== 1) {
+    out.issues.push(`Module has ${m.images.length} DSP images; hxtra requires a single-DSP module.`);
+  }
+  if (blockSamples !== 16) {
+    out.warnings.push(
+      "Built for 32-sample blocks; hxtra will buffer 2x16 samples (+0.33 ms latency, higher peak load).",
+    );
+  }
+  checkInputCount(
+    h.nIn,
+    {
+      allowStereoFold: options.allowStereoFold,
+      stereoWarn: "2-input module: build hxtra with HX_STUDIO_FOLD_STEREO=1 / --allow-stereo-fold.",
+      stereoErr: "2-input module: hxtra expects 1 input unless stereo-to-mono fold is enabled.",
+    },
+    out,
+  );
+  checkOutAndKnobs(h.nOut, m.params.length, out.issues);
+  return blockSamples;
 }
 
 /** Full compatibility and import-whitelist check on a compiled .ohx module. */
@@ -288,179 +490,61 @@ export function checkHxtra(
   options: HxtraCheckOptions = {},
   importTable: readonly string[] = IMPORT_TABLE,
 ): HxtraReport {
-  const issues: string[] = [];
-  const warnings: string[] = [];
-  const h = m.header;
-  const blockSamples: 16 | 32 = h.blockSamples === 16 ? 16 : 32;
-
-  if (m.images.length !== 1) {
-    issues.push(`Module has ${m.images.length} DSP images; hxtra requires a single-DSP module.`);
-  }
-  if (blockSamples !== 16) {
-    warnings.push("Built for 32-sample blocks; hxtra will buffer 2x16 samples (+0.33 ms latency, higher peak load).");
-  }
-  if (h.nIn === 1) {
-    // mono input: directly supported
-  } else if (h.nIn === 2) {
-    if (options.allowStereoFold) {
-      warnings.push("2-input module: build hxtra with HX_STUDIO_FOLD_STEREO=1 / --allow-stereo-fold.");
-    } else {
-      issues.push("2-input module: hxtra expects 1 input unless stereo-to-mono fold is enabled.");
-    }
-  } else {
-    issues.push(`Unsupported input count (${h.nIn}): expected 1 mono input.`);
-  }
-  if (h.nOut !== 1 && h.nOut !== 2) {
-    issues.push(`Unsupported output count (${h.nOut}): expected 1 or 2 outputs.`);
-  }
-  if (m.params.length === 0 || m.params.length > HXTRA_MAX_KNOBS) {
-    issues.push(`Parameter count is ${m.params.length}; hxtra supports 1 to ${HXTRA_MAX_KNOBS} knobs.`);
-  }
-
-  const imports: string[] = [];
-  const refusedImports: string[] = [];
-  const unsupportedRtImports: string[] = [];
-  const unknownImportIds: number[] = [];
-  if (m.images.length >= 1) {
-    const ids = dspxImportIds(m.images[0]);
-    for (const id of ids) {
-      const sym = importTable[id];
-      if (!sym) {
-        unknownImportIds.push(id);
-      } else {
-        imports.push(sym);
-        if (HXTRA_REFUSED_IMPORTS.has(sym)) {
-          refusedImports.push(sym);
-        } else if (HXTRA_UNSUPPORTED_RT_IMPORTS.has(sym)) {
-          refusedImports.push(sym);
-          unsupportedRtImports.push(sym);
-        }
-      }
-    }
-  }
-  if (unknownImportIds.length > 0) {
-    issues.push(`Unknown DSPX import IDs: ${unknownImportIds.join(", ")}.`);
-  }
-  const refusedEngine = refusedImports.filter((s) => HXTRA_REFUSED_IMPORTS.has(s));
-  if (refusedEngine.length > 0) {
-    issues.push(`Refused engine imports (unsupported on hxtra): ${refusedEngine.join(", ")}.`);
-  }
-  if (unsupportedRtImports.length > 0) {
-    issues.push(
-      `Unsupported libsharc-rt imports (not linked under hxtra -nostdlib): ${unsupportedRtImports.join(", ")}.`,
-    );
-  }
-
+  const out = { issues: [] as string[], warnings: [] as string[] };
+  const blockSamples = checkModuleShape(m, options, out);
+  const scan = scanModuleImports(m, importTable, out.issues);
   const measured = measuredOf(m);
-  if (h.stateInt > HXTRA_DM_STATE_MAX) {
-    issues.push(`Internal state (${h.stateInt} words) exceeds mono FX DM headroom (${HXTRA_DM_STATE_MAX} words).`);
-  }
-  if (h.stateExt > HXTRA_SDRAM_STATE_MAX) {
-    issues.push(`External state (${h.stateExt} words) exceeds SDRAM headroom (${HXTRA_SDRAM_STATE_MAX} words).`);
-  }
-
-  const effCycles = measured.cycles + HXTRA_SHIM_CYCLES;
-  const dspCost = Math.max(100, Math.ceil((effCycles / HXTRA_CYCLE_BUDGET) * 10_000) + 100);
-  if (dspCost > HXTRA_MAX_DSP_COST) {
-    issues.push(
-      `Estimated DSP cost (${(dspCost / 100).toFixed(2)}%) exceeds preset headroom (${HXTRA_MAX_DSP_COST / 100}%).`,
-    );
-  }
-
-  const libm = estimateLibmFootprint(imports);
-  const shimInsns = blockSamples === 16 ? HXTRA_SHIM_INSNS : HXTRA_SHIM_INSNS_32;
-  const totalPmInsns = measured.code + shimInsns + libm.insns;
-  const totalDmWords = measured.data + HXTRA_SHIM_DM_WORDS + HXTRA_DM_ALIGN_WORDS + libm.data;
-  const modInitDm =
-    m.images.length >= 1 && m.images[0].length >= 24
-      ? new DataView(m.images[0].buffer, m.images[0].byteOffset, m.images[0].byteLength).getUint32(20, true)
-      : measured.data;
-  const estimatedBlock3Words = 3 * Math.ceil(totalPmInsns / 2) + 3 * Math.ceil(totalDmWords / 3);
-  const estimatedEntry2Bytes =
-    6 * totalPmInsns + 4 * (modInitDm + HXTRA_SHIM_DM_INIT_WORDS + libm.data) + HXTRA_LDR_OVERHEAD_BYTES;
-  const fit = HXTRA_SLOT_BUDGETS.find((b) => estimatedBlock3Words <= b.words && estimatedEntry2Bytes <= b.e2Bytes);
-  const maxNamSlots = fit ? fit.slots : null;
-  if (estimatedBlock3Words > HXTRA_SLOT_BUDGETS[2].words) {
-    issues.push(
-      `Estimated Block 3 footprint (~${estimatedBlock3Words} words) exceeds 0-slot room (${HXTRA_SLOT_BUDGETS[2].words} words).`,
-    );
-  }
-  if (estimatedEntry2Bytes > HXTRA_SLOT_BUDGETS[2].e2Bytes) {
-    issues.push(
-      `Estimated Entry 2 payload (~${estimatedEntry2Bytes} B) exceeds 0-slot room (${HXTRA_SLOT_BUDGETS[2].e2Bytes} B).`,
-    );
-  }
-  const unmodeled = imports.filter(
-    (s) =>
-      !HXTRA_SHIM_ENGINE_IMPORTS.has(s) &&
-      !HXTRA_REFUSED_IMPORTS.has(s) &&
-      !HXTRA_UNSUPPORTED_RT_IMPORTS.has(s) &&
-      !isMinimalSaveRestore(s) &&
-      !(s in SYMBOL_TO_LIBM_UNIT),
-  );
-  if (unmodeled.length > 0) {
-    warnings.push(
-      `Imports outside the built-in size estimate table (${unmodeled.join(", ")}); linked code adds Block 3 words and Entry 2 bytes.`,
-    );
-  }
-
-  const ok = issues.length === 0;
-  const title = m.meta.name || m.ui.name || "Studio sound";
-  const pct = (dspCost / 100).toFixed(2);
-  const lines = [
-    `hxtra export check report: ${title}`,
-    `Result: ${ok ? "COMPATIBLE" : "INCOMPATIBLE"}`,
-    "WARNING: Untested on real hardware. Tested in simulation only. Start at low output level.",
-    "",
-    `Module ID: ${m.meta.module || "(none)"}`,
-    `Version: ${m.meta.version || "(none)"}`,
-    `Item ID: ${m.id}`,
-    `Block size: ${blockSamples} samples`,
-    `I/O: ${h.nIn} in -> ${h.nOut} out`,
-    `Knobs: ${m.params.length} / ${HXTRA_MAX_KNOBS}`,
-    `Measured cycles: ${measured.cycles} cycles/${blockSamples}-sample block (est. DSP cost ${pct}%)`,
-    `State memory: ${h.stateInt} DM words, ${h.stateExt} SDRAM words`,
-    `Image size: ${measured.code} insns, ${measured.data} data+bss w (~${estimatedBlock3Words} Block 3 w, ~${estimatedEntry2Bytes} B Entry 2 incl. shim & libm)`,
-    `Estimated fit: ${maxNamSlots === null ? "does not fit" : `fits with up to ${maxNamSlots} NAM slot(s)`}`,
-    `Imports (${imports.length}): ${imports.length ? imports.join(", ") : "(none)"}`,
-  ];
-  if (warnings.length > 0) {
-    lines.push("", "Warnings:");
-    for (const w of warnings) lines.push(`  - ${w}`);
-  }
-  if (issues.length > 0) {
-    lines.push("", "Issues (must be resolved before patching):");
-    for (const e of issues) lines.push(`  - ${e}`);
-  }
-
-  return {
-    ok,
-    issues,
-    warnings,
+  const est = checkBudgetsAndFootprint(m, { blockSamples, measured, imports: scan.imports }, out);
+  const base = {
+    ok: out.issues.length === 0,
+    issues: out.issues,
+    warnings: out.warnings,
     blockSamples,
-    nIn: h.nIn,
-    nOut: h.nOut,
+    nIn: m.header.nIn,
+    nOut: m.header.nOut,
     nParams: m.params.length,
     cycles: measured.cycles,
-    dspCost,
-    stateInt: h.stateInt,
-    stateExt: h.stateExt,
+    dspCost: est.dspCost,
+    stateInt: m.header.stateInt,
+    stateExt: m.header.stateExt,
     codeWords: measured.code,
     dataWords: measured.data,
-    estimatedBlock3Words,
-    estimatedEntry2Bytes,
-    maxNamSlots,
-    imports,
-    refusedImports,
-    unknownImportIds,
-    reportText: `${lines.join("\n")}\n`,
+    estimatedBlock3Words: est.estimatedBlock3Words,
+    estimatedEntry2Bytes: est.estimatedEntry2Bytes,
+    maxNamSlots: est.maxNamSlots,
+    imports: scan.imports,
+    refusedImports: scan.refusedImports,
+    unknownImportIds: scan.unknownImportIds,
   };
+  return { ...base, reportText: formatHxtraReport(m, base) };
 }
 
 export interface StompFitAdvice {
   fits: boolean;
   changes: string[];
   notes: string[];
+}
+
+function adviseKnobCount(count: number, changes: string[]): void {
+  if (count === 0) {
+    changes.push("Add at least 1 control so the HX Stomp block has a knob.");
+  } else if (count > HXTRA_MAX_KNOBS) {
+    const extra = count - HXTRA_MAX_KNOBS;
+    changes.push(
+      `Remove ${extra} control${extra === 1 ? "" : "s"} (it has ${count}; HX Stomp maps at most ${HXTRA_MAX_KNOBS}).`,
+    );
+  }
+}
+
+function adviseIoCounts(nIn: number, nOut: number, out: { changes: string[]; notes: string[] }): void {
+  if (nIn === 2) {
+    out.notes.push("This sound has stereo inputs; HX Stomp runs it as a mono effect (stereo input summed to mono).");
+  } else if (nIn !== 1) {
+    out.changes.push(`Change the sound to 1 or 2 audio inputs (it currently has ${nIn}).`);
+  }
+  if (nOut !== 1 && nOut !== 2) {
+    out.changes.push(`Change the sound to 1 or 2 audio outputs (it currently has ${nOut}).`);
+  }
 }
 
 /** Plain-language pre-build fit check and actionable changes for the one-click HX Stomp RAM run. */
@@ -470,26 +554,37 @@ export function stompPrecheckAdvice(info: ModuleInfo): StompFitAdvice {
   if (info.size === "unit") {
     changes.push("Use a single-block sound instead of a whole-unit (two-DSP) sound; HX Stomp has one DSP.");
   }
-  if (info.nIn === 2) {
-    notes.push("This sound has stereo inputs; HX Stomp runs it as a mono effect (stereo input summed to mono).");
-  } else if (info.nIn !== 1) {
-    changes.push(`Change the sound to 1 or 2 audio inputs (it currently has ${info.nIn}).`);
-  }
-  if (info.nOut !== 1 && info.nOut !== 2) {
-    changes.push(`Change the sound to 1 or 2 audio outputs (it currently has ${info.nOut}).`);
-  }
-  if (info.params.length === 0) {
-    changes.push("Add at least 1 control so the HX Stomp block has a knob.");
-  } else if (info.params.length > HXTRA_MAX_KNOBS) {
-    const extra = info.params.length - HXTRA_MAX_KNOBS;
-    changes.push(
-      `Remove ${extra} control${extra === 1 ? "" : "s"} (it has ${info.params.length}; HX Stomp maps at most ${HXTRA_MAX_KNOBS}).`,
-    );
-  }
+  adviseIoCounts(info.nIn, info.nOut, { changes, notes });
+  adviseKnobCount(info.params.length, changes);
   if (info.params.some((p) => p.resource === "ir" || p.resource === "model")) {
     changes.push("Remove the impulse response or amp model loader; HX Stomp RAM run cannot load external resources.");
   }
   return { fits: changes.length === 0, changes, notes };
+}
+
+function adviseMemoryAndCpu(rep: HxtraReport, changes: string[]): void {
+  if (rep.stateInt > HXTRA_DM_STATE_MAX) {
+    changes.push(
+      `Reduce internal state memory from ${rep.stateInt} to at most ${HXTRA_DM_STATE_MAX} words (shorten small buffers or filter banks).`,
+    );
+  }
+  if (rep.stateExt > HXTRA_SDRAM_STATE_MAX) {
+    changes.push(
+      `Shorten delay lines so external memory drops from ${rep.stateExt} to at most ${HXTRA_SDRAM_STATE_MAX} words.`,
+    );
+  }
+  if (rep.dspCost > HXTRA_MAX_DSP_COST) {
+    changes.push(
+      `Simplify the DSP chain so CPU usage drops from ${(rep.dspCost / 100).toFixed(1)}% to at most ${HXTRA_MAX_DSP_COST / 100}%.`,
+    );
+  }
+  const codeTooBig =
+    rep.estimatedBlock3Words > HXTRA_SLOT_BUDGETS[2].words || rep.estimatedEntry2Bytes > HXTRA_SLOT_BUDGETS[2].e2Bytes;
+  if (codeTooBig) {
+    changes.push(
+      "Simplify the sound or use fewer heavy math functions (sin/cos/tan/pow) so its compiled code fits in HX Stomp memory.",
+    );
+  }
 }
 
 /** Plain-language post-compile advice saying what to change when a built .ohx does not fit HX Stomp. */
@@ -510,31 +605,7 @@ export function stompReportAdvice(rep: HxtraReport): StompFitAdvice {
   if (rep.refusedImports.length > 0) {
     changes.push(`Remove features that require unsupported runtime helpers (${rep.refusedImports.join(", ")}).`);
   }
-  if (rep.stateInt > HXTRA_DM_STATE_MAX) {
-    changes.push(
-      `Reduce internal state memory from ${rep.stateInt} to at most ${HXTRA_DM_STATE_MAX} words (shorten small buffers or filter banks).`,
-    );
-  }
-  if (rep.stateExt > HXTRA_SDRAM_STATE_MAX) {
-    changes.push(
-      `Shorten delay lines so external memory drops from ${rep.stateExt} to at most ${HXTRA_SDRAM_STATE_MAX} words.`,
-    );
-  }
-  if (rep.dspCost > HXTRA_MAX_DSP_COST) {
-    changes.push(
-      `Simplify the DSP chain so CPU usage drops from ${(rep.dspCost / 100).toFixed(1)}% to at most ${HXTRA_MAX_DSP_COST / 100}%.`,
-    );
-  }
-  if (
-    rep.estimatedBlock3Words > HXTRA_SLOT_BUDGETS[2].words ||
-    rep.estimatedEntry2Bytes > HXTRA_SLOT_BUDGETS[2].e2Bytes
-  ) {
-    changes.push(
-      "Simplify the sound or use fewer heavy math functions (sin/cos/tan/pow) so its compiled code fits in HX Stomp memory.",
-    );
-  }
-  if (changes.length === 0) {
-    changes.push(...rep.issues);
-  }
+  adviseMemoryAndCpu(rep, changes);
+  if (changes.length === 0) changes.push(...rep.issues);
   return { fits: false, changes, notes: [] };
 }

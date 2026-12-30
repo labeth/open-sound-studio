@@ -94,10 +94,9 @@ class Builder {
     return JSON.parse(this.#read(this.#x.text(), this.#x.text_len()));
   }
   buildStompRam(ohx, opts = {}) {
-    const ohxPtr = this.#give(ohx);
     const optsBytes = encoder.encode(JSON.stringify(opts));
-    const optsPtr = this.#give(optsBytes);
-    this.#x.stomp_build_ram(ohxPtr, ohx.length, optsPtr, optsBytes.length);
+    const ptr = this.#give(ohx, optsBytes);
+    this.#x.stomp_build_ram(ptr, ohx.length, optsBytes.length);
     const rep = JSON.parse(this.#read(this.#x.text(), this.#x.text_len()));
     if (!rep.ok) return rep;
     const blob = this.#readBytes(this.#x.stomp_blob(), this.#x.stomp_blob_len());
@@ -109,11 +108,14 @@ class Builder {
     return { ...rep, plan: { regions, checks: rep.checks } };
   }
   patchStompHxf(stockHxf, ohx, opts = {}) {
-    const hxfPtr = this.#give(stockHxf);
-    const ohxPtr = this.#give(ohx);
     const optsBytes = encoder.encode(JSON.stringify(opts));
-    const optsPtr = this.#give(optsBytes);
-    this.#x.stomp_patch_hxf(hxfPtr, stockHxf.length, ohxPtr, ohx.length, optsPtr, optsBytes.length);
+    const hdr = new Uint8Array(8);
+    const v = new DataView(hdr.buffer);
+    v.setUint32(0, stockHxf.length, true);
+    v.setUint32(4, ohx.length, true);
+    const total = hdr.length + stockHxf.length + ohx.length + optsBytes.length;
+    const ptr = this.#give(hdr, stockHxf, ohx, optsBytes);
+    this.#x.stomp_patch_hxf(ptr, total);
     const rep = JSON.parse(this.#read(this.#x.text(), this.#x.text_len()));
     return rep.ok ? { ...rep, hxf: this.#readBytes(this.#x.stomp_blob(), this.#x.stomp_blob_len()) } : rep;
   }

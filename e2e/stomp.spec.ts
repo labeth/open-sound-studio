@@ -11,6 +11,33 @@ import { test } from "./trace.ts";
 const STOCK_HXF = process.env.STOMP_E2E_STOCK_HXF ?? "";
 const OUT_DIR = process.env.STOMP_E2E_OUT_DIR ?? "";
 
+const SOUND_V1 = `declare name "Studio Gain";
+declare author "Tester";
+declare license "GPL-3.0-or-later";
+declare version "1.0.0";
+declare helix_class "utility";
+declare helix_module "org.test.stomp.studiogain";
+gain = hslider("Gain", 0.5, 0, 2, 0.01);
+process = _ * gain;
+`;
+
+interface StandInSnapshot {
+  standIn: {
+    runs: number;
+    phase: string;
+    dfuBytes: number;
+    emmcChecks: number;
+    sdramRegions: { addr: number; length: number; crc: number }[];
+    goTriggered: boolean;
+  };
+  buildMs: number;
+  displayName: string;
+  category: string;
+  ohx: number[];
+  regions: { addr: number; label: string; bytes: number[] }[];
+  checks: [number, number, number, number][];
+}
+
 /** Injects a named StompUsbStandIn on window.__STUDIO_STOMP_USB__ inside the muted browser. */
 async function injectStandIn(page: Page, checksMap: Record<string, number>): Promise<void> {
   await page.addInitScript((emmcMap: Record<string, number>) => {
@@ -63,6 +90,12 @@ async function injectStandIn(page: Page, checksMap: Record<string, number>): Pro
       return b;
     };
     const pad4 = (b: Uint8Array): Uint8Array => (b.length % 4 ? concat([b, new Uint8Array(4 - (b.length % 4))]) : b);
+    const toU8 = (data?: ArrayBufferView | ArrayBuffer): Uint8Array =>
+      !data
+        ? new Uint8Array(0)
+        : data instanceof ArrayBuffer
+          ? new Uint8Array(data)
+          : new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
     const parseIn = (buf: Uint8Array) => {
       const out: { flags: number | null; data: Uint8Array }[] = [];
       let off = 0;
@@ -80,6 +113,19 @@ async function injectStandIn(page: Page, checksMap: Record<string, number>): Pro
         off += (8 + len + 3) & ~3;
       }
       return out;
+    };
+    const aaReply = (cmd: number): { flags: number; body: Uint8Array; enter?: boolean } | null => {
+      if (cmd === 1) return { flags: F_DATA, body: new Uint8Array([1, 4, 4, 4]) };
+      if (cmd === 3) return { flags: F_DATA, body: new Uint8Array(36) };
+      if (cmd === 2) return { flags: F_DATA, body: leWords([0]), enter: true };
+      return null;
+    };
+    const isSvc3 = (d: Uint8Array) => d.length === 9 && d[0] === 0 && d[8] === 3;
+    const isHello = (d: Uint8Array) => d.length === 10 && d[0] === 1;
+    const line6Reply = (d: Uint8Array): { flags: number; body: Uint8Array; enter?: boolean } | null => {
+      if (isSvc3(d)) return { flags: F_WIN, body: new Uint8Array(0) };
+      if (isHello(d)) return { flags: F_DATA, body: concat([leWords([1, 2]), new Uint8Array(2)]) };
+      return d.length === 4 && d[0] === 0xaa ? aaReply(d[3]) : null;
     };
 
     const state = {
@@ -123,6 +169,18 @@ async function injectStandIn(page: Page, checksMap: Record<string, number>): Pro
           outQ.push(msg);
         }
       };
+      const onMsg = (flags: number | null, data: Uint8Array) => {
+        if (flags === null) return;
+        if (flags & F_SYN) {
+          push(F_SYN, new Uint8Array(0));
+          return;
+        }
+        if (!(flags & F_DATA)) return;
+        const rep = line6Reply(data);
+        if (!rep) return;
+        if (rep.enter) entered = true;
+        push(rep.flags, rep.body);
+      };
       return {
         vendorId: 0x0e41,
         productId: 0x4246,
@@ -162,25 +220,7 @@ async function injectStandIn(page: Page, checksMap: Record<string, number>): Pro
           });
         },
         async transferOut(_ep: number, data: ArrayBufferView | ArrayBuffer) {
-          const raw =
-            data instanceof ArrayBuffer
-              ? new Uint8Array(data)
-              : new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
-          for (const m of parseIn(raw)) {
-            if (m.flags === null) continue;
-            if (m.flags & F_SYN) push(F_SYN, new Uint8Array(0));
-            else if (m.flags & F_DATA) {
-              const d = m.data;
-              if (d.length === 9 && d[0] === 0 && d[8] === 3) push(F_WIN, new Uint8Array(0));
-              else if (d.length === 10 && d[0] === 1) push(F_DATA, concat([leWords([1, 2]), new Uint8Array(2)]));
-              else if (d.length === 4 && d[0] === 0xaa && d[3] === 1) push(F_DATA, new Uint8Array([1, 4, 4, 4]));
-              else if (d.length === 4 && d[0] === 0xaa && d[3] === 3) push(F_DATA, new Uint8Array(36));
-              else if (d.length === 4 && d[0] === 0xaa && d[3] === 2) {
-                entered = true;
-                push(F_DATA, leWords([0]));
-              }
-            }
-          }
+          for (const m of parseIn(toU8(data))) onMsg(m.flags, m.data);
           return { status: "ok" };
         },
       };
@@ -212,7 +252,7 @@ async function injectStandIn(page: Page, checksMap: Record<string, number>): Pro
         },
         async controlTransferOut(setup: { request: number }, data?: ArrayBufferView | ArrayBuffer) {
           if (setup.request === 1) {
-            const len = data ? (data instanceof ArrayBuffer ? data.byteLength : data.byteLength) : 0;
+            const len = toU8(data).length;
             if (len === 0) manifested = true;
             else bytes += len;
           }
@@ -290,10 +330,7 @@ async function injectStandIn(page: Page, checksMap: Record<string, number>): Pro
           } else if (setup.request === RB.REQ_LEN) {
             reqLen = arg;
           } else if (setup.request === RB.REQ_DATA && data) {
-            const raw =
-              data instanceof ArrayBuffer
-                ? new Uint8Array(data)
-                : new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
+            const raw = toU8(data);
             parts.push(raw.slice());
             curAddr += raw.length;
           } else if (setup.request === RB.REQ_GO) {
@@ -323,6 +360,76 @@ async function injectStandIn(page: Page, checksMap: Record<string, number>): Pro
   }, checksMap);
 }
 
+function loadCliEmmcMap(): Record<string, number> {
+  const emmcMap: Record<string, number> = {};
+  if (!process.env.STOMP_E2E_CLI_PLAN) return emmcMap;
+  const meta = JSON.parse(readFileSync(join(process.env.STOMP_E2E_CLI_PLAN, "plan.json"), "utf8")) as {
+    checks: [number, number, number, number][];
+  };
+  for (const [first, count, crc] of meta.checks) emmcMap[`${first}:${count}`] = crc;
+  return emmcMap;
+}
+
+async function seedStandInEmmcFromPlan(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    const g = globalThis as unknown as {
+      __STUDIO_STOMP_LAST_PLAN__?: { plan: { checks: [number, number, number, number][] } };
+      __STUDIO_STOMP_STANDIN__?: { emmcMap: Record<string, number> };
+    };
+    const checks = g.__STUDIO_STOMP_LAST_PLAN__?.plan.checks ?? [];
+    if (!g.__STUDIO_STOMP_STANDIN__) return;
+    for (const [first, count, crc] of checks) g.__STUDIO_STOMP_STANDIN__.emmcMap[`${first}:${count}`] = crc;
+  });
+}
+
+async function readStandInSnapshot(page: Page): Promise<StandInSnapshot> {
+  return page.evaluate(() => {
+    const g = globalThis as unknown as {
+      __STUDIO_STOMP_STANDIN__: StandInSnapshot["standIn"];
+      __STUDIO_STOMP_LAST_PLAN__: {
+        buildMs: number;
+        displayName: string;
+        category: string;
+        ohx: Uint8Array;
+        plan: {
+          regions: { addr: number; label: string; bytes: Uint8Array }[];
+          checks: [number, number, number, number][];
+        };
+      };
+    };
+    const lp = g.__STUDIO_STOMP_LAST_PLAN__;
+    return {
+      standIn: g.__STUDIO_STOMP_STANDIN__,
+      buildMs: lp.buildMs,
+      displayName: lp.displayName,
+      category: lp.category,
+      ohx: Array.from(lp.ohx),
+      regions: lp.plan.regions.map((r) => ({ addr: r.addr, label: r.label, bytes: Array.from(r.bytes) })),
+      checks: lp.plan.checks,
+    };
+  });
+}
+
+function writeSnapshotArtifacts(outDir: string, snap: StandInSnapshot): void {
+  mkdirSync(outDir, { recursive: true });
+  writeFileSync(join(outDir, "browser_v1.ohx"), new Uint8Array(snap.ohx));
+  const planDir = join(outDir, "browser_v1_plan");
+  mkdirSync(planDir, { recursive: true });
+  const metaRegions = snap.regions.map((r, i) => {
+    const file = `${String(i).padStart(2, "0")}_${r.addr.toString(16).padStart(8, "0")}.bin`;
+    writeFileSync(join(planDir, file), new Uint8Array(r.bytes));
+    return { addr: r.addr, file, label: r.label };
+  });
+  writeFileSync(join(planDir, "plan.json"), JSON.stringify({ regions: metaRegions, checks: snap.checks }));
+}
+
+async function setEditorCode(page: Page, code: string): Promise<void> {
+  const editor = page.locator(".cm-content");
+  await editor.click();
+  await page.keyboard.press("Control+a");
+  await page.keyboard.insertText(code);
+}
+
 test("Try on HX Stomp warns before build on an incompatible sound and shows safety notice on a fitting one", async ({
   page,
 }) => {
@@ -330,7 +437,6 @@ test("Try on HX Stomp warns before build on an incompatible sound and shows safe
   await beginKind(page, "Utility");
   await expect(page.getByText(/^Works\. Compiled in/)).toBeVisible({ timeout: 20_000 });
 
-  // Write a sound with 9 controls -> should fail precheck BEFORE building with actionable advice.
   const nineKnobs = `declare name "Too Many Knobs";
 declare author "Tester";
 declare license "GPL-3.0-or-later";
@@ -340,10 +446,7 @@ declare helix_module "org.test.stomp.nine";
 k(i) = hslider("K%i", 0.5, 0, 1, 0.01);
 process = _ * (k(1)+k(2)+k(3)+k(4)+k(5)+k(6)+k(7)+k(8)+k(9)) / 9;
 `;
-  const editor = page.locator(".cm-content");
-  await editor.click();
-  await page.keyboard.press("Control+a");
-  await page.keyboard.insertText(nineKnobs);
+  await setEditorCode(page, nineKnobs);
   await expect(page.getByRole("heading", { name: "Too Many Knobs" })).toBeVisible({ timeout: 20_000 });
   await expect(page.getByRole("button", { name: "Try on HX Stomp" })).toBeEnabled();
   await page.getByRole("button", { name: "Try on HX Stomp" }).click();
@@ -355,7 +458,6 @@ process = _ * (k(1)+k(2)+k(3)+k(4)+k(5)+k(6)+k(7)+k(8)+k(9)) / 9;
   await expect(dlg).not.toContainText("Install");
   await dlg.getByRole("button", { name: "Close" }).last().click();
 
-  // Now fix the sound to 1 knob -> precheck passes, asks for .hxf once + shows short safety text.
   const oneKnob = `declare name "Easy Gain";
 declare author "Tester";
 declare license "GPL-3.0-or-later";
@@ -365,9 +467,7 @@ declare helix_module "org.test.stomp.easy";
 gain = hslider("Gain", 0.5, 0, 2, 0.01);
 process = _ * gain;
 `;
-  await editor.click();
-  await page.keyboard.press("Control+a");
-  await page.keyboard.insertText(oneKnob);
+  await setEditorCode(page, oneKnob);
   await expect(page.getByRole("heading", { name: "Easy Gain" })).toBeVisible({ timeout: 20_000 });
   await page.getByRole("button", { name: "Try on HX Stomp" }).click();
   await expect(dlg).toContainText("Step 1: Choose your stock HX Stomp 3.80.0 firmware (.hxf)");
@@ -376,151 +476,69 @@ process = _ * gain;
   await expect(dlg).toContainText("RAM run only");
 });
 
-test("one-click Try on HX Stomp builds in-page and runs over WebUSB stand-in (Run 1 and fast Run 2)", async ({
-  page,
-}) => {
-  test.skip(!STOCK_HXF, "STOMP_E2E_STOCK_HXF not set");
-  test.setTimeout(180_000);
-  // Precompute stock eMMC CRCs from CLI plan if available, else read from plan checks dynamically after build
-  const emmcMap: Record<string, number> = {};
-  if (process.env.STOMP_E2E_CLI_PLAN) {
-    const meta = JSON.parse(readFileSync(join(process.env.STOMP_E2E_CLI_PLAN, "plan.json"), "utf8")) as {
-      checks: [number, number, number, number][];
-    };
-    for (const [first, count, crc] of meta.checks) emmcMap[`${first}:${count}`] = crc;
-  }
-  await injectStandIn(page, emmcMap);
-
-  await open(page, "create");
-  await beginKind(page, "Utility");
-  await expect(page.getByText(/^Works\. Compiled in/)).toBeVisible({ timeout: 20_000 });
-
-  const soundV1 = `declare name "Studio Gain";
-declare author "Tester";
-declare license "GPL-3.0-or-later";
-declare version "1.0.0";
-declare helix_class "utility";
-declare helix_module "org.test.stomp.studiogain";
-gain = hslider("Gain", 0.5, 0, 2, 0.01);
-process = _ * gain;
-`;
-  const editor = page.locator(".cm-content");
-  await editor.click();
-  await page.keyboard.press("Control+a");
-  await page.keyboard.insertText(soundV1);
-  await expect(page.getByRole("heading", { name: "Studio Gain" })).toBeVisible({ timeout: 20_000 });
-
-  // ---- RUN 1 (first time: click Try on HX Stomp -> pick .hxf once -> tick safety -> click Run from RAM) ----
-  const tRun1Start = Date.now();
-  await page.getByRole("button", { name: "Try on HX Stomp" }).click();
-  const dlg = page.getByRole("dialog");
-  await dlg.locator('input[type="file"]').setInputFiles(STOCK_HXF);
-
-  // Wait for automatic in-page build + patch to complete
-  await expect(dlg.getByText("Ready for HX Stomp RAM run")).toBeVisible({ timeout: 90_000 });
-
-  // If emmcMap was empty, populate it from the page's built plan so the stand-in simulates stock 3.80.0 eMMC
-  if (Object.keys(emmcMap).length === 0) {
-    await page.evaluate(() => {
-      const g = globalThis as unknown as {
-        __STUDIO_STOMP_LAST_PLAN__?: { plan: { checks: [number, number, number, number][] } };
-        __STUDIO_STOMP_STANDIN__?: { emmcMap: Record<string, number> };
-      };
-      if (g.__STUDIO_STOMP_LAST_PLAN__ && g.__STUDIO_STOMP_STANDIN__) {
-        for (const [first, count, crc] of g.__STUDIO_STOMP_LAST_PLAN__.plan.checks) {
-          g.__STUDIO_STOMP_STANDIN__.emmcMap[`${first}:${count}`] = crc;
-        }
-      }
-    });
-  }
-
-  await dlg.getByRole("checkbox").check();
-  await dlg.getByRole("button", { name: "Run from RAM on HX Stomp" }).click();
-  await expect(dlg.getByText("Running from HX Stomp RAM")).toBeVisible({ timeout: 30_000 });
-  const run1Ms = Date.now() - tRun1Start;
-
-  const standInRun1 = await page.evaluate(() => {
-    const g = globalThis as unknown as {
-      __STUDIO_STOMP_STANDIN__: {
-        runs: number;
-        phase: string;
-        dfuBytes: number;
-        emmcChecks: number;
-        sdramRegions: { addr: number; length: number; crc: number }[];
-        goTriggered: boolean;
-      };
-      __STUDIO_STOMP_LAST_PLAN__: {
-        buildMs: number;
-        displayName: string;
-        category: string;
-        presetId: number;
-        dspCost: number;
-        ohx: Uint8Array;
-        plan: {
-          regions: { addr: number; label: string; bytes: Uint8Array }[];
-          checks: [number, number, number, number][];
-        };
-      };
-    };
-    return {
-      standIn: g.__STUDIO_STOMP_STANDIN__,
-      buildMs: g.__STUDIO_STOMP_LAST_PLAN__.buildMs,
-      displayName: g.__STUDIO_STOMP_LAST_PLAN__.displayName,
-      category: g.__STUDIO_STOMP_LAST_PLAN__.category,
-      ohx: Array.from(g.__STUDIO_STOMP_LAST_PLAN__.ohx),
-      regions: g.__STUDIO_STOMP_LAST_PLAN__.plan.regions.map((r) => ({
-        addr: r.addr,
-        label: r.label,
-        bytes: Array.from(r.bytes),
-      })),
-      checks: g.__STUDIO_STOMP_LAST_PLAN__.plan.checks,
-    };
-  });
-
-  expect(standInRun1.standIn.runs).toBe(1);
-  expect(standInRun1.standIn.phase).toBe("running");
-  expect(standInRun1.standIn.goTriggered).toBe(true);
-  expect(standInRun1.standIn.dfuBytes).toBe(4112);
-  expect(standInRun1.standIn.emmcChecks).toBe(standInRun1.checks.length);
-  expect(standInRun1.standIn.sdramRegions.length).toBe(standInRun1.regions.length);
-
-  if (OUT_DIR) {
-    mkdirSync(OUT_DIR, { recursive: true });
-    writeFileSync(join(OUT_DIR, "browser_v1.ohx"), new Uint8Array(standInRun1.ohx));
-    const planDir = join(OUT_DIR, "browser_v1_plan");
-    mkdirSync(planDir, { recursive: true });
-    const metaRegions = standInRun1.regions.map((r, i) => {
-      const file = `${String(i).padStart(2, "0")}_${r.addr.toString(16).padStart(8, "0")}.bin`;
-      writeFileSync(join(planDir, file), new Uint8Array(r.bytes));
-      return { addr: r.addr, file, label: r.label };
-    });
-    writeFileSync(join(planDir, "plan.json"), JSON.stringify({ regions: metaRegions, checks: standInRun1.checks }));
-  }
-
-  await dlg.getByRole("button", { name: "Close" }).last().click();
-
-  // ---- RUN 2 (after editing sound: NO .hxf picker, NO safety checkbox -> only 2 clicks!) ----
+async function runFastSecondPass(page: Page): Promise<number> {
   await page.evaluate(() => {
-    const g = globalThis as unknown as { __STUDIO_STOMP_STANDIN__: { reset(): void } };
-    g.__STUDIO_STOMP_STANDIN__.reset();
+    (globalThis as unknown as { __STUDIO_STOMP_STANDIN__: { reset(): void } }).__STUDIO_STOMP_STANDIN__.reset();
   });
-  const soundV2 = soundV1.replace('hslider("Gain", 0.5, 0, 2, 0.01)', 'hslider("Gain", 0.75, 0, 2, 0.01)');
-  await editor.click();
-  await page.keyboard.press("Control+a");
-  await page.keyboard.insertText(soundV2);
-
+  await setEditorCode(page, SOUND_V1.replace('hslider("Gain", 0.5, 0, 2, 0.01)', 'hslider("Gain", 0.75, 0, 2, 0.01)'));
   const tRun2Start = Date.now();
   await page.getByRole("button", { name: "Try on HX Stomp" }).click();
+  const dlg = page.getByRole("dialog");
   await expect(dlg).not.toContainText("Step 1: Choose your stock");
   await expect(dlg).not.toContainText("Read before your first HX Stomp run");
   await expect(dlg.getByText("Ready for HX Stomp RAM run")).toBeVisible({ timeout: 90_000 });
   await dlg.getByRole("button", { name: "Run from RAM on HX Stomp" }).click();
   await expect(dlg.getByText("Running from HX Stomp RAM")).toBeVisible({ timeout: 30_000 });
-  const run2Ms = Date.now() - tRun2Start;
+  return Date.now() - tRun2Start;
+}
 
-  const timing = { run1Ms, run2Ms, run1BuildMs: standInRun1.buildMs };
+test("one-click Try on HX Stomp builds in-page and runs over WebUSB stand-in (Run 1 and fast Run 2)", async ({
+  page,
+}) => {
+  test.skip(!STOCK_HXF, "STOMP_E2E_STOCK_HXF not set");
+  test.setTimeout(180_000);
+  const emmcMap = loadCliEmmcMap();
+  await injectStandIn(page, emmcMap);
+
+  await open(page, "create");
+  await beginKind(page, "Utility");
+  await expect(page.getByText(/^Works\. Compiled in/)).toBeVisible({ timeout: 20_000 });
+  await setEditorCode(page, SOUND_V1);
+  await expect(page.getByRole("heading", { name: "Studio Gain" })).toBeVisible({ timeout: 20_000 });
+
+  const tRun1Start = Date.now();
+  await page.getByRole("button", { name: "Try on HX Stomp" }).click();
+  const dlg = page.getByRole("dialog");
+  await dlg.locator('input[type="file"]').setInputFiles(STOCK_HXF);
+  await expect(dlg.getByText("Ready for HX Stomp RAM run")).toBeVisible({ timeout: 90_000 });
+  if (Object.keys(emmcMap).length === 0) await seedStandInEmmcFromPlan(page);
+  await dlg.getByRole("checkbox").check();
+  await dlg.getByRole("button", { name: "Run from RAM on HX Stomp" }).click();
+  await expect(dlg.getByText("Running from HX Stomp RAM")).toBeVisible({ timeout: 30_000 });
+  const run1Ms = Date.now() - tRun1Start;
+
+  const snap = await readStandInSnapshot(page);
+  expect({
+    runs: snap.standIn.runs,
+    phase: snap.standIn.phase,
+    goTriggered: snap.standIn.goTriggered,
+    dfuBytes: snap.standIn.dfuBytes,
+    emmcChecks: snap.standIn.emmcChecks,
+    regionCount: snap.standIn.sdramRegions.length,
+  }).toEqual({
+    runs: 1,
+    phase: "running",
+    goTriggered: true,
+    dfuBytes: 4112,
+    emmcChecks: snap.checks.length,
+    regionCount: snap.regions.length,
+  });
+  if (OUT_DIR) writeSnapshotArtifacts(OUT_DIR, snap);
+  await dlg.getByRole("button", { name: "Close" }).last().click();
+
+  const run2Ms = await runFastSecondPass(page);
   if (OUT_DIR) {
-    writeFileSync(join(OUT_DIR, "timing.json"), JSON.stringify(timing, null, 2));
+    writeFileSync(join(OUT_DIR, "timing.json"), JSON.stringify({ run1Ms, run2Ms, run1BuildMs: snap.buildMs }, null, 2));
   }
   expect(run2Ms).toBeLessThan(90_000);
 });

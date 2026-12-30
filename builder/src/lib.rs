@@ -323,25 +323,19 @@ pub unsafe extern "C" fn stomp_load_cache(at: *mut u8, len: usize) {
 }
 
 /// Build the HX Stomp RAM-run plan (SDRAM regions + eMMC checks) from the loaded stock cache
-/// and a compiled `.ohx` module. JSON manifest goes to [`text`]; concatenated region bytes go
-/// to [`stomp_blob`].
+/// and a compiled `.ohx` module. The caller packs `[ohx][opts_json]` into one buffer of [`alloc`].
+/// JSON manifest goes to [`text`]; concatenated region bytes go to [`stomp_blob`].
 ///
 /// # Safety
-/// `ohx_at` and `opts_at` are buffers of [`alloc`] with lengths `ohx_len` and `opts_len`.
+/// `at` is a buffer of [`alloc`] of `ohx_len + opts_len` bytes.
 #[no_mangle]
-pub unsafe extern "C" fn stomp_build_ram(
-    ohx_at: *mut u8,
-    ohx_len: usize,
-    opts_at: *mut u8,
-    opts_len: usize,
-) {
+pub unsafe extern "C" fn stomp_build_ram(at: *mut u8, ohx_len: usize, opts_len: usize) {
     // SAFETY: the caller's contract.
-    let ohx = unsafe { taken(ohx_at, ohx_len) };
-    // SAFETY: the caller's contract.
-    let opts_raw = unsafe { taken(opts_at, opts_len) };
-    let opts: stomp::StompOpts = serde_json::from_slice(&opts_raw).unwrap_or_default();
+    let both = unsafe { taken(at, ohx_len + opts_len) };
+    let (ohx, opts_raw) = both.split_at(ohx_len);
+    let opts: stomp::StompOpts = serde_json::from_slice(opts_raw).unwrap_or_default();
     let res = STOMP_STOCK.with_borrow(|slot| match slot.as_ref() {
-        Some(stock) => stomp::build_ram_from_cache(stock, &ohx, &opts),
+        Some(stock) => stomp::build_ram_from_cache(stock, ohx, &opts),
         None => Err("Load your stock HX Stomp 3.80.0 .hxf firmware first.".into()),
     });
     match res {
@@ -372,28 +366,31 @@ pub unsafe extern "C" fn stomp_build_ram(
 }
 
 /// Full `.hxf` -> patched `.hxf` build (used by offline verification tests to assert exact
-/// byte-for-byte identity with the CLI build). Returns JSON `{ ok, error }` in [`text`] and
-/// the packed `.hxf` bytes in [`stomp_blob`].
+/// byte-for-byte identity with the CLI build). The caller packs `[u32 hxf_len][u32 ohx_len][hxf][ohx][opts_json]`
+/// into one buffer of [`alloc`]. Returns JSON `{ ok, error }` in [`text`] and packed `.hxf` in [`stomp_blob`].
 ///
 /// # Safety
-/// `hxf_at`, `ohx_at`, `opts_at` are buffers of [`alloc`] with their given lengths.
+/// `at` is a buffer of [`alloc`] of `len` bytes.
 #[no_mangle]
-pub unsafe extern "C" fn stomp_patch_hxf(
-    hxf_at: *mut u8,
-    hxf_len: usize,
-    ohx_at: *mut u8,
-    ohx_len: usize,
-    opts_at: *mut u8,
-    opts_len: usize,
-) {
+pub unsafe extern "C" fn stomp_patch_hxf(at: *mut u8, len: usize) {
     // SAFETY: the caller's contract.
-    let hxf = unsafe { taken(hxf_at, hxf_len) };
-    // SAFETY: the caller's contract.
-    let ohx = unsafe { taken(ohx_at, ohx_len) };
-    // SAFETY: the caller's contract.
-    let opts_raw = unsafe { taken(opts_at, opts_len) };
-    let opts: stomp::StompOpts = serde_json::from_slice(&opts_raw).unwrap_or_default();
-    let reply = match stomp::patch_full_hxf(&hxf, &ohx, &opts) {
+    let buf = unsafe { taken(at, len) };
+    let res = if buf.len() < 8 {
+        Err("Truncated stomp_patch_hxf request.".into())
+    } else {
+        let hxf_len = stomp::hxf::le32(&buf, 0) as usize;
+        let ohx_len = stomp::hxf::le32(&buf, 4) as usize;
+        let hxf_end = 8usize.saturating_add(hxf_len);
+        let ohx_end = hxf_end.saturating_add(ohx_len);
+        if ohx_end > buf.len() {
+            Err("Invalid lengths in stomp_patch_hxf request.".into())
+        } else {
+            let opts: stomp::StompOpts =
+                serde_json::from_slice(&buf[ohx_end..]).unwrap_or_default();
+            stomp::patch_full_hxf(&buf[8..hxf_end], &buf[hxf_end..ohx_end], &opts)
+        }
+    };
+    let reply = match res {
         Ok((_l6ia, patched_hxf, _plan)) => {
             STOMP_BLOB.set(patched_hxf);
             StompStockReply {
@@ -511,6 +508,15 @@ const blk_class module_class = {
         }
     }
 
+    fn maybe_write_test_ohx(want_block: u32, ohx: &[u8]) {
+        if want_block == 16 {
+            if let Ok(dir) = std::env::var("STUDIO_BUILDER_TEST_OUT") {
+                std::fs::write(std::path::Path::new(&dir).join("studio_gain_b16.ohx"), ohx)
+                    .expect("write test ohx");
+            }
+        }
+    }
+
     #[test]
     fn builds_block_16_and_default_32_modules() {
         for (req_block, want_block) in [(None, 32u32), (Some(16u32), 16u32)] {
@@ -530,12 +536,7 @@ const blk_class module_class = {
             assert_eq!(m.image.n_in, 1);
             assert_eq!(m.image.n_out, 1);
             assert_eq!(m.params.len(), 1);
-            if let Ok(dir) = std::env::var("STUDIO_BUILDER_TEST_OUT") {
-                if want_block == 16 {
-                    std::fs::write(std::path::Path::new(&dir).join("studio_gain_b16.ohx"), &ohx)
-                        .expect("write test ohx");
-                }
-            }
+            maybe_write_test_ohx(want_block, &ohx);
         }
     }
 

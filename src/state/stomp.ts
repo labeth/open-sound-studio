@@ -94,9 +94,14 @@ export async function importStompStockFile(file: File, watch: Watch): Promise<St
   return entry;
 }
 
-async function sourceKeyOf(
-  s: Sound,
-): Promise<{ key: string; source: string; ui: string | null; presets: string | null }> {
+interface SourceBundle {
+  key: string;
+  source: string;
+  ui: string | null;
+  presets: string | null;
+}
+
+async function sourceKeyOf(s: Sound): Promise<SourceBundle> {
   const source = await wholeSource(s);
   const ui = await panelOf(s);
   const presets = presetsText(s.info.module, s.presets);
@@ -104,84 +109,89 @@ async function sourceKeyOf(
   return { key, source, ui, presets };
 }
 
+async function buildOrPatchOhx(
+  ctx: { sound: Sound; stock: StoredStompStock; bundle: SourceBundle },
+  watch: Watch,
+): Promise<{ ohx: Uint8Array; stomp?: StompRamResult }> {
+  const { sound: s, stock, bundle } = ctx;
+  const allowStereoFold = s.info.nIn === 2;
+  if (cachedOhx && cachedOhx.key === bundle.key) {
+    const ohx = cachedOhx.bytes;
+    const stomp = await patchStompOhx({ cache: stock.cache, ohx, allowStereoFold }, watch);
+    return { ohx, stomp };
+  }
+  const req = {
+    source: bundle.source,
+    lang: s.lang,
+    name: s.info.title,
+    ui: bundle.ui,
+    presets: bundle.presets,
+    experimental: s.experimental ?? false,
+    blockSize: 16 as const,
+  };
+  const built = await buildStompFromSourceInWorker({ cache: stock.cache, req, allowStereoFold }, watch);
+  if (!built.ohx) {
+    const firstErr = built.diagnostics.find((d) => d.severity === "error")?.message;
+    throw new Error(firstErr ?? built.error ?? "The sound could not be built for HX Stomp.");
+  }
+  cachedOhx = { key: bundle.key, bytes: built.ohx };
+  return { ohx: built.ohx, stomp: built.stomp };
+}
+
+function resolveFailureAdvice(advice: StompFitAdvice, stomp?: StompRamResult): StompFitAdvice {
+  const stompErr = stomp && !stomp.ok ? stomp.error : undefined;
+  return stompErr && advice.fits ? { fits: false, changes: [stompErr], notes: [] } : advice;
+}
+
+function recordLastPlan(sound: Sound, prepared: StompPrepared): void {
+  if (!prepared.plan || !prepared.stomp) return;
+  const g = globalThis as unknown as StompTestGlobals;
+  g.__STUDIO_STOMP_LAST_PLAN__ = {
+    soundTitle: sound.info.title,
+    displayName: prepared.stomp.displayName,
+    category: prepared.stomp.category,
+    presetId: prepared.stomp.presetId,
+    dspCost: prepared.stomp.dspCost,
+    buildMs: prepared.buildMs,
+    plan: prepared.plan,
+    ohx: prepared.ohx,
+  };
+}
+
 /** Build a 16-sample .ohx (reusing cached .ohx if unchanged) and patch cached stock firmware into a RAM-run plan. */
 export async function prepareStompRamRun(s: Sound, stock: StoredStompStock, watch: Watch): Promise<StompPrepared> {
   const t0 = performance.now();
-  const { key, source, ui, presets } = await sourceKeyOf(s);
-  const allowStereoFold = s.info.nIn === 2;
-
-  let ohx: Uint8Array;
-  let stomp: StompRamResult | undefined;
-
-  if (cachedOhx && cachedOhx.key === key) {
-    ohx = cachedOhx.bytes;
-    stomp = await patchStompOhx(stock.cache, ohx, allowStereoFold, watch);
-  } else {
-    const built = await buildStompFromSourceInWorker(
-      stock.cache,
-      {
-        source,
-        lang: s.lang,
-        name: s.info.title,
-        ui,
-        presets,
-        experimental: s.experimental ?? false,
-        blockSize: 16,
-      },
-      allowStereoFold,
-      watch,
-    );
-    if (!built.ohx) {
-      const firstErr = built.diagnostics.find((d) => d.severity === "error")?.message;
-      throw new Error(firstErr ?? built.error ?? "The sound could not be built for HX Stomp.");
-    }
-    ohx = built.ohx;
-    cachedOhx = { key, bytes: ohx };
-    stomp = built.stomp;
-  }
-
+  const bundle = await sourceKeyOf(s);
+  const { ohx, stomp } = await buildOrPatchOhx({ sound: s, stock, bundle }, watch);
   const mod = await readModule(ohx);
-  const report = checkHxtra(mod, { allowStereoFold });
+  const report = checkHxtra(mod, { allowStereoFold: s.info.nIn === 2 });
   const advice = stompReportAdvice(report);
   const buildMs = Math.round(performance.now() - t0);
 
-  if (!report.ok || !stomp?.ok || !stomp.plan) {
-    if (stomp && !stomp.ok && stomp.error && advice.fits) {
-      return {
-        soundId: s.id,
-        sourceKey: key,
-        ohx,
-        report,
-        advice: { fits: false, changes: [stomp.error], notes: [] },
-        stomp,
-        buildMs,
-      };
-    }
-    return { soundId: s.id, sourceKey: key, ohx, report, advice, stomp, buildMs };
+  const ready = report.ok && Boolean(stomp?.ok && stomp.plan);
+  if (!ready) {
+    return {
+      soundId: s.id,
+      sourceKey: bundle.key,
+      ohx,
+      report,
+      advice: resolveFailureAdvice(advice, stomp),
+      stomp,
+      buildMs,
+    };
   }
-
-  const g = globalThis as unknown as StompTestGlobals;
-  g.__STUDIO_STOMP_LAST_PLAN__ = {
-    soundTitle: s.info.title,
-    displayName: stomp.displayName,
-    category: stomp.category,
-    presetId: stomp.presetId,
-    dspCost: stomp.dspCost,
-    buildMs,
-    plan: stomp.plan,
-    ohx,
-  };
-
-  return {
+  const prepared: StompPrepared = {
     soundId: s.id,
-    sourceKey: key,
+    sourceKey: bundle.key,
     ohx,
     report,
     advice,
     stomp,
-    plan: stomp.plan,
+    plan: stomp?.plan,
     buildMs,
   };
+  recordLastPlan(s, prepared);
+  return prepared;
 }
 
 function loadRambootDfu(): Promise<Uint8Array> {

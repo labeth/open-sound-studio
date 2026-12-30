@@ -248,6 +248,15 @@ export function parseIn(buf: Uint8Array): ParsedMsg[] {
   return out;
 }
 
+interface StreamCfg {
+  dev: UsbDeviceLike;
+  epOut: number;
+  epIn: number;
+  mtu: number;
+  sleep: (ms: number) => Promise<void>;
+  log: (text: string) => void;
+}
+
 class Line6Stream {
   txSeq = 1;
   rxSeq: number | null = null;
@@ -259,37 +268,28 @@ class Line6Stream {
   waiter: (() => void) | null = null;
   closed = false;
   lastTx = Date.now();
-  constructor(
-    private dev: UsbDeviceLike,
-    private epOut: number,
-    private epIn: number,
-    private mtu: number,
-    private sleep: (ms: number) => Promise<void>,
-    private log: (text: string) => void,
-  ) {}
+  constructor(private cfg: StreamCfg) {}
+
+  private wake(): void {
+    const w = this.waiter;
+    this.waiter = null;
+    w?.();
+  }
 
   startReading(): void {
     const next = () => {
       if (this.closed) return;
-      this.dev.transferIn(this.epIn, this.mtu).then(
+      this.cfg.dev.transferIn(this.cfg.epIn, this.cfg.mtu).then(
         (r) => {
           if (r.data?.byteLength) {
             this.queue.push(new Uint8Array(r.data.buffer, r.data.byteOffset, r.data.byteLength).slice());
-            if (this.waiter) {
-              const w = this.waiter;
-              this.waiter = null;
-              w();
-            }
+            this.wake();
           }
           next();
         },
         () => {
           this.closed = true;
-          if (this.waiter) {
-            const w = this.waiter;
-            this.waiter = null;
-            w();
-          }
+          this.wake();
         },
       );
     };
@@ -308,7 +308,7 @@ class Line6Stream {
         resolve(this.queue.length ? this.queue.shift()! : null);
       };
       this.waiter = finish;
-      void this.sleep(ms).then(finish);
+      void this.cfg.sleep(ms).then(finish);
     });
   }
 
@@ -316,33 +316,44 @@ class Line6Stream {
     const payload = data ?? new Uint8Array(0);
     const sh = words([(flags << 24) | (this.txSeq << 8), RX_BUF + this.consumed]);
     const isSyn = (flags & F_SYN) !== 0;
-    const body = isSyn ? concat([words([(this.mtu & 0xffff) << 16]), sh, payload]) : concat([sh, payload]);
+    const body = isSyn ? concat([words([(this.cfg.mtu & 0xffff) << 16]), sh, payload]) : concat([sh, payload]);
     const type = isSyn ? 2 : 1;
     const msg = pad4(concat([words([(type << 28) | (2 << 26) | body.length, LOCAL | ((REMOTE & 0x3ff) << 16)]), body]));
     this.txSeq = (this.txSeq + 1) & 0xff;
     this.sent += payload.length;
     this.lastTx = Date.now();
-    this.log(`out ${what}\n`);
-    const r = await this.dev.transferOut(this.epOut, msg);
+    this.cfg.log(`out ${what}\n`);
+    const r = await this.cfg.dev.transferOut(this.cfg.epOut, msg);
     if (r?.status && r.status !== "ok") throw fail("line6", `bulk OUT ${r.status}`);
   }
 
+  private handleSyn(m: ParsedMsg): void {
+    if (this.rxSeq !== null) throw fail("line6", "Unexpected SYN from the HX Stomp.");
+    this.rxSeq = m.seq;
+    this.peerWindow = m.window;
+  }
+
+  private advanceSeq(seq: number): void {
+    if (this.rxSeq === null) throw fail("line6", "The HX Stomp answered before connecting.");
+    if (((seq - this.rxSeq) & 0xff) !== 1) throw fail("line6", "Sequence gap from the HX Stomp.");
+    this.rxSeq = seq;
+  }
+
+  private isForUs(m: ParsedMsg): boolean {
+    return m.flags !== null && (m.src & 0xff) === (REMOTE & 0xff) && m.dst === LOCAL;
+  }
+
   handle(m: ParsedMsg): void {
-    if (m.flags === null || (m.src & 0xff) !== (REMOTE & 0xff) || m.dst !== LOCAL) return;
-    if (m.flags & F_SYN) {
-      if (this.rxSeq !== null) throw fail("line6", "Unexpected SYN from the HX Stomp.");
-      this.rxSeq = m.seq;
-      this.peerWindow = m.window;
+    if (!this.isForUs(m)) return;
+    const flags = m.flags!;
+    if (flags & F_SYN) {
+      this.handleSyn(m);
       return;
     }
-    if (this.rxSeq === null) throw fail("line6", "The HX Stomp answered before connecting.");
-    if (((m.seq - this.rxSeq) & 0xff) !== 1) throw fail("line6", "Sequence gap from the HX Stomp.");
-    this.rxSeq = m.seq;
-    if (m.flags & (F_DATA | F_WIN)) {
-      this.peerWindow = m.window;
-      if (m.flags & F_DATA && m.data.length) this.rx = concat([this.rx, m.data]);
-    }
-    if (m.flags & F_FIN) throw fail("line6", "The HX Stomp closed the stream and refused the request.");
+    this.advanceSeq(m.seq);
+    if (flags & (F_DATA | F_WIN)) this.peerWindow = m.window;
+    if (flags & F_DATA && m.data.length) this.rx = concat([this.rx, m.data]);
+    if (flags & F_FIN) throw fail("line6", "The HX Stomp closed the stream and refused the request.");
   }
 
   async poll(ms: number): Promise<void> {
@@ -400,66 +411,99 @@ interface InternalOpts {
   servicePauseMs: number;
 }
 
-async function rebootToDfu(dev: UsbDeviceLike, o: InternalOpts): Promise<void> {
-  await dev.open();
-  if (!dev.configuration) await dev.selectConfiguration(1);
+async function safeClose(dev: UsbDeviceLike): Promise<void> {
+  try {
+    await dev.close();
+  } catch {
+    // resetting or already closed
+  }
+}
+
+function findBulkEndpoints(dev: UsbDeviceLike): { epIn: UsbEndpointLike; epOut: UsbEndpointLike } {
   const intf = dev.configuration?.interfaces.find((i) => i.interfaceNumber === 0);
   const alt = intf && (intf.alternate ?? intf.alternates?.[0]);
   const bulk = alt ? alt.endpoints.filter((e) => e.type === "bulk") : [];
   if (alt?.interfaceClass !== 0xff || bulk.length !== 2) {
     throw fail("line6", "Interface 0 is not the HX Stomp message interface.");
   }
+  return {
+    epIn: bulk.find((e) => e.direction === "in")!,
+    epOut: bulk.find((e) => e.direction === "out")!,
+  };
+}
+
+async function openLine6Bulk(dev: UsbDeviceLike): Promise<{ epIn: UsbEndpointLike; epOut: UsbEndpointLike }> {
+  await dev.open();
+  if (!dev.configuration) await dev.selectConfiguration(1);
+  const eps = findBulkEndpoints(dev);
   try {
     await dev.claimInterface(0);
   } catch (e) {
-    try {
-      await dev.close();
-    } catch {
-      // closed
-    }
+    await safeClose(dev);
     const msg = e instanceof Error ? e.message : String(e);
     throw fail("busy", `Cannot claim interface 0 (close HX Edit and Line 6 Updater): ${msg}`);
   }
-  const epIn = bulk.find((e) => e.direction === "in")!;
-  const epOut = bulk.find((e) => e.direction === "out")!;
-  const st = new Line6Stream(dev, epOut.endpointNumber, epIn.endpointNumber, epIn.packetSize, o.sleep, o.log);
+  return eps;
+}
+
+async function drainIncoming(st: Line6Stream, drainMs: number): Promise<void> {
+  if (drainMs <= 0) return;
+  const end = Date.now() + drainMs;
+  while (Date.now() < end && !st.closed) {
+    await st.next(100);
+    st.queue = [];
+  }
+}
+
+async function drainAndConnectLine6(st: Line6Stream, o: InternalOpts): Promise<void> {
+  st.startReading();
+  await drainIncoming(st, o.drainMs);
+  await st.send(F_SYN | F_HBREQ, null, "SYN");
+  await st.until(() => st.rxSeq !== null, 3, "connect");
+  await st.write(concat([u16u16u32(0, 3, 1), new Uint8Array([3])]), "select service 3");
+  if (o.servicePauseMs > 0) {
+    const t = Date.now() + o.servicePauseMs;
+    while (Date.now() < t) await st.poll(50);
+  }
+}
+
+async function sendEnterUpdateSequence(st: Line6Stream, o: InternalOpts): Promise<void> {
+  await st.write(concat([u16u16u32(1, 0, 2), new Uint8Array(2)]), "version");
+  const h = await st.read(8, "hello");
+  if (new DataView(h.buffer).getUint32(4, true) !== 2) throw fail("line6", "Not the stock update service.");
+  await st.read(2, "hello");
+  await st.send(F_WIN, null, "window update");
+  await st.write(new Uint8Array([0xaa, 0, 0, 1]), "QueryUpdateProtocolInfo");
+  const pi = await st.read(4, "protocol info");
+  if (pi[0] >= 2 || [pi[1], pi[2], pi[3]].some((x) => x < 1 || x > 4)) {
+    throw fail("line6", `Unexpected protocol info ${Array.from(pi).join(" ")}`);
+  }
+  await st.send(F_WIN, null, "window update");
+  await st.write(new Uint8Array([0xaa, 0, 0, 3]), "QueryDeviceInfo");
+  await st.read(36, "device info");
+  await st.send(F_WIN, null, "window update");
+  await st.write(new Uint8Array([0xaa, 0, 0, 2]), "EnterUpdateMode");
+  const res = new DataView((await st.read(4, "result")).buffer).getInt32(0, true);
+  if (res < 0) throw fail("line6", `The HX Stomp refused update mode (${res}).`);
+  o.log("HX Stomp is restarting in update mode.\n");
+}
+
+async function rebootToDfu(dev: UsbDeviceLike, o: InternalOpts): Promise<void> {
+  const { epIn, epOut } = await openLine6Bulk(dev);
+  const st = new Line6Stream({
+    dev,
+    epOut: epOut.endpointNumber,
+    epIn: epIn.endpointNumber,
+    mtu: epIn.packetSize,
+    sleep: o.sleep,
+    log: o.log,
+  });
   o.log(
     `Stomp ${hex(dev.productId, 4)}: interface 0, OUT ${epOut.endpointNumber}, IN ${epIn.endpointNumber}, mtu ${epIn.packetSize}\n`,
   );
   try {
-    st.startReading();
-    if (o.drainMs > 0) {
-      const end = Date.now() + o.drainMs;
-      while (Date.now() < end && !st.closed) {
-        await st.next(100);
-        st.queue = [];
-      }
-    }
-    await st.send(F_SYN | F_HBREQ, null, "SYN");
-    await st.until(() => st.rxSeq !== null, 3, "connect");
-    await st.write(concat([u16u16u32(0, 3, 1), new Uint8Array([3])]), "select service 3");
-    if (o.servicePauseMs > 0) {
-      const t = Date.now() + o.servicePauseMs;
-      while (Date.now() < t) await st.poll(50);
-    }
-    await st.write(concat([u16u16u32(1, 0, 2), new Uint8Array(2)]), "version");
-    const h = await st.read(8, "hello");
-    if (new DataView(h.buffer).getUint32(4, true) !== 2) throw fail("line6", "Not the stock update service.");
-    await st.read(2, "hello");
-    await st.send(F_WIN, null, "window update");
-    await st.write(new Uint8Array([0xaa, 0, 0, 1]), "QueryUpdateProtocolInfo");
-    const pi = await st.read(4, "protocol info");
-    if (pi[0] >= 2 || [pi[1], pi[2], pi[3]].some((x) => x < 1 || x > 4)) {
-      throw fail("line6", `Unexpected protocol info ${Array.from(pi).join(" ")}`);
-    }
-    await st.send(F_WIN, null, "window update");
-    await st.write(new Uint8Array([0xaa, 0, 0, 3]), "QueryDeviceInfo");
-    await st.read(36, "device info");
-    await st.send(F_WIN, null, "window update");
-    await st.write(new Uint8Array([0xaa, 0, 0, 2]), "EnterUpdateMode");
-    const res = new DataView((await st.read(4, "result")).buffer).getInt32(0, true);
-    if (res < 0) throw fail("line6", `The HX Stomp refused update mode (${res}).`);
-    o.log("HX Stomp is restarting in update mode.\n");
+    await drainAndConnectLine6(st, o);
+    await sendEnterUpdateSequence(st, o);
   } finally {
     st.closed = true;
     try {
@@ -467,11 +511,7 @@ async function rebootToDfu(dev: UsbDeviceLike, o: InternalOpts): Promise<void> {
     } catch {
       // resetting
     }
-    try {
-      await dev.close();
-    } catch {
-      // resetting
-    }
+    await safeClose(dev);
   }
 }
 
@@ -482,6 +522,13 @@ const CLRSTATUS = 4;
 const DNLOAD_IDLE = 5;
 const DFU_ERROR = 10;
 
+function dfuSizeFromConfigDesc(b: Uint8Array): number | null {
+  for (let i = 0; i + 1 < b.length && b[i]; i += b[i]) {
+    if (b[i + 1] === 0x21 && b[i] >= 7) return b[i + 5] | (b[i + 6] << 8);
+  }
+  return null;
+}
+
 async function dfuTransferSize(dev: UsbDeviceLike): Promise<number> {
   try {
     const r = await dev.controlTransferIn(
@@ -490,9 +537,7 @@ async function dfuTransferSize(dev: UsbDeviceLike): Promise<number> {
     );
     if (r.data) {
       const b = new Uint8Array(r.data.buffer, r.data.byteOffset, r.data.byteLength);
-      for (let i = 0; i + 1 < b.length && b[i]; i += b[i]) {
-        if (b[i + 1] === 0x21 && b[i] >= 7) return b[i + 5] | (b[i + 6] << 8);
-      }
+      return dfuSizeFromConfigDesc(b) ?? 2048;
     }
   } catch {
     // fall back
@@ -500,56 +545,148 @@ async function dfuTransferSize(dev: UsbDeviceLike): Promise<number> {
   return 2048;
 }
 
+function dfuSetup(request: number, value: number): UsbControlSetupLike {
+  return { requestType: "class", recipient: "interface", request, value, index: 0 };
+}
+
+async function dfuGetStatus(dev: UsbDeviceLike): Promise<{ status: number; poll: number; state: number }> {
+  const r = await dev.controlTransferIn(dfuSetup(GETSTATUS, 0), 6);
+  const d = new Uint8Array(r.data!.buffer, r.data!.byteOffset, r.data!.byteLength);
+  return { status: d[0], poll: d[1] | (d[2] << 8) | (d[3] << 16), state: d[4] };
+}
+
+async function dfuWaitIdle(dev: UsbDeviceLike, block: number, o: InternalOpts): Promise<void> {
+  for (;;) {
+    const s = await dfuGetStatus(dev);
+    if (s.status !== 0) throw fail("dfu", `DFU status ${s.status} (state ${s.state}) at block ${block}`);
+    if (s.state === DNLOAD_IDLE) return;
+    await o.sleep(Math.max(s.poll, 1));
+  }
+}
+
 async function dfuLoad(dev: UsbDeviceLike, image: Uint8Array, o: InternalOpts): Promise<void> {
   await dev.open();
   if (!dev.configuration) await dev.selectConfiguration(1);
   await dev.claimInterface(0);
-  const setup = (request: number, value: number): UsbControlSetupLike => ({
-    requestType: "class",
-    recipient: "interface",
-    request,
-    value,
-    index: 0,
-  });
-  const status = async () => {
-    const r = await dev.controlTransferIn(setup(GETSTATUS, 0), 6);
-    const d = new Uint8Array(r.data!.buffer, r.data!.byteOffset, r.data!.byteLength);
-    return { status: d[0], poll: d[1] | (d[2] << 8) | (d[3] << 16), state: d[4] };
-  };
-  let s = await status();
-  if (s.state === DFU_ERROR) {
-    await dev.controlTransferOut(setup(CLRSTATUS, 0));
-    await status();
+  if ((await dfuGetStatus(dev)).state === DFU_ERROR) {
+    await dev.controlTransferOut(dfuSetup(CLRSTATUS, 0));
+    await dfuGetStatus(dev);
   }
   const size = await dfuTransferSize(dev);
   o.log(`DFU: ${image.length} bytes in blocks of ${size}\n`);
   let block = 0;
   for (let off = 0; off < image.length; off += size, block++) {
-    await dev.controlTransferOut(setup(DNLOAD, block), image.slice(off, off + size));
-    for (;;) {
-      s = await status();
-      if (s.status !== 0) throw fail("dfu", `DFU status ${s.status} (state ${s.state}) at block ${block}`);
-      if (s.state === DNLOAD_IDLE) break;
-      await o.sleep(Math.max(s.poll, 1));
-    }
+    await dev.controlTransferOut(dfuSetup(DNLOAD, block), image.slice(off, off + size));
+    await dfuWaitIdle(dev, block, o);
     o.progress(Math.min(1, (off + size) / image.length), "dfu");
   }
   try {
-    await dev.controlTransferOut(setup(DNLOAD, block), new Uint8Array(0));
-    await status();
+    await dev.controlTransferOut(dfuSetup(DNLOAD, block), new Uint8Array(0));
+    await dfuGetStatus(dev);
   } catch {
     // ROM starts the image and leaves USB
   }
-  try {
-    await dev.close();
-  } catch {
-    // gone
-  }
+  await safeClose(dev);
   o.log("DFU: RAM loader is running.\n");
 }
 
 // ---- 3. Upload patched firmware regions to SDRAM via RAM loader ----
-async function loaderRun(dev: UsbDeviceLike, plan: RamRunPlan, o: InternalOpts): Promise<void> {
+interface VendorIo {
+  vin(req: number, arg: number, n: number): Promise<DataView>;
+  vout(req: number, arg: number, data?: Uint8Array): Promise<void>;
+}
+
+function makeVendorIo(dev: UsbDeviceLike): VendorIo {
+  return {
+    async vin(req: number, arg: number, n: number): Promise<DataView> {
+      const r = await dev.controlTransferIn(
+        { requestType: "vendor", recipient: "device", request: req, value: arg & 0xffff, index: arg >>> 16 },
+        n,
+      );
+      if (r.status && r.status !== "ok") throw fail("loader", `Request ${hex(req, 2)}: ${r.status}`);
+      return new DataView(r.data!.buffer, r.data!.byteOffset, r.data!.byteLength);
+    },
+    async vout(req: number, arg: number, data?: Uint8Array): Promise<void> {
+      const payload = data ? concat([data]) : undefined;
+      const r = await dev.controlTransferOut(
+        { requestType: "vendor", recipient: "device", request: req, value: arg & 0xffff, index: arg >>> 16 },
+        payload,
+      );
+      if (r.status && r.status !== "ok") throw fail("loader", `Request ${hex(req, 2)}: ${r.status}`);
+    },
+  };
+}
+
+const EXPECTED_LAYOUT: readonly [number, number][] = [
+  [0, RB.VERSION],
+  [7, RB.HOOK_BASE],
+  [8, RB.STAGE_BASE],
+  [9, RB.DESC],
+  [10, RB.FREE_END],
+  [11, RB.CHUNK],
+];
+
+async function verifyLoaderInfo(io: VendorIo, o: InternalOpts): Promise<number> {
+  const info = await io.vin(RB.REQ_INFO, 0, 64);
+  const magic = String.fromCharCode(info.getUint8(0), info.getUint8(1), info.getUint8(2), info.getUint8(3));
+  const f = Array.from({ length: 12 }, (_, i) => info.getUint32(4 + 4 * i, true));
+  if (magic !== "RAMB") throw fail("loader", "The USB device is not the HXtra RAM loader.");
+  if (EXPECTED_LAYOUT.some(([idx, want]) => f[idx] !== want)) {
+    throw fail("loader", "The RAM loader version does not match this page.");
+  }
+  if (!(f[1] & 1)) throw fail("sdram", `RAM loader SDRAM test failed at ${hex(f[6])}.`);
+  o.log(
+    `RAM loader v${f[0]}: core ${f[2]} MHz, EMC ${f[3]} MHz, eMMC ${f[1] & 2 ? `${f[5]} sectors` : `not started (${hex(f[4], 3)})`}\n`,
+  );
+  return f[1];
+}
+
+async function verifyEmmcChecks(io: VendorIo, checks: RamRunPlan["checks"], o: InternalOpts): Promise<void> {
+  o.stage("emmc");
+  for (let k = 0; k < checks.length; k++) {
+    const c = checks[k];
+    await io.vout(RB.REQ_LEN, c[1]);
+    const r = await io.vin(RB.REQ_EMMC_CRC, c[0], 8);
+    if (r.getUint32(4, true)) throw fail("emmc", `eMMC read failed at sector ${hex(c[0])}.`);
+    if (r.getUint32(0, true) !== c[2] >>> 0) {
+      throw fail("emmc", `Entry ${c[3]} on the HX Stomp does not match stock 3.80.0 firmware.`);
+    }
+    o.progress((k + 1) / checks.length, "emmc");
+  }
+  o.log("eMMC matches stock 3.80.0 where the RAM run reads it.\n");
+}
+
+async function uploadRegions(io: VendorIo, regions: RamRunRegion[], o: InternalOpts): Promise<void> {
+  o.stage("upload");
+  const total = regions.reduce((s, r) => s + r.bytes.length, 0);
+  let done = 0;
+  for (const reg of regions) {
+    done = await uploadOneRegion(io, reg, { done, total, o });
+  }
+}
+
+async function uploadOneRegion(
+  io: VendorIo,
+  reg: RamRunRegion,
+  prog: { done: number; total: number; o: InternalOpts },
+): Promise<number> {
+  const b = reg.bytes;
+  let done = prog.done;
+  await io.vout(RB.REQ_ADDR, reg.addr);
+  for (let off = 0; off < b.length; off += RB.CHUNK) {
+    await io.vout(RB.REQ_DATA, 0, b.subarray(off, off + RB.CHUNK));
+    done += Math.min(RB.CHUNK, b.length - off);
+    if ((off / RB.CHUNK) % 16 === 0 || off + RB.CHUNK >= b.length) prog.o.progress(done / prog.total, "upload");
+  }
+  await io.vout(RB.REQ_ADDR, reg.addr);
+  await io.vout(RB.REQ_LEN, b.length);
+  const got = (await io.vin(RB.REQ_CRC, 0, 4)).getUint32(0, true);
+  if (got !== crc32(b)) throw fail("crc", `${reg.label}: SDRAM CRC ${hex(got)} != sent ${hex(crc32(b))}`);
+  prog.o.log(`${reg.label} at ${hex(reg.addr)}: ${Math.round(b.length / 1024)} KiB, CRC ok\n`);
+  return done;
+}
+
+async function openLoaderDevice(dev: UsbDeviceLike): Promise<void> {
   await dev.open();
   try {
     if (!dev.configuration) await dev.selectConfiguration(1);
@@ -561,87 +698,21 @@ async function loaderRun(dev: UsbDeviceLike, plan: RamRunPlan, o: InternalOpts):
   } catch {
     // device vendor control requests
   }
-  const vin = async (req: number, value: number, index: number, n: number): Promise<DataView> => {
-    const r = await dev.controlTransferIn(
-      { requestType: "vendor", recipient: "device", request: req, value, index },
-      n,
-    );
-    if (r.status && r.status !== "ok") throw fail("loader", `Request ${hex(req, 2)}: ${r.status}`);
-    return new DataView(r.data!.buffer, r.data!.byteOffset, r.data!.byteLength);
-  };
-  const vout = async (req: number, arg: number, data?: Uint8Array): Promise<void> => {
-    const payload = data ? concat([data]) : undefined;
-    const r = await dev.controlTransferOut(
-      { requestType: "vendor", recipient: "device", request: req, value: arg & 0xffff, index: arg >>> 16 },
-      payload,
-    );
-    if (r.status && r.status !== "ok") throw fail("loader", `Request ${hex(req, 2)}: ${r.status}`);
-  };
+}
 
-  const info = await vin(RB.REQ_INFO, 0, 0, 64);
-  const magic = String.fromCharCode(info.getUint8(0), info.getUint8(1), info.getUint8(2), info.getUint8(3));
-  const f: number[] = [];
-  for (let i = 0; i < 12; i++) f.push(info.getUint32(4 + 4 * i, true));
-  if (magic !== "RAMB") throw fail("loader", "The USB device is not the HXtra RAM loader.");
-  if (
-    f[0] !== RB.VERSION ||
-    f[7] !== RB.HOOK_BASE ||
-    f[8] !== RB.STAGE_BASE ||
-    f[9] !== RB.DESC ||
-    f[10] !== RB.FREE_END ||
-    f[11] !== RB.CHUNK
-  ) {
-    throw fail("loader", "The RAM loader version does not match this page.");
-  }
-  if (!(f[1] & 1)) throw fail("sdram", `RAM loader SDRAM test failed at ${hex(f[6])}.`);
-  o.log(
-    `RAM loader v${f[0]}: core ${f[2]} MHz, EMC ${f[3]} MHz, eMMC ${f[1] & 2 ? `${f[5]} sectors` : `not started (${hex(f[4], 3)})`}\n`,
-  );
-
-  const total = plan.regions.reduce((s, r) => s + r.bytes.length, 0);
-  let done = 0;
-  if (plan.checks.length && f[1] & 2) {
-    o.stage("emmc");
-    for (let k = 0; k < plan.checks.length; k++) {
-      const c = plan.checks[k];
-      await vout(RB.REQ_LEN, c[1]);
-      const r = await vin(RB.REQ_EMMC_CRC, c[0] & 0xffff, c[0] >>> 16, 8);
-      if (r.getUint32(4, true)) throw fail("emmc", `eMMC read failed at sector ${hex(c[0])}.`);
-      if (r.getUint32(0, true) !== c[2] >>> 0) {
-        throw fail("emmc", `Entry ${c[3]} on the HX Stomp does not match stock 3.80.0 firmware.`);
-      }
-      o.progress((k + 1) / plan.checks.length, "emmc");
-    }
-    o.log("eMMC matches stock 3.80.0 where the RAM run reads it.\n");
-  }
-
-  o.stage("upload");
-  for (const reg of plan.regions) {
-    const b = reg.bytes;
-    await vout(RB.REQ_ADDR, reg.addr);
-    for (let off = 0; off < b.length; off += RB.CHUNK) {
-      await vout(RB.REQ_DATA, 0, b.subarray(off, off + RB.CHUNK));
-      done += Math.min(RB.CHUNK, b.length - off);
-      if ((off / RB.CHUNK) % 16 === 0 || off + RB.CHUNK >= b.length) o.progress(done / total, "upload");
-    }
-    await vout(RB.REQ_ADDR, reg.addr);
-    await vout(RB.REQ_LEN, b.length);
-    const got = (await vin(RB.REQ_CRC, 0, 0, 4)).getUint32(0, true);
-    if (got !== crc32(b)) throw fail("crc", `${reg.label}: SDRAM CRC ${hex(got)} != sent ${hex(crc32(b))}`);
-    o.log(`${reg.label} at ${hex(reg.addr)}: ${Math.round(b.length / 1024)} KiB, CRC ok\n`);
-  }
-
+async function loaderRun(dev: UsbDeviceLike, plan: RamRunPlan, o: InternalOpts): Promise<void> {
+  await openLoaderDevice(dev);
+  const io = makeVendorIo(dev);
+  const flags = await verifyLoaderInfo(io, o);
+  if (plan.checks.length && flags & 2) await verifyEmmcChecks(io, plan.checks, o);
+  await uploadRegions(io, plan.regions, o);
   o.stage("start");
   try {
-    await vout(RB.REQ_GO, RB.GO_KEY);
+    await io.vout(RB.REQ_GO, RB.GO_KEY);
   } catch {
     // may disconnect before status stage
   }
-  try {
-    await dev.close();
-  } catch {
-    // gone
-  }
+  await safeClose(dev);
 }
 
 async function present(usb: UsbHostLike, filters: readonly UsbFilter[]): Promise<UsbDeviceLike | null> {
@@ -651,29 +722,27 @@ async function present(usb: UsbHostLike, filters: readonly UsbFilter[]): Promise
 
 async function find(
   o: InternalOpts,
-  filters: UsbFilter[],
-  stage: RamRunAskStage,
-  seconds: number,
+  target: { filters: UsbFilter[]; stage: RamRunAskStage; seconds: number },
 ): Promise<UsbDeviceLike> {
   let clicked = false;
-  const end = Date.now() + seconds * 1000;
-  void o.ask(stage).then(() => {
+  const end = Date.now() + target.seconds * 1000;
+  void o.ask(target.stage).then(() => {
     clicked = true;
   });
   for (;;) {
-    const d = await present(o.usb, filters);
+    const d = await present(o.usb, target.filters);
     if (d) {
       o.unask?.();
       return d;
     }
     if (clicked) break;
-    if (Date.now() > end) throw fail("gone", `The HX Stomp did not reappear in ${stage} mode.`);
+    if (Date.now() > end) throw fail("gone", `The HX Stomp did not reappear in ${target.stage} mode.`);
     await o.sleep(250);
   }
   try {
-    return await o.usb.requestDevice({ filters });
+    return await o.usb.requestDevice({ filters: target.filters });
   } catch {
-    throw fail("cancel", `No USB device chosen (${stage}).`);
+    throw fail("cancel", `No USB device chosen (${target.stage}).`);
   }
 }
 
@@ -687,9 +756,19 @@ async function gone(o: InternalOpts, dev: UsbDeviceLike, seconds: number): Promi
   return false;
 }
 
-/** Run the complete 3-stage HX Stomp RAM run over WebUSB (writes nothing to eMMC). */
-export async function runRam(options: RamRunOptions): Promise<void> {
-  const o: InternalOpts = {
+async function acquireInitialDevice(usb: UsbHostLike): Promise<UsbDeviceLike> {
+  const existing =
+    (await present(usb, LOADER_FILTERS)) ?? (await present(usb, DFU_FILTERS)) ?? (await present(usb, LINE6_FILTERS));
+  if (existing) return existing;
+  try {
+    return await usb.requestDevice({ filters: [...LINE6_FILTERS, ...DFU_FILTERS, ...LOADER_FILTERS] });
+  } catch {
+    throw fail("cancel", "No USB device chosen.");
+  }
+}
+
+function normalizeRamOptions(options: RamRunOptions): InternalOpts {
+  return {
     ...options,
     stage: options.stage ?? (() => {}),
     progress: options.progress ?? (() => {}),
@@ -698,26 +777,21 @@ export async function runRam(options: RamRunOptions): Promise<void> {
     drainMs: options.drainMs ?? 1000,
     servicePauseMs: options.servicePauseMs ?? 425,
   };
-  let dev =
-    (await present(o.usb, LOADER_FILTERS)) ??
-    (await present(o.usb, DFU_FILTERS)) ??
-    (await present(o.usb, LINE6_FILTERS));
-  if (!dev) {
-    try {
-      dev = await o.usb.requestDevice({ filters: [...LINE6_FILTERS, ...DFU_FILTERS, ...LOADER_FILTERS] });
-    } catch {
-      throw fail("cancel", "No USB device chosen.");
-    }
-  }
+}
+
+/** Run the complete 3-stage HX Stomp RAM run over WebUSB (writes nothing to eMMC). */
+export async function runRam(options: RamRunOptions): Promise<void> {
+  const o = normalizeRamOptions(options);
+  let dev = await acquireInitialDevice(o.usb);
   if (match(dev, LINE6_FILTERS)) {
     o.stage("reboot");
     await rebootToDfu(dev, o);
-    dev = await find(o, DFU_FILTERS, "dfu", 60);
+    dev = await find(o, { filters: DFU_FILTERS, stage: "dfu", seconds: 60 });
   }
   if (match(dev, DFU_FILTERS)) {
     o.stage("dfu");
     await dfuLoad(dev, o.loader, o);
-    dev = await find(o, LOADER_FILTERS, "loader", 60);
+    dev = await find(o, { filters: LOADER_FILTERS, stage: "loader", seconds: 60 });
   }
   o.stage("loader");
   await loaderRun(dev, o.plan, o);

@@ -61,6 +61,57 @@ function pad4(b: Uint8Array): Uint8Array {
   return b.length % 4 ? concatBytes([b, new Uint8Array(4 - (b.length % 4))]) : b;
 }
 
+function toUint8(data?: BufferSource): Uint8Array {
+  if (!data) return new Uint8Array(0);
+  return data instanceof ArrayBuffer
+    ? new Uint8Array(data)
+    : new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
+}
+
+function aaReply(cmd: number): { flags: number; body: Uint8Array; enterDfu?: boolean } | null {
+  if (cmd === 1) return { flags: F_DATA, body: new Uint8Array([1, 4, 4, 4]) };
+  if (cmd === 3) return { flags: F_DATA, body: new Uint8Array(36) };
+  if (cmd === 2) return { flags: F_DATA, body: leWords([0]), enterDfu: true };
+  return null;
+}
+
+function isSelectSvc3(d: Uint8Array): boolean {
+  if (d.length !== 9 || d[0] !== 0) return false;
+  return d[2] === 3 && d[8] === 3;
+}
+
+function isVersionHello(d: Uint8Array): boolean {
+  return d.length === 10 && d[0] === 1 && d[4] === 2;
+}
+
+function line6DataReply(d: Uint8Array): { flags: number; body: Uint8Array; enterDfu?: boolean } | null {
+  if (isSelectSvc3(d)) return { flags: F_WIN, body: new Uint8Array(0) };
+  if (isVersionHello(d)) return { flags: F_DATA, body: concatBytes([leWords([1, 2]), new Uint8Array(2)]) };
+  return d.length === 4 && d[0] === 0xaa ? aaReply(d[3]) : null;
+}
+
+function buildLoaderInfoPacket(): DataView {
+  const buf = new Uint8Array(64);
+  buf.set([0x52, 0x41, 0x4d, 0x42], 0);
+  const v = new DataView(buf.buffer);
+  const fields = [
+    RB.VERSION,
+    3,
+    204,
+    102,
+    0,
+    7_733_248,
+    0,
+    RB.HOOK_BASE,
+    RB.STAGE_BASE,
+    RB.DESC,
+    RB.FREE_END,
+    RB.CHUNK,
+  ];
+  fields.forEach((x, i) => v.setUint32(4 + 4 * i, x >>> 0, true));
+  return v;
+}
+
 /** Named WebUSB stand-in for an HX Stomp 3.80.0 unit during RAM-run testing. */
 export class StompUsbStandIn implements UsbHostLike {
   readonly kind = "StompUsbStandIn (simulated WebUSB unit stand-in, not physical hardware)";
@@ -133,6 +184,19 @@ export class StompUsbStandIn implements UsbHostLike {
       }
     };
 
+    const handleMsg = (flags: number | null, data: Uint8Array) => {
+      if (flags === null) return;
+      if (flags & F_SYN) {
+        pushReply(F_SYN, new Uint8Array(0));
+        return;
+      }
+      if (!(flags & F_DATA)) return;
+      const rep = line6DataReply(data);
+      if (!rep) return;
+      if (rep.enterDfu) enteredDfu = true;
+      pushReply(rep.flags, rep.body);
+    };
+
     return {
       vendorId: 0x0e41,
       productId: 0x4246,
@@ -170,35 +234,7 @@ export class StompUsbStandIn implements UsbHostLike {
         });
       },
       async transferOut(_ep: number, data: BufferSource): Promise<UsbTransferOutResultLike> {
-        const raw =
-          data instanceof ArrayBuffer
-            ? new Uint8Array(data)
-            : new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
-        for (const m of parseIn(raw)) {
-          if (m.flags === null) continue;
-          if (m.flags & F_SYN) {
-            pushReply(F_SYN, new Uint8Array(0));
-          } else if (m.flags & F_DATA) {
-            const d = m.data;
-            if (d.length === 9 && d[0] === 0 && d[2] === 3 && d[8] === 3) {
-              // select service 3: window ack
-              pushReply(F_WIN, new Uint8Array(0));
-            } else if (d.length === 10 && d[0] === 1 && d[4] === 2) {
-              // version hello -> reply 8-byte header (len=2) + 2 zero bytes
-              pushReply(F_DATA, concatBytes([leWords([1, 2]), new Uint8Array(2)]));
-            } else if (d.length === 4 && d[0] === 0xaa && d[3] === 1) {
-              // QueryUpdateProtocolInfo -> [1, 4, 4, 4]
-              pushReply(F_DATA, new Uint8Array([1, 4, 4, 4]));
-            } else if (d.length === 4 && d[0] === 0xaa && d[3] === 3) {
-              // QueryDeviceInfo -> 36 bytes
-              pushReply(F_DATA, new Uint8Array(36));
-            } else if (d.length === 4 && d[0] === 0xaa && d[3] === 2) {
-              // EnterUpdateMode -> int32 0 (accepted)
-              enteredDfu = true;
-              pushReply(F_DATA, leWords([0]));
-            }
-          }
-        }
+        for (const m of parseIn(toUint8(data))) handleMsg(m.flags, m.data);
         return { status: "ok" };
       },
       async controlTransferIn() {
@@ -232,13 +268,11 @@ export class StompUsbStandIn implements UsbHostLike {
       },
       controlTransferIn: async (setup: UsbControlSetupLike): Promise<UsbTransferInResultLike> => {
         if (setup.requestType === "standard" && setup.request === 6) {
-          // Minimal DFU functional descriptor with wTransferSize = 2048
           const desc = new Uint8Array([9, 0x21, 0x01, 0, 0, 0x00, 0x08, 0x10, 0x01]);
           return { status: "ok", data: new DataView(desc.buffer) };
         }
-        // GETSTATUS
         const status = this.failDfu ? 0x0b : 0;
-        const state = manifested ? 7 : 5; // DNLOAD_IDLE = 5
+        const state = manifested ? 7 : 5;
         const st = new Uint8Array([status, 0, 0, 0, state, 0]);
         return { status: "ok", data: new DataView(st.buffer) };
       },
@@ -247,12 +281,7 @@ export class StompUsbStandIn implements UsbHostLike {
         data?: BufferSource,
       ): Promise<UsbTransferOutResultLike> => {
         if (setup.request === 1) {
-          const bytes =
-            data instanceof ArrayBuffer
-              ? new Uint8Array(data)
-              : data
-                ? new Uint8Array(data.buffer, data.byteOffset, data.byteLength)
-                : new Uint8Array(0);
+          const bytes = toUint8(data);
           if (bytes.length === 0) {
             this.dfuImage = concatBytes(chunks);
             manifested = true;
@@ -265,16 +294,50 @@ export class StompUsbStandIn implements UsbHostLike {
     };
   }
 
-  private makeLoaderDevice(): UsbDeviceLike {
-    let curAddr = 0;
-    let writeBase = 0;
-    let writeParts: Uint8Array[] = [];
-    let reqLen = 0;
+  private loaderEmmcCrc(setup: UsbControlSetupLike, reqLen: number): DataView {
+    const first = (setup.value | (setup.index << 16)) >>> 0;
+    let c = this.emmcCrcs?.get(`${first}:${reqLen}`) ?? 0;
+    if (this.corruptEmmc) c = (c ^ 0xdead_beef) >>> 0;
+    this.emmcChecksVerified++;
+    return new DataView(leWords([c, 0]).buffer);
+  }
 
+  private makeLoaderDevice(): UsbDeviceLike {
+    const st = { curAddr: 0, writeBase: 0, writeParts: [] as Uint8Array[], reqLen: 0 };
     const flushWrite = () => {
-      if (writeParts.length > 0) {
-        this.sdramWrites.set(writeBase, concatBytes(writeParts));
-        writeParts = [];
+      if (st.writeParts.length > 0) {
+        this.sdramWrites.set(st.writeBase, concatBytes(st.writeParts));
+        st.writeParts = [];
+      }
+    };
+    const handleIn = (setup: UsbControlSetupLike): DataView => {
+      if (setup.request === RB.REQ_INFO) return buildLoaderInfoPacket();
+      if (setup.request === RB.REQ_EMMC_CRC) return this.loaderEmmcCrc(setup, st.reqLen);
+      if (setup.request === RB.REQ_CRC) {
+        flushWrite();
+        const data = this.sdramWrites.get(st.curAddr);
+        const c = data && data.length === st.reqLen ? crc32(data) : 0;
+        return new DataView(leWords([c]).buffer);
+      }
+      throw new Error(`StompUsbStandIn: unknown vendor IN ${setup.request}`);
+    };
+    const handleOut = (setup: UsbControlSetupLike, data?: BufferSource): void => {
+      const arg = (setup.value | (setup.index << 16)) >>> 0;
+      if (setup.request === RB.REQ_ADDR) {
+        flushWrite();
+        st.curAddr = arg;
+        st.writeBase = arg;
+      } else if (setup.request === RB.REQ_LEN) {
+        st.reqLen = arg;
+      } else if (setup.request === RB.REQ_DATA && data) {
+        const bytes = toUint8(data);
+        st.writeParts.push(bytes.slice());
+        st.curAddr += bytes.length;
+      } else if (setup.request === RB.REQ_GO) {
+        flushWrite();
+        if (arg !== RB.GO_KEY) throw new Error("bad GO_KEY");
+        this.goTriggered = true;
+        this.transition("running");
       }
     };
 
@@ -293,68 +356,9 @@ export class StompUsbStandIn implements UsbHostLike {
       async transferOut() {
         return { status: "ok" };
       },
-      controlTransferIn: async (setup: UsbControlSetupLike): Promise<UsbTransferInResultLike> => {
-        if (setup.request === RB.REQ_INFO) {
-          const buf = new Uint8Array(64);
-          buf.set([0x52, 0x41, 0x4d, 0x42], 0); // "RAMB"
-          const v = new DataView(buf.buffer);
-          const fields = [
-            RB.VERSION,
-            3, // flags: SDRAM ok (1) | eMMC ok (2)
-            204, // core MHz
-            102, // EMC MHz
-            0, // emmc_status
-            7_733_248, // emmc_sectors
-            0, // sdram_bad_at
-            RB.HOOK_BASE,
-            RB.STAGE_BASE,
-            RB.DESC,
-            RB.FREE_END,
-            RB.CHUNK,
-          ];
-          fields.forEach((x, i) => v.setUint32(4 + 4 * i, x >>> 0, true));
-          return { status: "ok", data: v };
-        }
-        if (setup.request === RB.REQ_EMMC_CRC) {
-          const first = (setup.value | (setup.index << 16)) >>> 0;
-          const key = `${first}:${reqLen}`;
-          let c = this.emmcCrcs?.get(key) ?? 0;
-          if (this.corruptEmmc) c = (c ^ 0xdead_beef) >>> 0;
-          this.emmcChecksVerified++;
-          return { status: "ok", data: new DataView(leWords([c, 0]).buffer) };
-        }
-        if (setup.request === RB.REQ_CRC) {
-          flushWrite();
-          const data = this.sdramWrites.get(curAddr);
-          const c = data && data.length === reqLen ? crc32(data) : 0;
-          return { status: "ok", data: new DataView(leWords([c]).buffer) };
-        }
-        throw new Error(`StompUsbStandIn: unknown vendor IN ${setup.request}`);
-      },
-      controlTransferOut: async (
-        setup: UsbControlSetupLike,
-        data?: BufferSource,
-      ): Promise<UsbTransferOutResultLike> => {
-        const arg = (setup.value | (setup.index << 16)) >>> 0;
-        if (setup.request === RB.REQ_ADDR) {
-          flushWrite();
-          curAddr = arg;
-          writeBase = arg;
-        } else if (setup.request === RB.REQ_LEN) {
-          reqLen = arg;
-        } else if (setup.request === RB.REQ_DATA && data) {
-          const bytes =
-            data instanceof ArrayBuffer
-              ? new Uint8Array(data)
-              : new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
-          writeParts.push(bytes.slice());
-          curAddr += bytes.length;
-        } else if (setup.request === RB.REQ_GO) {
-          flushWrite();
-          if (arg !== RB.GO_KEY) throw new Error("bad GO_KEY");
-          this.goTriggered = true;
-          this.transition("running");
-        }
+      controlTransferIn: async (setup) => ({ status: "ok", data: handleIn(setup) }),
+      controlTransferOut: async (setup, data) => {
+        handleOut(setup, data);
         return { status: "ok" };
       },
     };
