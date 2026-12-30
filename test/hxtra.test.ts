@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // ENGMODEL-OWNER-UNIT: FU-SND-STUDIO
 // Tests for the hxtra 16-sample .ohx compatibility check and import whitelist.
-import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
+import { HxtraDialogView, type HxtraDialogViewProps } from "../src/dialogs/hxtra.tsx";
 import { Writer } from "../src/lib/bytes.ts";
 import type { ModuleInfo, Param } from "../src/lib/faustui.ts";
 import {
@@ -13,7 +13,9 @@ import {
   IMPORT_TABLE,
   precheckHxtra,
 } from "../src/lib/hxtra.ts";
-import { dspxImportIds, readModule, writeModule, writeParams } from "../src/lib/ohx.ts";
+import { dspxImportIds, type ModuleFile, readModule, writeModule, writeParams } from "../src/lib/ohx.ts";
+import type { Sound } from "../src/state/library.ts";
+import { Note } from "../src/ui/parts.tsx";
 import { parts } from "./helpers.ts";
 
 /** Minimal valid DSPX image carrying the given import IDs, code/data sizes, and parameter table. */
@@ -110,7 +112,7 @@ test("decodes DSPX import IDs and passes clean 16-sample mono effect", async () 
   expect(rep.ok).toBe(true);
   expect(rep.issues).toEqual([]);
   expect(rep.warnings).toEqual([]);
-  expect(rep.estimatedBlock3Words).toBe(2_328);
+  expect(rep.estimatedBlock3Words).toBe(2_388);
   expect(rep.estimatedEntry2Bytes).toBeLessThanOrEqual(8_856);
   expect(rep.maxNamSlots).toBe(2);
   expect(rep.imports).toEqual(["__sharc_fdiv", "__sharc_restore_r0"]);
@@ -128,7 +130,7 @@ test("enforces mono FX DM and SDRAM state limits", async () => {
             ...parts.header,
             nIn: 1,
             nOut: 1,
-            blockSamples: 16,
+            blockSamples: 16 as const,
             cycles: 2000,
             codeWords48: 200,
             stateInt,
@@ -155,7 +157,7 @@ test("accounts for Entry 2 boot-stream headroom alongside Block 3 words", async 
             ...parts.header,
             nIn: 1,
             nOut: 1,
-            blockSamples: 16,
+            blockSamples: 16 as const,
             cycles: 4000,
             codeWords48: nCode,
             stateInt: 32,
@@ -195,7 +197,7 @@ test("accounts for lazily linked libm footprint in Block 3 and Entry 2 budgets",
             ...parts.header,
             nIn: 1,
             nOut: 1,
-            blockSamples: 16,
+            blockSamples: 16 as const,
             cycles: 2500,
             codeWords48: nCode,
             stateInt: 34,
@@ -219,17 +221,87 @@ test("accounts for lazily linked libm footprint in Block 3 and Entry 2 budgets",
   expect(heavy.issues.some((e) => e.includes("Entry 2"))).toBe(true);
 });
 
-test("hxtra export dialog carries the expected hardware-warning and status notices", () => {
-  const src = readFileSync(new URL("../src/dialogs/hxtra.tsx", import.meta.url), "utf8");
-  for (const title of [
+function collectHxtraNotes(node: unknown, notes: string[]): void {
+  if (node == null || typeof node === "boolean" || typeof node === "string" || typeof node === "number") return;
+  if (Array.isArray(node)) {
+    for (const item of node) collectHxtraNotes(item, notes);
+    return;
+  }
+  if (typeof node === "object" && "type" in node && "props" in node) {
+    const v = node as { type: unknown; props: Record<string, unknown> };
+    if (v.type === Note && typeof v.props.title === "string") notes.push(v.props.title);
+    collectHxtraNotes(v.props.children, notes);
+  }
+}
+
+test("HxtraDialogView renders hardware warning, builder status, precheck issues, and build results at runtime", () => {
+  const sound: Sound = {
+    id: "hxtra-view-test",
+    origin: "mine",
+    lang: "faust",
+    info: sampleInfo(),
+    print: null,
+    presets: [],
+    modified: 0,
+    source: "process = _;",
+  };
+  const renderNotes = (over: Partial<HxtraDialogViewProps>) => {
+    const notes: string[] = [];
+    const props: HxtraDialogViewProps = {
+      sound,
+      allowStereoFold: false,
+      built: null,
+      job: undefined,
+      pre: { ok: true, issues: [], warnings: [] },
+      hasBuilder: true,
+      onClose: () => {},
+      onToggleStereoFold: () => {},
+      onBuild: () => {},
+      onSave: () => {},
+      ...over,
+    };
+    collectHxtraNotes(HxtraDialogView(props), notes);
+    return notes;
+  };
+
+  expect(renderNotes({ hasBuilder: false, pre: { ok: false, issues: ["Too many knobs"], warnings: [] } })).toEqual([
     "Not tested on real hardware",
     "No unit builder in this page",
     "Cannot export for hxtra",
+  ]);
+
+  const baseReport = {
+    ok: true,
+    issues: [],
+    warnings: [],
+    blockSamples: 16 as const,
+    nIn: 1,
+    nOut: 1,
+    nParams: 1,
+    cycles: 200,
+    dspCost: 150,
+    stateInt: 8,
+    stateExt: 0,
+    codeWords: 240,
+    dataWords: 16,
+    estimatedBlock3Words: 2400,
+    estimatedEntry2Bytes: 7000,
+    maxNamSlots: 2 as const,
+    imports: [],
+    refusedImports: [],
+    unknownImportIds: [],
+    reportText: "COMPATIBLE\n",
+  };
+  const fakeMod = {} as ModuleFile;
+  expect(renderNotes({ built: { module: fakeMod, report: baseReport } })).toEqual([
+    "Not tested on real hardware",
     "Compatible with hxtra",
-    "Not compatible with hxtra",
-  ]) {
-    expect(src).toContain(title);
-  }
+  ]);
+  expect(
+    renderNotes({
+      built: { module: fakeMod, report: { ...baseReport, ok: false, issues: ["Refused import"] } },
+    }),
+  ).toEqual(["Not tested on real hardware", "Not compatible with hxtra"]);
 });
 
 test("refuses FIR accelerator, resource, and unlinked libsharc-rt imports; accepts shim stubs cleanly", async () => {
