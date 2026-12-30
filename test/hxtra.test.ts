@@ -2,6 +2,7 @@
 // ENGMODEL-OWNER-UNIT: FU-SND-STUDIO
 // Tests for the hxtra 16-sample .ohx compatibility check and import whitelist.
 import { expect, test } from "vitest";
+import { Dialog } from "../src/dialogs/dialog.tsx";
 import { HxtraDialogView, type HxtraDialogViewProps } from "../src/dialogs/hxtra.tsx";
 import { Writer } from "../src/lib/bytes.ts";
 import type { ModuleInfo, Param } from "../src/lib/faustui.ts";
@@ -19,7 +20,9 @@ import { Note } from "../src/ui/parts.tsx";
 import { parts } from "./helpers.ts";
 
 /** Minimal valid DSPX image carrying the given import IDs, code/data sizes, and parameter table. */
-function makeImage(params: Param[], importIds: number[], nCode = 64, bss = 4): Uint8Array {
+function makeImage(params: Param[], importIds: number[], opts: { nCode?: number; bss?: number } = {}): Uint8Array {
+  const nCode = opts.nCode ?? 64;
+  const bss = opts.bss ?? 4;
   const codeWords = Math.ceil((nCode * 3) / 2);
   const table = writeParams(params);
   const nData = 12 + 4 * params.length;
@@ -94,7 +97,7 @@ test("decodes DSPX import IDs and passes clean 16-sample mono effect", async () 
   expect(fdivId).toBeGreaterThan(0);
   expect(restoreId).toBeGreaterThan(0);
 
-  const img = makeImage(parts.params, [fdivId, restoreId], 240, 4);
+  const img = makeImage(parts.params, [fdivId, restoreId], { nCode: 240, bss: 4 });
   expect(dspxImportIds(img)).toEqual([fdivId, restoreId]);
 
   const bytes = await writeModule(
@@ -109,15 +112,27 @@ test("decodes DSPX import IDs and passes clean 16-sample mono effect", async () 
   expect(mod.header.blockSamples).toBe(16);
 
   const rep = checkHxtra(mod);
-  expect(rep.ok).toBe(true);
-  expect(rep.issues).toEqual([]);
-  expect(rep.warnings).toEqual([]);
-  expect(rep.estimatedBlock3Words).toBe(2_388);
-  expect(rep.estimatedEntry2Bytes).toBeLessThanOrEqual(8_856);
-  expect(rep.maxNamSlots).toBe(2);
-  expect(rep.imports).toEqual(["__sharc_fdiv", "__sharc_restore_r0"]);
-  expect(rep.reportText).toContain("COMPATIBLE");
-  expect(rep.reportText).toContain("Untested on real hardware");
+  expect({
+    ok: rep.ok,
+    issues: rep.issues,
+    warnings: rep.warnings,
+    estimatedBlock3Words: rep.estimatedBlock3Words,
+    maxNamSlots: rep.maxNamSlots,
+    imports: rep.imports,
+    fitsEntry2: rep.estimatedEntry2Bytes <= 8_856,
+    hasCompatible: rep.reportText.includes("COMPATIBLE"),
+    hasUntested: rep.reportText.includes("Untested on real hardware"),
+  }).toEqual({
+    ok: true,
+    issues: [],
+    warnings: [],
+    estimatedBlock3Words: 2_388,
+    maxNamSlots: 2,
+    imports: ["__sharc_fdiv", "__sharc_restore_r0"],
+    fitsEntry2: true,
+    hasCompatible: true,
+    hasUntested: true,
+  });
 });
 
 test("enforces mono FX DM and SDRAM state limits", async () => {
@@ -136,7 +151,7 @@ test("enforces mono FX DM and SDRAM state limits", async () => {
             stateInt,
             stateExt,
           },
-          images: [makeImage(parts.params, [], 200, 0)],
+          images: [makeImage(parts.params, [], { nCode: 200, bss: 0 })],
         },
         null,
       ),
@@ -162,7 +177,7 @@ test("accounts for Entry 2 boot-stream headroom alongside Block 3 words", async 
             codeWords48: nCode,
             stateInt: 32,
           },
-          images: [makeImage(parts.params, [], nCode, 4)],
+          images: [makeImage(parts.params, [], { nCode, bss: 4 })],
         },
         null,
       ),
@@ -202,7 +217,7 @@ test("accounts for lazily linked libm footprint in Block 3 and Entry 2 budgets",
             codeWords48: nCode,
             stateInt: 34,
           },
-          images: [makeImage(parts.params, ids, nCode, 2)],
+          images: [makeImage(parts.params, ids, { nCode, bss: 2 })],
         },
         null,
       ),
@@ -221,17 +236,26 @@ test("accounts for lazily linked libm footprint in Block 3 and Entry 2 budgets",
   expect(heavy.issues.some((e) => e.includes("Entry 2"))).toBe(true);
 });
 
+function isVNode(node: unknown): node is { type: unknown; props: Record<string, unknown> } {
+  if (!node || typeof node !== "object") return false;
+  return "type" in node && "props" in node;
+}
+
+function collectHxtraElement(v: { type: unknown; props: Record<string, unknown> }, notes: string[]): void {
+  if (v.type === Note && typeof v.props.title === "string") notes.push(v.props.title);
+  if (typeof v.type === "function" && v.type !== Note && v.type !== Dialog) {
+    collectHxtraNotes((v.type as (p: Record<string, unknown>) => unknown)(v.props), notes);
+    return;
+  }
+  collectHxtraNotes(v.props.children, notes);
+}
+
 function collectHxtraNotes(node: unknown, notes: string[]): void {
-  if (node == null || typeof node === "boolean" || typeof node === "string" || typeof node === "number") return;
   if (Array.isArray(node)) {
     for (const item of node) collectHxtraNotes(item, notes);
     return;
   }
-  if (typeof node === "object" && "type" in node && "props" in node) {
-    const v = node as { type: unknown; props: Record<string, unknown> };
-    if (v.type === Note && typeof v.props.title === "string") notes.push(v.props.title);
-    collectHxtraNotes(v.props.children, notes);
-  }
+  if (isVNode(node)) collectHxtraElement(node, notes);
 }
 
 test("HxtraDialogView renders hardware warning, builder status, precheck issues, and build results at runtime", () => {
@@ -311,7 +335,7 @@ test("refuses FIR accelerator, resource, and unlinked libsharc-rt imports; accep
     {
       ...parts,
       header: { ...parts.header, nIn: 1, nOut: 1, blockSamples: 16, cycles: 2000, codeWords48: 200, stateInt: 16 },
-      images: [makeImage(parts.params, [accId, resId], 200, 0)],
+      images: [makeImage(parts.params, [accId, resId], { nCode: 200, bss: 0 })],
     },
     null,
   );
@@ -329,7 +353,7 @@ test("refuses FIR accelerator, resource, and unlinked libsharc-rt imports; accep
       {
         ...parts,
         header: { ...parts.header, nIn: 1, nOut: 1, blockSamples: 16, cycles: 2000, codeWords48: 200, stateInt: 16 },
-        images: [makeImage(parts.params, [fsqrtId, memcpyId], 200, 0)],
+        images: [makeImage(parts.params, [fsqrtId, memcpyId], { nCode: 200, bss: 0 })],
       },
       null,
     ),
@@ -345,7 +369,7 @@ test("refuses FIR accelerator, resource, and unlinked libsharc-rt imports; accep
       {
         ...parts,
         header: { ...parts.header, nIn: 1, nOut: 1, blockSamples: 16, cycles: 2000, codeWords48: 200, stateInt: 16 },
-        images: [makeImage(parts.params, stubIds, 200, 0)],
+        images: [makeImage(parts.params, stubIds, { nCode: 200, bss: 0 })],
       },
       null,
     ),

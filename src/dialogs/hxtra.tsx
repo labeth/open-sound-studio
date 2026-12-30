@@ -24,30 +24,100 @@ export interface HxtraDialogViewProps {
   onSave: () => void;
 }
 
-export function HxtraDialogView({
-  sound: s,
-  allowStereoFold,
-  built,
-  job,
-  pre,
-  hasBuilder,
-  onClose,
-  onToggleStereoFold,
-  onBuild,
-  onSave,
-}: HxtraDialogViewProps) {
-  const footer = (
+function HxtraFooter(props: {
+  canBuildNow: boolean;
+  canSaveNow: boolean;
+  hasBuilt: boolean;
+  onClose: () => void;
+  onBuild: () => void;
+  onSave: () => void;
+}) {
+  return (
     <>
-      <button class="btn" onClick={onClose}>
+      <button class="btn" onClick={props.onClose}>
         Close
       </button>
-      <button class="btn" disabled={!hasBuilder || !!job || !pre.ok} onClick={onBuild}>
-        {built ? "Rebuild & check" : "Build & check (.ohx)"}
+      <button class="btn" disabled={!props.canBuildNow} onClick={props.onBuild}>
+        {props.hasBuilt ? "Rebuild & check" : "Build & check (.ohx)"}
       </button>
-      <button class="btn main" disabled={!built?.report.ok || !!job} onClick={onSave}>
+      <button class="btn main" disabled={!props.canSaveNow} onClick={props.onSave}>
         Save .ohx + report
       </button>
     </>
+  );
+}
+
+function HxtraStereoOption(props: { nIn: number; checked: boolean; onToggle: (checked: boolean) => void }) {
+  if (props.nIn !== 2) return null;
+  return (
+    <label class="tick">
+      <input type="checkbox" checked={props.checked} onChange={(e) => props.onToggle(e.currentTarget.checked)} />
+      Allow 2-input sound (requires stereo-to-mono fold when patching in hxtra)
+    </label>
+  );
+}
+
+function HxtraPrecheckNotes({ pre, hasBuilder }: { pre: HxtraPrecheck; hasBuilder: boolean }) {
+  return (
+    <>
+      {!hasBuilder && (
+        <Note tone="bad" title="No unit builder in this page">
+          This build of Sound Studio cannot compile .ohx files. Save the source and run{" "}
+          <code>soundc build --block 16</code> instead.
+        </Note>
+      )}
+      {pre.issues.map((msg) => (
+        <Note key={msg} tone="bad" title="Cannot export for hxtra">
+          {msg}
+        </Note>
+      ))}
+      {pre.warnings.map((msg) => (
+        <Note key={msg} tone="warn" title="Note">
+          {msg}
+        </Note>
+      ))}
+    </>
+  );
+}
+
+function HxtraBuiltNote({ built }: { built: HxtraBuilt | null }) {
+  if (!built) return null;
+  const r = built.report;
+  const summary = r.ok
+    ? `16-sample build passed import whitelist and budget checks (${(r.dspCost / 100).toFixed(2)}% DSP cost, up to ${r.maxNamSlots} NAM slot(s)).`
+    : r.issues.join(" ");
+  return (
+    <>
+      <Note tone={r.ok ? "" : "bad"} title={r.ok ? "Compatible with hxtra" : "Not compatible with hxtra"}>
+        {summary}
+      </Note>
+      <pre class="pre">{r.reportText}</pre>
+    </>
+  );
+}
+
+export function HxtraDialogView(props: HxtraDialogViewProps) {
+  const {
+    sound: s,
+    allowStereoFold,
+    built,
+    job,
+    pre,
+    hasBuilder,
+    onClose,
+    onToggleStereoFold,
+    onBuild,
+    onSave,
+  } = props;
+  const footer = (
+    <HxtraFooter
+      canBuildNow={hasBuilder && !job && pre.ok}
+      canSaveNow={Boolean(built?.report.ok) && !job}
+      hasBuilt={Boolean(built)}
+      onClose={onClose}
+      onBuild={onBuild}
+      onSave={onSave}
+    />
   );
 
   return (
@@ -60,46 +130,10 @@ export function HxtraDialogView({
         This export path has been verified in simulation only. Start at a low output level before listening on speakers
         or headphones.
       </Note>
-      {!hasBuilder && (
-        <Note tone="bad" title="No unit builder in this page">
-          This build of Sound Studio cannot compile .ohx files. Save the source and run{" "}
-          <code>soundc build --block 16</code> instead.
-        </Note>
-      )}
-      {s.info.nIn === 2 && (
-        <label class="tick">
-          <input
-            type="checkbox"
-            checked={allowStereoFold}
-            onChange={(e) => onToggleStereoFold(e.currentTarget.checked)}
-          />
-          Allow 2-input sound (requires stereo-to-mono fold when patching in hxtra)
-        </label>
-      )}
-      {pre.issues.map((msg) => (
-        <Note key={msg} tone="bad" title="Cannot export for hxtra">
-          {msg}
-        </Note>
-      ))}
-      {pre.warnings.map((msg) => (
-        <Note key={msg} tone="warn" title="Note">
-          {msg}
-        </Note>
-      ))}
+      <HxtraStereoOption nIn={s.info.nIn} checked={allowStereoFold} onToggle={onToggleStereoFold} />
+      <HxtraPrecheckNotes pre={pre} hasBuilder={hasBuilder} />
       {job && <JobLine job={job} />}
-      {built && (
-        <>
-          <Note
-            tone={built.report.ok ? "" : "bad"}
-            title={built.report.ok ? "Compatible with hxtra" : "Not compatible with hxtra"}
-          >
-            {built.report.ok
-              ? `16-sample build passed import whitelist and budget checks (${(built.report.dspCost / 100).toFixed(2)}% DSP cost, up to ${built.report.maxNamSlots} NAM slot(s)).`
-              : built.report.issues.join(" ")}
-          </Note>
-          <pre class="pre">{built.report.reportText}</pre>
-        </>
-      )}
+      <HxtraBuiltNote built={built} />
     </Dialog>
   );
 }
