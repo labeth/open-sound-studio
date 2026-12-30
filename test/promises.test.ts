@@ -21,7 +21,11 @@ function core(text: string): string {
 // TRLC-LINKS: REQ-SND-776
 function everyMessageIsMet(): void {
   const told = read("src", /\.tsx?$/).flatMap((s) => [...s.matchAll(BEGINS)].map((m) => core(m[2])));
-  const tests = [...read("test", /\.(ts|json)$/), ...read("e2e", /\.ts$/), ...read("../open-sharc-sounds/protocol", /\.json$/)]
+  const tests = [
+    ...read("test", /\.(ts|json)$/),
+    ...read("e2e", /\.ts$/),
+    ...read("../open-sharc-sounds/protocol", /\.json$/),
+  ]
     .join("\n")
     .replaceAll('\\"', '"');
   const words = [...new Set(told)].filter((t) => t.includes(" "));

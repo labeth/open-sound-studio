@@ -147,7 +147,11 @@ function Actions({ s, busy }: { s: Sound; busy: boolean }) {
         {mine ? "Edit" : "Edit a copy"}
       </button>
       <IconButton icon="export" label="Share as a file" onClick={() => (sharing.value = s)} />
-      <button class="btn" title="Build 16-sample .ohx and check hxtra compatibility" onClick={() => (exportingHxtra.value = s)}>
+      <button
+        class="btn"
+        title="Build 16-sample .ohx and check hxtra compatibility"
+        onClick={() => (exportingHxtra.value = s)}
+      >
         Export for hxtra
       </button>
       {s.origin !== "library" && (

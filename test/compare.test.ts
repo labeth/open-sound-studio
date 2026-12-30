@@ -37,9 +37,21 @@ interface Case {
   note?: Note;
 }
 const CASES: [string, Case][] = [
-  ["a filter", { file: "../../open-sharc-sounds/library/eq/parametric.dsp", set: { "Mid 1 Gain": 9, "Mid 1 Freq": 900, "Low Cut": 80 } }],
-  ["a delay with modulation", { file: "../../open-sharc-sounds/library/delay/bucket_delay.dsp", set: { Feedback: 60 } }],
-  ["an instrument with voices", { file: "../../open-sharc-sounds/library/synth/twin.dsp", set: { Cutoff: 2000 }, note: [57, 0.8, 0, 1] }],
+  [
+    "a filter",
+    {
+      file: "../../open-sharc-sounds/library/eq/parametric.dsp",
+      set: { "Mid 1 Gain": 9, "Mid 1 Freq": 900, "Low Cut": 80 },
+    },
+  ],
+  [
+    "a delay with modulation",
+    { file: "../../open-sharc-sounds/library/delay/bucket_delay.dsp", set: { Feedback: 60 } },
+  ],
+  [
+    "an instrument with voices",
+    { file: "../../open-sharc-sounds/library/synth/twin.dsp", set: { Cutoff: 2000 }, note: [57, 0.8, 0, 1] },
+  ],
 ];
 /** What the page fills in when a template becomes a sound. */
 const DECLARES = { author: "Test", helix_module: "org.test.compare" };

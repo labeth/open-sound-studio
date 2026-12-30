@@ -95,11 +95,9 @@ export interface Measured {
 }
 /** Import table indices referenced by a DSPX image (docs/sound-modules.md §5). */
 export function dspxImportIds(image: Uint8Array): number[] {
-  if (image.length < 64 || (image.length & 3) !== 0)
-    throw new DecodeError("The DSP program image is truncated.");
+  if (image.length < 64 || (image.length & 3) !== 0) throw new DecodeError("The DSP program image is truncated.");
   const v = new DataView(image.buffer, image.byteOffset, image.byteLength);
-  if (v.getUint32(0, true) !== 0x4f485831)
-    throw new DecodeError("The DSP program image has a bad magic.");
+  if (v.getUint32(0, true) !== 0x4f485831) throw new DecodeError("The DSP program image has a bad magic.");
   const totalWords = v.getUint32(8, true);
   if (totalWords * 4 !== image.byteLength)
     throw new DecodeError("The DSP program image size does not match its header.");
