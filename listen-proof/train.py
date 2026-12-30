@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Trains the network of the practice mode's checker: train.py SAMPLES OUT.json
 
-Input: the figures of studio/src/lib/practice/evidence.ts for notes that were struck and for notes that were
+Input: the figures of src/lib/practice/evidence.ts for notes that were struck and for notes that were
 not (samples.ts). Every kind of recording counts the same. A fifth of the recordings says when to stop.
 """
 import argparse

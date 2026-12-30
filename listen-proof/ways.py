@@ -41,7 +41,7 @@ def questions(folder, use):
 
 # TRLC-LINKS: REQ-SND-912
 def rule(q):
-    """What the page itself says (studio/src/lib/practice/evidence.ts), written by questions.ts."""
+    """What the page itself says (src/lib/practice/evidence.ts), written by questions.ts."""
     return np.concatenate([r['evidence'] for r in q.rows])
 
 
