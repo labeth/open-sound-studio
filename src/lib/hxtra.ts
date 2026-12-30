@@ -14,12 +14,14 @@ export const HXTRA_CYCLE_BUDGET = 150_000;
 export const HXTRA_SHIM_CYCLES = 1_500;
 /** Maximum declared DSP cost (hundredths of a percent) leaving preset headroom. */
 export const HXTRA_MAX_DSP_COST = 7_500;
-/** Maximum per-instance internal DM state words for the mono FX host arena. */
-export const HXTRA_DM_STATE_MAX = 2_420;
-/** Maximum per-instance external SDRAM state words for the mono FX host arena. */
-export const HXTRA_SDRAM_STATE_MAX = 2_621_440;
-/** Conservative Block 3 word overhead for the host shim and minimal runtime helpers. */
-export const HXTRA_SHIM_WORDS_EST = 1_750;
+/** Maximum per-instance internal DM state words for the mono FX host arena (0x38b - 0x92, even-aligned). */
+export const HXTRA_DM_STATE_MAX = 760;
+/** Maximum per-instance external SDRAM state words for the mono FX host arena (0x60400 - 16). */
+export const HXTRA_SDRAM_STATE_MAX = 394_224;
+/** Fixed 48-bit PM instructions of the hxtra host shim and minimal runtime helpers. */
+export const HXTRA_SHIM_INSNS = 849;
+/** Fixed 32-bit DM words (.data + .bss + private stack) of the hxtra host shim. */
+export const HXTRA_SHIM_DM_WORDS = 402;
 
 /** Block 3 word budgets by remaining neural-model slot count in hxtra. */
 export const HXTRA_SLOT_BUDGETS = [
@@ -185,10 +187,14 @@ export function checkHxtra(
   const effCycles = measured.cycles + HXTRA_SHIM_CYCLES;
   const dspCost = Math.max(100, Math.ceil((effCycles / HXTRA_CYCLE_BUDGET) * 10_000) + 100);
   if (dspCost > HXTRA_MAX_DSP_COST) {
-    issues.push(`Estimated DSP cost (${(dspCost / 100).toFixed(2)}%) exceeds preset headroom (${HXTRA_MAX_DSP_COST / 100}%).`);
+    issues.push(
+      `Estimated DSP cost (${(dspCost / 100).toFixed(2)}%) exceeds preset headroom (${HXTRA_MAX_DSP_COST / 100}%).`,
+    );
   }
 
-  const estimatedBlock3Words = measured.code + measured.data + HXTRA_SHIM_WORDS_EST;
+  const totalPmInsns = measured.code + HXTRA_SHIM_INSNS;
+  const totalDmWords = measured.data + HXTRA_SHIM_DM_WORDS;
+  const estimatedBlock3Words = 3 * Math.ceil(totalPmInsns / 2) + 3 * Math.ceil(totalDmWords / 3);
   const fit = HXTRA_SLOT_BUDGETS.find((b) => estimatedBlock3Words <= b.words);
   const maxNamSlots = fit ? fit.slots : null;
   if (maxNamSlots === null) {
@@ -196,9 +202,16 @@ export function checkHxtra(
       `Estimated Block 3 footprint (~${estimatedBlock3Words} words) exceeds 0-slot room (${HXTRA_SLOT_BUDGETS[2].words} words).`,
     );
   }
+  const hasLibm = imports.some(
+    (s) => s.startsWith("_") && !s.startsWith("__sharc_") && !s.startsWith("_mem_") && !s.startsWith("_mod_"),
+  );
+  if (hasLibm) {
+    warnings.push("Imports math library routines; linked libm code adds extra Block 3 words at patch time.");
+  }
 
   const ok = issues.length === 0;
   const title = m.meta.name || m.ui.name || "Studio sound";
+  const pct = (dspCost / 100).toFixed(2);
   const lines = [
     `hxtra export check report: ${title}`,
     `Result: ${ok ? "COMPATIBLE" : "INCOMPATIBLE"}`,
@@ -210,9 +223,9 @@ export function checkHxtra(
     `Block size: ${blockSamples} samples`,
     `I/O: ${h.nIn} in -> ${h.nOut} out`,
     `Knobs: ${m.params.length} / ${HXTRA_MAX_KNOBS}`,
-    `Measured cycles: ${measured.cycles} cycles/${blockSamples}-sample block (est. DSP cost ${(dspCost / 100).toFixed(2)}%)`,
+    `Measured cycles: ${measured.cycles} cycles/${blockSamples}-sample block (est. DSP cost ${pct}%)`,
     `State memory: ${h.stateInt} DM words, ${h.stateExt} SDRAM words`,
-    `Image size: ${measured.code} instructions, ${measured.data} data+bss words (~${estimatedBlock3Words} Block 3 words with shim)`,
+    `Image size: ${measured.code} insns, ${measured.data} data+bss w (~${estimatedBlock3Words} Block 3 w + libm)`,
     `Estimated Block 3 fit: ${maxNamSlots === null ? "does not fit" : `fits with up to ${maxNamSlots} NAM slot(s)`}`,
     `Imports (${imports.length}): ${imports.length ? imports.join(", ") : "(none)"}`,
   ];

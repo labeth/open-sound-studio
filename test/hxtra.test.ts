@@ -1,10 +1,17 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // ENGMODEL-OWNER-UNIT: FU-SND-STUDIO
 // Tests for the hxtra 16-sample .ohx compatibility check and import whitelist.
+import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
 import { Writer } from "../src/lib/bytes.ts";
 import type { ModuleInfo, Param } from "../src/lib/faustui.ts";
-import { checkHxtra, IMPORT_TABLE, precheckHxtra } from "../src/lib/hxtra.ts";
+import {
+  checkHxtra,
+  HXTRA_DM_STATE_MAX,
+  HXTRA_SDRAM_STATE_MAX,
+  IMPORT_TABLE,
+  precheckHxtra,
+} from "../src/lib/hxtra.ts";
 import { dspxImportIds, readModule, writeModule, writeParams } from "../src/lib/ohx.ts";
 import { parts } from "./helpers.ts";
 
@@ -102,10 +109,51 @@ test("decodes DSPX import IDs and passes clean 16-sample mono effect", async () 
   expect(rep.ok).toBe(true);
   expect(rep.issues).toEqual([]);
   expect(rep.warnings).toEqual([]);
+  expect(rep.estimatedBlock3Words).toBe(2_058);
   expect(rep.maxNamSlots).toBe(2);
   expect(rep.imports).toEqual(["__sharc_fdiv", "__sharc_restore_r0"]);
   expect(rep.reportText).toContain("COMPATIBLE");
   expect(rep.reportText).toContain("Untested on real hardware");
+});
+
+test("enforces mono FX DM and SDRAM state limits", async () => {
+  const mk = async (stateInt: number, stateExt: number) =>
+    readModule(
+      await writeModule(
+        {
+          ...parts,
+          header: {
+            ...parts.header,
+            nIn: 1,
+            nOut: 1,
+            blockSamples: 16,
+            cycles: 2000,
+            codeWords48: 200,
+            stateInt,
+            stateExt,
+          },
+          images: [makeImage(parts.params, [], 200, 0)],
+        },
+        null,
+      ),
+    );
+
+  expect(checkHxtra(await mk(HXTRA_DM_STATE_MAX, HXTRA_SDRAM_STATE_MAX)).ok).toBe(true);
+  expect(checkHxtra(await mk(HXTRA_DM_STATE_MAX + 1, 0)).ok).toBe(false);
+  expect(checkHxtra(await mk(16, HXTRA_SDRAM_STATE_MAX + 1)).ok).toBe(false);
+});
+
+test("hxtra export dialog carries the expected hardware-warning and status notices", () => {
+  const src = readFileSync(new URL("../src/dialogs/hxtra.tsx", import.meta.url), "utf8");
+  for (const title of [
+    "Not tested on real hardware",
+    "No unit builder in this page",
+    "Cannot export for hxtra",
+    "Compatible with hxtra",
+    "Not compatible with hxtra",
+  ]) {
+    expect(src).toContain(title);
+  }
 });
 
 test("refuses FIR accelerator and resource imports", async () => {

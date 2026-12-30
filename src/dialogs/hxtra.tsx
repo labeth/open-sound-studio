@@ -93,10 +93,10 @@ export function HxtraDialog({ sound: s }: { sound: Sound }) {
             title={built.report.ok ? "Compatible with hxtra" : "Not compatible with hxtra"}
           >
             {built.report.ok
-              ? `16-sample build passed import whitelist and budget checks (${(built.report.dspCost / 100).toFixed(2)}% DSP cost, fits with up to ${built.report.maxNamSlots} NAM slot(s)).`
+              ? `16-sample build passed import whitelist and budget checks (${(built.report.dspCost / 100).toFixed(2)}% DSP cost, up to ${built.report.maxNamSlots} NAM slot(s)).`
               : built.report.issues.join(" ")}
           </Note>
-          <pre class="report">{built.report.reportText}</pre>
+          <pre class="pre">{built.report.reportText}</pre>
         </>
       )}
     </Dialog>
