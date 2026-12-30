@@ -42,7 +42,6 @@ export interface StompPrepared {
 /** Optional test hook on globalThis so muted browser tests can inject a named StompUsbStandIn. */
 interface StompTestGlobals {
   __STUDIO_STOMP_USB__?: UsbHostLike;
-  __STUDIO_STOMP_FAST_TIMING__?: boolean;
   __STUDIO_STOMP_LAST_PLAN__?: {
     soundTitle: string;
     displayName?: string;
@@ -221,8 +220,6 @@ export async function executeStompRamRun(plan: RamRunPlan, cb: StompRunCallbacks
     );
   }
   const loader = await loadRambootDfu();
-  const g = globalThis as unknown as StompTestGlobals;
-  const fast = Boolean(g.__STUDIO_STOMP_FAST_TIMING__);
   await runRam({
     plan,
     loader,
@@ -232,8 +229,7 @@ export async function executeStompRamRun(plan: RamRunPlan, cb: StompRunCallbacks
     stage: cb.stage,
     progress: cb.progress,
     log: cb.log,
-    drainMs: fast ? 0 : 1000,
-    servicePauseMs: fast ? 0 : 425,
-    sleep: fast ? () => Promise.resolve() : undefined,
+    drainMs: 1000,
+    servicePauseMs: 425,
   });
 }

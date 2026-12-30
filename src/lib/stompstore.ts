@@ -25,7 +25,7 @@ function hasIdb(): boolean {
   return typeof indexedDB !== "undefined";
 }
 
-function openDb(): Promise<IDBDatabase> {
+export function openStompDb(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     const req = indexedDB.open(DB_NAME, DB_VERSION);
     req.onupgradeneeded = () => {
@@ -40,7 +40,7 @@ function openDb(): Promise<IDBDatabase> {
 export async function loadStoredStompStock(): Promise<StoredStompStock | null> {
   if (!hasIdb()) return memoryFallback;
   try {
-    const db = await openDb();
+    const db = await openStompDb();
     try {
       return await new Promise<StoredStompStock | null>((resolve, reject) => {
         const tx = db.transaction(STORE, "readonly");
@@ -64,7 +64,7 @@ export async function saveStoredStompStock(entry: StoredStompStock): Promise<voi
   memoryFallback = entry;
   if (!hasIdb()) return;
   try {
-    const db = await openDb();
+    const db = await openStompDb();
     try {
       await new Promise<void>((resolve, reject) => {
         const tx = db.transaction(STORE, "readwrite");
@@ -84,7 +84,7 @@ export async function clearStoredStompStock(): Promise<void> {
   memoryFallback = null;
   if (!hasIdb()) return;
   try {
-    const db = await openDb();
+    const db = await openStompDb();
     try {
       await new Promise<void>((resolve, reject) => {
         const tx = db.transaction(STORE, "readwrite");

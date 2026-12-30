@@ -310,7 +310,6 @@ async function injectStandIn(page: Page, checksMap: Record<string, number>): Pro
 
     state.reset();
     const g = globalThis as unknown as Record<string, unknown>;
-    g.__STUDIO_STOMP_FAST_TIMING__ = true;
     g.__STUDIO_STOMP_STANDIN__ = state;
     g.__STUDIO_STOMP_USB__ = {
       async getDevices() {

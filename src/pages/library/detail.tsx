@@ -150,15 +150,20 @@ function Actions({ s, busy }: { s: Sound; busy: boolean }) {
       <IconButton icon="export" label="Share as a file" onClick={() => (sharing.value = s)} />
       <button
         class="btn"
-        title="Build and run this sound from RAM on an HX Stomp (writes nothing)"
-        disabled={busy}
+        title={
+          closed
+            ? "It was shared without its source"
+            : "Build and run this sound from RAM on an HX Stomp (writes nothing)"
+        }
+        disabled={busy || closed}
         onClick={() => (tryingStomp.value = s)}
       >
         Try on HX Stomp
       </button>
       <button
         class="btn"
-        title="Build 16-sample .ohx and check hxtra compatibility"
+        title={closed ? "It was shared without its source" : "Build 16-sample .ohx and check hxtra compatibility"}
+        disabled={closed}
         onClick={() => (exportingHxtra.value = s)}
       >
         Export for hxtra

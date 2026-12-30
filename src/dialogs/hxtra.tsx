@@ -2,52 +2,56 @@
 // ENGMODEL-OWNER-UNIT: FU-SND-STUDIO
 // Dialog to build a 16-sample .ohx module, inspect its hxtra compatibility report, and save it.
 import { useState } from "preact/hooks";
-import { precheckHxtra } from "../lib/hxtra.ts";
+import { type HxtraPrecheck, precheckHxtra } from "../lib/hxtra.ts";
 import { fail } from "../state/app.ts";
 import { canBuild } from "../state/build.ts";
 import { buildForHxtra, exportingHxtra, type HxtraBuilt, saveHxtraExport } from "../state/hxtra.ts";
-import { jobs } from "../state/jobs.ts";
+import { type Job, jobs } from "../state/jobs.ts";
 import type { Sound } from "../state/library.ts";
 import { JobLine, Note } from "../ui/parts.tsx";
 import { Dialog } from "./dialog.tsx";
 
-export function HxtraDialog({ sound: s }: { sound: Sound }) {
-  const [allowStereoFold, setAllowStereoFold] = useState(false);
-  const [built, setBuilt] = useState<HxtraBuilt | null>(null);
-  const job = jobs.value[s.id];
-  const pre = precheckHxtra(s.info, { allowStereoFold });
-  const hasBuilder = canBuild();
-  const close = () => {
-    exportingHxtra.value = null;
-  };
+export interface HxtraDialogViewProps {
+  sound: Sound;
+  allowStereoFold: boolean;
+  built: HxtraBuilt | null;
+  job: Job | undefined;
+  pre: HxtraPrecheck;
+  hasBuilder: boolean;
+  onClose: () => void;
+  onToggleStereoFold: (checked: boolean) => void;
+  onBuild: () => void;
+  onSave: () => void;
+}
 
-  const runBuild = async () => {
-    setBuilt(null);
-    const res = await buildForHxtra(s, allowStereoFold);
-    if (res) setBuilt(res);
-  };
-
-  const runSave = () => {
-    if (!built) return;
-    void saveHxtraExport(s, built).then(close).catch(fail);
-  };
-
+export function HxtraDialogView({
+  sound: s,
+  allowStereoFold,
+  built,
+  job,
+  pre,
+  hasBuilder,
+  onClose,
+  onToggleStereoFold,
+  onBuild,
+  onSave,
+}: HxtraDialogViewProps) {
   const footer = (
     <>
-      <button class="btn" onClick={close}>
+      <button class="btn" onClick={onClose}>
         Close
       </button>
-      <button class="btn" disabled={!hasBuilder || !!job || !pre.ok} onClick={() => void runBuild()}>
+      <button class="btn" disabled={!hasBuilder || !!job || !pre.ok} onClick={onBuild}>
         {built ? "Rebuild & check" : "Build & check (.ohx)"}
       </button>
-      <button class="btn main" disabled={!built?.report.ok || !!job} onClick={runSave}>
+      <button class="btn main" disabled={!built?.report.ok || !!job} onClick={onSave}>
         Save .ohx + report
       </button>
     </>
   );
 
   return (
-    <Dialog title={`Export ${s.info.title} for hxtra`} onClose={close} footer={footer} kind="wide">
+    <Dialog title={`Export ${s.info.title} for hxtra`} onClose={onClose} footer={footer} kind="wide">
       <p>
         Builds a 16-sample <code>.ohx</code> sound module and checks its imports, knobs, memory and cycle budget against
         hxtra&apos;s mono FX target.
@@ -67,10 +71,7 @@ export function HxtraDialog({ sound: s }: { sound: Sound }) {
           <input
             type="checkbox"
             checked={allowStereoFold}
-            onChange={(e) => {
-              setAllowStereoFold(e.currentTarget.checked);
-              setBuilt(null);
-            }}
+            onChange={(e) => onToggleStereoFold(e.currentTarget.checked)}
           />
           Allow 2-input sound (requires stereo-to-mono fold when patching in hxtra)
         </label>
@@ -100,5 +101,45 @@ export function HxtraDialog({ sound: s }: { sound: Sound }) {
         </>
       )}
     </Dialog>
+  );
+}
+
+export function HxtraDialog({ sound: s }: { sound: Sound }) {
+  const [allowStereoFold, setAllowStereoFold] = useState(false);
+  const [built, setBuilt] = useState<HxtraBuilt | null>(null);
+  const job = jobs.value[s.id];
+  const pre = precheckHxtra(s.info, { allowStereoFold });
+  const hasBuilder = canBuild();
+  const close = () => {
+    exportingHxtra.value = null;
+  };
+
+  const runBuild = async () => {
+    setBuilt(null);
+    const res = await buildForHxtra(s, allowStereoFold);
+    if (res) setBuilt(res);
+  };
+
+  const runSave = () => {
+    if (!built) return;
+    void saveHxtraExport(s, built).then(close).catch(fail);
+  };
+
+  return (
+    <HxtraDialogView
+      sound={s}
+      allowStereoFold={allowStereoFold}
+      built={built}
+      job={job}
+      pre={pre}
+      hasBuilder={hasBuilder}
+      onClose={close}
+      onToggleStereoFold={(checked) => {
+        setAllowStereoFold(checked);
+        setBuilt(null);
+      }}
+      onBuild={() => void runBuild()}
+      onSave={runSave}
+    />
   );
 }
