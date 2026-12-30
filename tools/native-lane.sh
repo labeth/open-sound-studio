@@ -3,14 +3,14 @@
 # ENGMODEL-OWNER-UNIT: FU-SND-STUDIO
 # The native app on Linux, from its tests to its first sound, the same in CI and on a developer's computer:
 #   1. the tests of its Rust part
-#   2. the app around the page in studio/dist, without installers
+#   2. the app around the page in dist, without installers
 #   3. the app names no folder of this computer
 #   4. a new sound is written, built, put on the trial unit and played (native-check.mjs), without
 #      a sound from this computer
 # Needs what https://tauri.app/start/prerequisites/ names, and webkit2gtk-driver, xvfb, dbus and pulseaudio.
 # The page must be there with its library, Faust and the unit's builder (npm run build).
 #
-#   studio/tools/native-lane.sh [PICTURE.png]
+#   tools/native-lane.sh [PICTURE.png]
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
