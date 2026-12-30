@@ -7,6 +7,7 @@ import { Writer } from "../src/lib/bytes.ts";
 import type { ModuleInfo, Param } from "../src/lib/faustui.ts";
 import {
   checkHxtra,
+  estimateLibmFootprint,
   HXTRA_DM_STATE_MAX,
   HXTRA_SDRAM_STATE_MAX,
   IMPORT_TABLE,
@@ -109,7 +110,7 @@ test("decodes DSPX import IDs and passes clean 16-sample mono effect", async () 
   expect(rep.ok).toBe(true);
   expect(rep.issues).toEqual([]);
   expect(rep.warnings).toEqual([]);
-  expect(rep.estimatedBlock3Words).toBe(2_058);
+  expect(rep.estimatedBlock3Words).toBe(2_319);
   expect(rep.estimatedEntry2Bytes).toBeLessThanOrEqual(8_856);
   expect(rep.maxNamSlots).toBe(2);
   expect(rep.imports).toEqual(["__sharc_fdiv", "__sharc_restore_r0"]);
@@ -175,6 +176,46 @@ test("accounts for Entry 2 boot-stream headroom alongside Block 3 words", async 
   expect(huge.ok).toBe(false);
   expect(huge.maxNamSlots).toBeNull();
   expect(huge.issues.some((e) => e.includes("Entry 2"))).toBe(true);
+});
+
+test("accounts for lazily linked libm footprint in Block 3 and Entry 2 budgets", async () => {
+  expect(estimateLibmFootprint(["_expf"])).toEqual({ insns: 522, data: 84 });
+  expect(estimateLibmFootprint(["_tanf"])).toEqual({ insns: 1_654, data: 28 });
+  expect(estimateLibmFootprint(["_expf", "_tanf", "_powf"])).toEqual({ insns: 3_229, data: 348 });
+
+  const tanId = IMPORT_TABLE.indexOf("_tanf");
+  const powId = IMPORT_TABLE.indexOf("_powf");
+  const mkLibm = async (nCode: number, ids: number[]) =>
+    readModule(
+      await writeModule(
+        {
+          ...parts,
+          header: {
+            ...parts.header,
+            nIn: 1,
+            nOut: 1,
+            blockSamples: 16,
+            cycles: 2500,
+            codeWords48: nCode,
+            stateInt: 34,
+          },
+          images: [makeImage(parts.params, ids, nCode, 2)],
+        },
+        null,
+      ),
+    );
+
+  // Small delay with _tanf: fits 0 NAM slots (trig.o + fdiv pushes Entry 2 past 1-slot 8,888 B).
+  const delay = checkHxtra(await mkLibm(629, [tanId]));
+  expect(delay.ok).toBe(true);
+  expect(delay.maxNamSlots).toBe(0);
+  expect(delay.estimatedEntry2Bytes).toBeGreaterThan(8_888);
+
+  // Large module importing _tanf + _powf overflows 0-slot Entry 2 once libm is included.
+  const heavy = checkHxtra(await mkLibm(2_000, [tanId, powId]));
+  expect(heavy.ok).toBe(false);
+  expect(heavy.maxNamSlots).toBeNull();
+  expect(heavy.issues.some((e) => e.includes("Entry 2"))).toBe(true);
 });
 
 test("hxtra export dialog carries the expected hardware-warning and status notices", () => {

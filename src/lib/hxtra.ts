@@ -19,13 +19,113 @@ export const HXTRA_DM_STATE_MAX = 760;
 /** Maximum per-instance external SDRAM state words for the mono FX host arena (0x60400 - 16). */
 export const HXTRA_SDRAM_STATE_MAX = 394_224;
 /** Fixed 48-bit PM instructions of the hxtra host shim and minimal runtime helpers. */
-export const HXTRA_SHIM_INSNS = 849;
+export const HXTRA_SHIM_INSNS = 918;
 /** Fixed 32-bit DM words (.data + .bss + private stack) of the hxtra host shim. */
-export const HXTRA_SHIM_DM_WORDS = 402;
+export const HXTRA_SHIM_DM_WORDS = 404;
 /** Initialized 32-bit DM words of the hxtra host shim (remainder is zero-filled .bss). */
-export const HXTRA_SHIM_DM_INIT_WORDS = 22;
+export const HXTRA_SHIM_DM_INIT_WORDS = 23;
 /** Overhead bytes for Entry 2 LDR block headers and the primitive hook record. */
 export const HXTRA_LDR_OVERHEAD_BYTES = 128;
+
+interface LibmUnit {
+  readonly insns: number;
+  readonly data: number;
+  readonly deps?: readonly string[];
+}
+
+/** Measured SHARC PM48 instructions and initialized DM32 words for lazily linked libm / fdiv archive members. */
+const LIBM_UNITS: Readonly<Record<string, LibmUnit>> = {
+  fdiv: { insns: 103, data: 0 },
+  exp: { insns: 522, data: 84 },
+  log: { insns: 494, data: 236 },
+  trig: { insns: 1_551, data: 28, deps: ["fdiv"] },
+  atan: { insns: 696, data: 0, deps: ["fdiv"] },
+  hyp: { insns: 209, data: 0, deps: ["exp"] },
+  pow: { insns: 559, data: 0, deps: ["exp", "log", "fdiv"] },
+  fround: { insns: 386, data: 0 },
+  fmod: { insns: 160, data: 0 },
+  fexp: { insns: 96, data: 0 },
+  fminmax: { insns: 65, data: 0 },
+  fabs: { insns: 15, data: 0 },
+};
+
+/** Map DSPX import symbol to its lazily linked libm / fdiv unit key. */
+const SYMBOL_TO_LIBM_UNIT: Readonly<Record<string, string>> = {
+  __sharc_fdiv: "fdiv",
+  __sharc_fdiv_special: "fdiv",
+  _expf: "exp",
+  _exp2f: "exp",
+  _exp10f: "exp",
+  _expm1f: "exp",
+  _logf: "log",
+  _log2f: "log",
+  _log10f: "log",
+  _log1pf: "log",
+  _sinf: "trig",
+  _cosf: "trig",
+  _sincosf: "trig",
+  _tanf: "trig",
+  _sinpif: "trig",
+  _cospif: "trig",
+  _atanf: "atan",
+  _atan2f: "atan",
+  _asinf: "atan",
+  _acosf: "atan",
+  _sinhf: "hyp",
+  _coshf: "hyp",
+  _tanhf: "hyp",
+  _powf: "pow",
+  _hypotf: "pow",
+  _cbrtf: "pow",
+  _floorf: "fround",
+  _ceilf: "fround",
+  _truncf: "fround",
+  _roundf: "fround",
+  _rintf: "fround",
+  _nearbyintf: "fround",
+  _lrintf: "fround",
+  _lroundf: "fround",
+  _modff: "fround",
+  _fmodf: "fmod",
+  _remainderf: "fmod",
+  _frexpf: "fexp",
+  _ldexpf: "fexp",
+  _scalbnf: "fexp",
+  _logbf: "fexp",
+  _ilogbf: "fexp",
+  _fminf: "fminmax",
+  _fmaxf: "fminmax",
+  _fdimf: "fminmax",
+  _fabsf: "fabs",
+  _copysignf: "fabs",
+};
+
+/** Estimate lazily linked libm / fdiv instruction and initialized DM word overhead for an import list. */
+export function estimateLibmFootprint(imports: readonly string[]): { insns: number; data: number } {
+  const needed = new Set<string>();
+  const add = (key: string) => {
+    if (needed.has(key)) return;
+    needed.add(key);
+    const unit = LIBM_UNITS[key];
+    if (unit?.deps) {
+      for (const dep of unit.deps) add(dep);
+    }
+  };
+  for (const sym of imports) {
+    const key = SYMBOL_TO_LIBM_UNIT[sym];
+    if (key) add(key);
+  }
+  let insns = 0;
+  let data = 0;
+  for (const key of needed) {
+    const unit = LIBM_UNITS[key];
+    if (unit) {
+      insns += unit.insns;
+      data += unit.data;
+    }
+  }
+  return { insns, data };
+}
 
 /** Block 3 word and Entry 2 boot-stream byte budgets by remaining neural-model slot count in hxtra. */
 export const HXTRA_SLOT_BUDGETS = [
@@ -197,14 +297,16 @@ export function checkHxtra(
     );
   }
 
-  const totalPmInsns = measured.code + HXTRA_SHIM_INSNS;
-  const totalDmWords = measured.data + HXTRA_SHIM_DM_WORDS;
+  const libm = estimateLibmFootprint(imports);
+  const totalPmInsns = measured.code + HXTRA_SHIM_INSNS + libm.insns;
+  const totalDmWords = measured.data + HXTRA_SHIM_DM_WORDS + libm.data;
   const modInitDm =
     m.images.length >= 1 && m.images[0].length >= 24
       ? new DataView(m.images[0].buffer, m.images[0].byteOffset, m.images[0].byteLength).getUint32(20, true)
       : measured.data;
   const estimatedBlock3Words = 3 * Math.ceil(totalPmInsns / 2) + 3 * Math.ceil(totalDmWords / 3);
-  const estimatedEntry2Bytes = 6 * totalPmInsns + 4 * (modInitDm + HXTRA_SHIM_DM_INIT_WORDS) + HXTRA_LDR_OVERHEAD_BYTES;
+  const estimatedEntry2Bytes =
+    6 * totalPmInsns + 4 * (modInitDm + HXTRA_SHIM_DM_INIT_WORDS + libm.data) + HXTRA_LDR_OVERHEAD_BYTES;
   const fit = HXTRA_SLOT_BUDGETS.find((b) => estimatedBlock3Words <= b.words && estimatedEntry2Bytes <= b.e2Bytes);
   const maxNamSlots = fit ? fit.slots : null;
   if (estimatedBlock3Words > HXTRA_SLOT_BUDGETS[2].words) {
@@ -220,9 +322,9 @@ export function checkHxtra(
   const hasLibm = imports.some(
     (s) => s.startsWith("_") && !s.startsWith("__sharc_") && !s.startsWith("_mem_") && !s.startsWith("_mod_"),
   );
-  if (hasLibm) {
+  if (hasLibm && libm.insns === 0) {
     warnings.push(
-      "Imports math library routines; linked libm adds Block 3 words and Entry 2 bytes (often requires 0 NAM slots).",
+      "Imports math library routines outside the built-in estimate table; linked libm adds Block 3 words and Entry 2 bytes.",
     );
   }
 
@@ -242,7 +344,7 @@ export function checkHxtra(
     `Knobs: ${m.params.length} / ${HXTRA_MAX_KNOBS}`,
     `Measured cycles: ${measured.cycles} cycles/${blockSamples}-sample block (est. DSP cost ${pct}%)`,
     `State memory: ${h.stateInt} DM words, ${h.stateExt} SDRAM words`,
-    `Image size: ${measured.code} insns, ${measured.data} data+bss w (~${estimatedBlock3Words} Block 3 w, ~${estimatedEntry2Bytes} B Entry 2 + libm)`,
+    `Image size: ${measured.code} insns, ${measured.data} data+bss w (~${estimatedBlock3Words} Block 3 w, ~${estimatedEntry2Bytes} B Entry 2 incl. shim & libm)`,
     `Estimated fit: ${maxNamSlots === null ? "does not fit" : `fits with up to ${maxNamSlots} NAM slot(s)`}`,
     `Imports (${imports.length}): ${imports.length ? imports.join(", ") : "(none)"}`,
   ];
