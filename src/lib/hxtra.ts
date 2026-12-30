@@ -36,6 +36,7 @@ interface LibmUnit {
 /** Measured SHARC PM48 instructions and initialized DM32 words for lazily linked libm / fdiv archive members. */
 const LIBM_UNITS: Readonly<Record<string, LibmUnit>> = {
   fdiv: { insns: 103, data: 0 },
+  sqrt: { insns: 59, data: 0 },
   exp: { insns: 522, data: 84 },
   log: { insns: 494, data: 236 },
   trig: { insns: 1_551, data: 28, deps: ["fdiv"] },
@@ -53,6 +54,7 @@ const LIBM_UNITS: Readonly<Record<string, LibmUnit>> = {
 const SYMBOL_TO_LIBM_UNIT: Readonly<Record<string, string>> = {
   __sharc_fdiv: "fdiv",
   __sharc_fdiv_special: "fdiv",
+  _sqrtf: "sqrt",
   _expf: "exp",
   _exp2f: "exp",
   _exp10f: "exp",
@@ -134,6 +136,22 @@ export const HXTRA_SLOT_BUDGETS = [
   { slots: 0, words: 14_239, e2Bytes: 33_640 },
 ] as const;
 
+/** Engine imports supplied directly by the hxtra host shim (already included in HXTRA_SHIM_INSNS). */
+const HXTRA_SHIM_ENGINE_IMPORTS: ReadonlySet<string> = new Set([
+  "_mem_alloc",
+  "_mem_alloc_raw",
+  "_mem_alloc_hot",
+  "_mem_zero",
+  "_mem_region_words",
+  "_g_tp",
+  "_transport_phase",
+  "_engine_report",
+  "_hf",
+  "_hf01",
+  "_mod_emit_event",
+  "_mod_meters",
+]);
+
 /** Engine imports that hxtra cannot supply on stock firmware. */
 export const HXTRA_REFUSED_IMPORTS: ReadonlySet<string> = new Set([
   "_acc_available",
@@ -147,6 +165,44 @@ export const HXTRA_REFUSED_IMPORTS: ReadonlySet<string> = new Set([
   "_mod_nam_load",
   "_mod_nam_run",
 ]);
+
+/** Monolithic libsharc-rt helpers not linked under hxtra's -nostdlib -lm build. */
+export const HXTRA_UNSUPPORTED_RT_IMPORTS: ReadonlySet<string> = new Set([
+  "__sharc_udiv",
+  "__sharc_urem",
+  "__sharc_sdiv",
+  "__sharc_srem",
+  "__sharc_fsqrt",
+  "__sharc_ucmp64",
+  "__sharc_scmp64",
+  "__sharc_shl64",
+  "__sharc_lshr64",
+  "__sharc_ashr64",
+  "__sharc_mul64",
+  "__sharc_udiv64",
+  "__sharc_urem64",
+  "__sharc_sdiv64",
+  "__sharc_srem64",
+  "__sharc_ul2f",
+  "__sharc_l2f",
+  "__sharc_f2l",
+  "__sharc_f2ul",
+  "__sharc_uq2f",
+  "__sharc_f2uq",
+  "_memcpy",
+  "_memmove",
+  "_memset",
+  "_memcmp",
+]);
+
+function isMinimalSaveRestore(sym: string): boolean {
+  return (
+    sym.startsWith("__sharc_save_r") ||
+    sym.startsWith("__sharc_restore_r") ||
+    sym.startsWith("__sharc_save_i") ||
+    sym.startsWith("__sharc_restore_i")
+  );
+}
 
 /** Ordered symbol table parsed from crates/soundpack/abi/imports.txt. */
 export function parseImportTable(text: string): string[] {
@@ -259,6 +315,7 @@ export function checkHxtra(
 
   const imports: string[] = [];
   const refusedImports: string[] = [];
+  const unsupportedRtImports: string[] = [];
   const unknownImportIds: number[] = [];
   if (m.images.length >= 1) {
     const ids = dspxImportIds(m.images[0]);
@@ -270,6 +327,9 @@ export function checkHxtra(
         imports.push(sym);
         if (HXTRA_REFUSED_IMPORTS.has(sym)) {
           refusedImports.push(sym);
+        } else if (HXTRA_UNSUPPORTED_RT_IMPORTS.has(sym)) {
+          refusedImports.push(sym);
+          unsupportedRtImports.push(sym);
         }
       }
     }
@@ -277,8 +337,14 @@ export function checkHxtra(
   if (unknownImportIds.length > 0) {
     issues.push(`Unknown DSPX import IDs: ${unknownImportIds.join(", ")}.`);
   }
-  if (refusedImports.length > 0) {
-    issues.push(`Refused engine imports (unsupported on hxtra): ${refusedImports.join(", ")}.`);
+  const refusedEngine = refusedImports.filter((s) => HXTRA_REFUSED_IMPORTS.has(s));
+  if (refusedEngine.length > 0) {
+    issues.push(`Refused engine imports (unsupported on hxtra): ${refusedEngine.join(", ")}.`);
+  }
+  if (unsupportedRtImports.length > 0) {
+    issues.push(
+      `Unsupported libsharc-rt imports (not linked under hxtra -nostdlib): ${unsupportedRtImports.join(", ")}.`,
+    );
   }
 
   const measured = measuredOf(m);
@@ -319,12 +385,17 @@ export function checkHxtra(
       `Estimated Entry 2 payload (~${estimatedEntry2Bytes} B) exceeds 0-slot room (${HXTRA_SLOT_BUDGETS[2].e2Bytes} B).`,
     );
   }
-  const hasLibm = imports.some(
-    (s) => s.startsWith("_") && !s.startsWith("__sharc_") && !s.startsWith("_mem_") && !s.startsWith("_mod_"),
+  const unmodeled = imports.filter(
+    (s) =>
+      !HXTRA_SHIM_ENGINE_IMPORTS.has(s) &&
+      !HXTRA_REFUSED_IMPORTS.has(s) &&
+      !HXTRA_UNSUPPORTED_RT_IMPORTS.has(s) &&
+      !isMinimalSaveRestore(s) &&
+      !(s in SYMBOL_TO_LIBM_UNIT),
   );
-  if (hasLibm && libm.insns === 0) {
+  if (unmodeled.length > 0) {
     warnings.push(
-      "Imports math library routines outside the built-in estimate table; linked libm adds Block 3 words and Entry 2 bytes.",
+      `Imports outside the built-in size estimate table (${unmodeled.join(", ")}); linked code adds Block 3 words and Entry 2 bytes.`,
     );
   }
 

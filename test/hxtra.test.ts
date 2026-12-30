@@ -179,6 +179,7 @@ test("accounts for Entry 2 boot-stream headroom alongside Block 3 words", async 
 });
 
 test("accounts for lazily linked libm footprint in Block 3 and Entry 2 budgets", async () => {
+  expect(estimateLibmFootprint(["_sqrtf"])).toEqual({ insns: 59, data: 0 });
   expect(estimateLibmFootprint(["_expf"])).toEqual({ insns: 522, data: 84 });
   expect(estimateLibmFootprint(["_tanf"])).toEqual({ insns: 1_654, data: 28 });
   expect(estimateLibmFootprint(["_expf", "_tanf", "_powf"])).toEqual({ insns: 3_229, data: 348 });
@@ -231,7 +232,7 @@ test("hxtra export dialog carries the expected hardware-warning and status notic
   }
 });
 
-test("refuses FIR accelerator and resource imports", async () => {
+test("refuses FIR accelerator, resource, and unlinked libsharc-rt imports; accepts shim stubs cleanly", async () => {
   const accId = IMPORT_TABLE.indexOf("_acc_add");
   const resId = IMPORT_TABLE.indexOf("_mod_resource");
   const bytes = await writeModule(
@@ -248,6 +249,38 @@ test("refuses FIR accelerator and resource imports", async () => {
   expect(rep.ok).toBe(false);
   expect(rep.refusedImports).toEqual(["_acc_add", "_mod_resource"]);
   expect(rep.issues.some((e) => e.includes("_acc_add"))).toBe(true);
+
+  const fsqrtId = IMPORT_TABLE.indexOf("__sharc_fsqrt");
+  const memcpyId = IMPORT_TABLE.indexOf("_memcpy");
+  const rtMod = await readModule(
+    await writeModule(
+      {
+        ...parts,
+        header: { ...parts.header, nIn: 1, nOut: 1, blockSamples: 16, cycles: 2000, codeWords48: 200, stateInt: 16 },
+        images: [makeImage(parts.params, [fsqrtId, memcpyId], 200, 0)],
+      },
+      null,
+    ),
+  );
+  const rtRep = checkHxtra(rtMod);
+  expect(rtRep.ok).toBe(false);
+  expect(rtRep.refusedImports).toEqual(["__sharc_fsqrt", "_memcpy"]);
+  expect(rtRep.issues.some((e) => e.includes("libsharc-rt"))).toBe(true);
+
+  const stubIds = ["_g_tp", "_transport_phase", "_hf", "_hf01", "_sqrtf"].map((s) => IMPORT_TABLE.indexOf(s));
+  const stubMod = await readModule(
+    await writeModule(
+      {
+        ...parts,
+        header: { ...parts.header, nIn: 1, nOut: 1, blockSamples: 16, cycles: 2000, codeWords48: 200, stateInt: 16 },
+        images: [makeImage(parts.params, stubIds, 200, 0)],
+      },
+      null,
+    ),
+  );
+  const stubRep = checkHxtra(stubMod);
+  expect(stubRep.ok).toBe(true);
+  expect(stubRep.warnings).toEqual([]);
 });
 
 test("precheck refuses whole-unit, >8 knobs, and resource controls", () => {
