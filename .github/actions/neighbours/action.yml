@@ -29,13 +29,13 @@ runs:
       with:
         repository: labeth/open-helix-sim
         path: open-helix-sim
-        ref: PIN_OPEN_HELIX_SIM
+        ref: 9804eac2b942d274360f6228859a346c876dcb43
         persist-credentials: false
     - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09   # v5
       with:
         repository: labeth/open-helixlt-sdk
         path: open-helixlt-sdk
-        ref: PIN_OPEN_HELIXLT_SDK
+        ref: 7fd0d52ccc99816343f101e77b96fb85c72cc8ba
         persist-credentials: false
     - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09   # v5
       with:

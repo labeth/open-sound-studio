@@ -30,6 +30,8 @@ layout).
 Denny Wiseman, Derek Bui, and the `hxtra` contributors have no affiliation with this project and did
 not test or approve it.
 
+The HX Stomp path has run in our simulator only, never on a real HX Stomp.
+
 Licence: GPL-3.0-or-later for every file of our own. Third-party code and fonts keep their licences
 (`docs/third-party.md`, `src/licences.json`).
 
