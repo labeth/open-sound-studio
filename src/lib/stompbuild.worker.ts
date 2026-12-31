@@ -53,15 +53,11 @@ export type StompWorkerReply =
 interface BuilderMod {
   loadStompStock(stockHxf: Uint8Array, on: Progress): Promise<StompStockResult>;
   buildStompRam(
-    cache: Uint8Array,
-    ohx: Uint8Array,
-    opts: { allowStereoFold: boolean },
+    input: { cache: Uint8Array; ohx: Uint8Array; opts: { allowStereoFold: boolean } },
     on: Progress,
   ): Promise<StompRamResult>;
   buildStompFromSource(
-    cache: Uint8Array,
-    req: BuildRequest,
-    opts: { allowStereoFold: boolean },
+    input: { cache: Uint8Array; req: BuildRequest; opts: { allowStereoFold: boolean } },
     on: Progress,
   ): Promise<StompSourceBuildResult>;
 }
@@ -87,12 +83,18 @@ async function runJob(tool: BuilderMod, data: StompWorkerJob, on: Progress): Pro
     return;
   }
   if (data.kind === "patch") {
-    const result = await tool.buildStompRam(data.cache, data.ohx, { allowStereoFold: data.allowStereoFold }, on);
+    const result = await tool.buildStompRam(
+      { cache: data.cache, ohx: data.ohx, opts: { allowStereoFold: data.allowStereoFold } },
+      on,
+    );
     assertNetworkClean();
     reply({ t: "patch", result }, planTransfers(result.plan));
     return;
   }
-  const result = await tool.buildStompFromSource(data.cache, data.req, { allowStereoFold: data.allowStereoFold }, on);
+  const result = await tool.buildStompFromSource(
+    { cache: data.cache, req: data.req, opts: { allowStereoFold: data.allowStereoFold } },
+    on,
+  );
   assertNetworkClean();
   const transfers: Transferable[] = [...(result.ohx ? [result.ohx.buffer] : []), ...planTransfers(result.stomp?.plan)];
   reply({ t: "source", result }, transfers);

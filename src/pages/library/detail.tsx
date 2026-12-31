@@ -130,6 +130,22 @@ function PresetActions({ s }: { s: Sound }) {
     </button>
   );
 }
+function StompActions({ s, busy, closed }: { s: Sound; busy: boolean; closed: boolean }) {
+  const stompTitle = closed
+    ? "It was shared without its source"
+    : "Build and run this sound from RAM on an HX Stomp (writes nothing)";
+  const hxtraTitle = closed ? "It was shared without its source" : "Build 16-sample .ohx and check hxtra compatibility";
+  return (
+    <>
+      <button class="btn" title={stompTitle} disabled={busy || closed} onClick={() => (tryingStomp.value = s)}>
+        Try on HX Stomp
+      </button>
+      <button class="btn" title={hxtraTitle} disabled={closed} onClick={() => (exportingHxtra.value = s)}>
+        Export for hxtra
+      </button>
+    </>
+  );
+}
 // TRLC-LINKS: REQ-SND-726, REQ-SND-727
 function Actions({ s, busy }: { s: Sound; busy: boolean }) {
   const mine = s.origin === "mine";
@@ -148,26 +164,7 @@ function Actions({ s, busy }: { s: Sound; busy: boolean }) {
         {mine ? "Edit" : "Edit a copy"}
       </button>
       <IconButton icon="export" label="Share as a file" onClick={() => (sharing.value = s)} />
-      <button
-        class="btn"
-        title={
-          closed
-            ? "It was shared without its source"
-            : "Build and run this sound from RAM on an HX Stomp (writes nothing)"
-        }
-        disabled={busy || closed}
-        onClick={() => (tryingStomp.value = s)}
-      >
-        Try on HX Stomp
-      </button>
-      <button
-        class="btn"
-        title={closed ? "It was shared without its source" : "Build 16-sample .ohx and check hxtra compatibility"}
-        disabled={closed}
-        onClick={() => (exportingHxtra.value = s)}
-      >
-        Export for hxtra
-      </button>
+      <StompActions s={s} busy={busy} closed={closed} />
       {s.origin !== "library" && (
         <IconButton icon="trash" label={`Delete ${s.info.title}`} onClick={() => removeSound(s)} />
       )}

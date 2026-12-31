@@ -155,7 +155,8 @@ export async function loadStompStock(stockHxf, on = () => {}, options = {}) {
 }
 
 /** Patch cached HX Stomp 3.80.0 firmware for an already-compiled .ohx and build its RAM-run plan. */
-export async function buildStompRam(cache, ohx, opts = {}, on = () => {}, options = {}) {
+export async function buildStompRam(input, on = () => {}, options = {}) {
+  const { cache, ohx, opts = {} } = input;
   on(STAGES.patch, null);
   const b = new Builder(null, on);
   await b.load(await fetchCode(options));
@@ -165,7 +166,8 @@ export async function buildStompRam(cache, ohx, opts = {}, on = () => {}, option
 }
 
 /** Compile a 16-sample .ohx from source AND patch cached HX Stomp firmware into a RAM-run plan in one pass. */
-export async function buildStompFromSource(cache, req, opts = {}, on = () => {}, options = {}) {
+export async function buildStompFromSource(input, on = () => {}, options = {}) {
+  const { cache, req, opts = {} } = input;
   on("Loading the builder", null);
   const code = await fetchCode(options);
   const b = new Builder(await Faust.load(), on);
@@ -181,7 +183,8 @@ export async function buildStompFromSource(cache, req, opts = {}, on = () => {},
 }
 
 /** Full stock .hxf + .ohx -> patched .hxf in WebAssembly (used to verify CLI byte equality). */
-export async function patchStompHxf(stockHxf, ohx, opts = {}, options = {}) {
+export async function patchStompHxf(input, options = {}) {
+  const { stockHxf, ohx, opts = {} } = input;
   const b = new Builder(null, () => {});
   await b.load(await fetchCode(options));
   return b.patchStompHxf(stockHxf, ohx, opts);

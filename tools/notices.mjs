@@ -167,12 +167,28 @@ function rustLibrary() {
     texts: [text],
   };
 }
+/** Parse one header line of a cached Emscripten/LLVM notice block if it matches a wanted name. */
+function parseEmscriptenHeader(line, wanted, body) {
+  const name = wanted.find((w) => line.startsWith(`${w} `));
+  if (!name) return null;
+  const rest = line.slice(name.length + 1);
+  const colon = rest.indexOf(": ");
+  const version = colon >= 0 ? rest.slice(0, colon) : "4.0.23";
+  const licence = colon >= 0 ? rest.slice(colon + 2) : "MIT";
+  return { name, version, licence, texts: [body] };
+}
+function collectEmscriptenBlock(headerBlock, body, wanted) {
+  const hits = [];
+  for (const hl of headerBlock.trim().split("\n")) {
+    const parsed = parseEmscriptenHeader(hl, wanted, body);
+    if (parsed) hits.push(parsed);
+  }
+  return hits;
+}
 /** Extract previously generated Emscripten/musl/LLVM sections when em-config is not installed (reusing prebuilt WASM). */
 function emscriptenFromExisting(file) {
   if (!existsSync(file)) return null;
-  const raw = read(file);
-  const sep = `\n${LINE}\n`;
-  const blocks = raw.split(sep);
+  const blocks = read(file).split(`\n${LINE}\n`);
   const wanted = [
     "Emscripten's runtime (in what Emscripten builds)",
     "musl, the C library (in what Emscripten builds)",
@@ -184,34 +200,26 @@ function emscriptenFromExisting(file) {
   ];
   const found = [];
   for (let i = 1; i + 1 < blocks.length; i += 2) {
-    const headerLines = blocks[i].trim().split("\n");
-    const body = blocks[i + 1].trim();
-    for (const hl of headerLines) {
-      for (const name of wanted) {
-        if (hl.startsWith(`${name} `)) {
-          const rest = hl.slice(name.length + 1);
-          const colon = rest.indexOf(": ");
-          const version = colon >= 0 ? rest.slice(0, colon) : "4.0.23";
-          const licence = colon >= 0 ? rest.slice(colon + 2) : "MIT";
-          found.push({ name, version, licence, texts: [body] });
-        }
-      }
-    }
+    found.push(...collectEmscriptenBlock(blocks[i], blocks[i + 1].trim(), wanted));
   }
   return found.length === wanted.length ? found : null;
+}
+function resolveEmscriptenHome() {
+  try {
+    return run("em-config", ["EMSCRIPTEN_ROOT"]).trim();
+  } catch (err) {
+    if (err?.code === "ENOENT") return null;
+    throw err;
+  }
 }
 /** What Emscripten links into the Faust compiler: its own runtime, the C library and those of LLVM. */
 // TRLC-LINKS: REQ-SND-1003
 function emscripten() {
-  let home;
-  try {
-    home = run("em-config", ["EMSCRIPTEN_ROOT"]).trim();
-  } catch (err) {
-    if (err?.code === "ENOENT") {
-      const cached = emscriptenFromExisting(process.env.EMSCRIPTEN_NOTICES ?? join(root, "public/THIRD-PARTY.txt"));
-      if (cached) return cached;
-    }
-    throw err;
+  const home = resolveEmscriptenHome();
+  if (!home) {
+    const cached = emscriptenFromExisting(process.env.EMSCRIPTEN_NOTICES ?? join(root, "public/THIRD-PARTY.txt"));
+    if (cached) return cached;
+    throw new Error("em-config not found and no cached Emscripten notices available");
   }
   const version = JSON.parse(read(home, "emscripten-version.txt"));
   const lib = join(home, "system/lib");

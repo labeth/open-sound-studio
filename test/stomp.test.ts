@@ -536,9 +536,7 @@ test.runIf(Boolean(process.env.STOMP_TEST_STOCK_HXF))(
         opts?: { code?: BufferSource },
       ): Promise<{ ok: boolean; md5?: string; cache?: Uint8Array }>;
       buildStompRam(
-        c: Uint8Array,
-        o: Uint8Array,
-        opts: { allowStereoFold: boolean },
+        input: { cache: Uint8Array; ohx: Uint8Array; opts: { allowStereoFold: boolean } },
         on?: unknown,
         wopts?: { code?: BufferSource },
       ): Promise<{ ok: boolean; plan?: RamRunPlan }>;
@@ -548,7 +546,9 @@ test.runIf(Boolean(process.env.STOMP_TEST_STOCK_HXF))(
     expect(loaded.ok).toBe(true);
     expect(loaded.md5).toBe("a2cd8f4ae56f49415380270ebc484bf1");
 
-    const built = await mod.buildStompRam(loaded.cache!, ohx, { allowStereoFold: false }, () => {}, { code: wasm });
+    const built = await mod.buildStompRam({ cache: loaded.cache!, ohx, opts: { allowStereoFold: false } }, () => {}, {
+      code: wasm,
+    });
     expect(built.ok).toBe(true);
     expect(built.plan).toBeDefined();
 

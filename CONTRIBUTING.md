@@ -28,6 +28,6 @@ non-commercial or unlicensed code, "free for personal use" content. `cargo deny`
 ## Conventions
 
 - Rust stable, `cargo fmt`, `cargo clippy -D warnings`, `cargo test` green at every step.
-- Every architectural choice with a reasonable alternative is a decision in `model/decisions.yml`
-  (engineering model, `model/engmod.yml`).
+- Every cross-repository architectural choice is recorded in the family model (`open-helixlt/model/decisions.yml`)
+  or the relevant sibling repository's decision log.
 - Comments hold durable reasons, not progress notes or dates.

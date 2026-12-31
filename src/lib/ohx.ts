@@ -253,6 +253,13 @@ function readFlags(f: number): Pick<ModuleHeader, "experimental" | "size" | "unf
   return { experimental: (f & EXPERIMENTAL) !== 0, size, unfinished: (f & UNFINISHED) !== 0 };
 }
 // TRLC-LINKS: REQ-SND-724
+function readBlockSize(rawBlock: number, res1: number): 16 | 32 {
+  if (res1 !== 0) throw new DecodeError("The module header has an unsupported block size or reserved field.");
+  if (rawBlock === 16) return 16;
+  if (rawBlock === 0 || rawBlock === 32) return 32;
+  throw new DecodeError("The module header has an unsupported block size or reserved field.");
+}
+// TRLC-LINKS: REQ-SND-724
 function readHeader(b: Uint8Array): { header: ModuleHeader; nParams: number } {
   const r = new Reader(b);
   if (r.u32() !== 1) throw new DecodeError("This module was built for another engine version.");
@@ -266,11 +273,7 @@ function readHeader(b: Uint8Array): { header: ModuleHeader; nParams: number } {
   >;
   const flags = readFlags(r.u32());
   const irSamples = r.u32();
-  const rawBlock = r.u32();
-  const res1 = r.u32();
-  if ((rawBlock !== 0 && rawBlock !== 16 && rawBlock !== 32) || res1 !== 0)
-    throw new DecodeError("The module header has an unsupported block size or reserved field.");
-  const blockSamples: 16 | 32 = rawBlock === 16 ? 16 : 32;
+  const blockSamples = readBlockSize(r.u32(), r.u32());
   return { header: { nIn, nOut, cls, ...rest, ...flags, irSamples, blockSamples }, nParams };
 }
 const MAX_IR_SAMPLES = 144_000;
