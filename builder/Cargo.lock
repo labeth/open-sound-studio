@@ -38,7 +38,7 @@ checksum = "4e7648175b45a9a48536d676f68d918270699102aa8dab5496df06904c914600"
 
 [[package]]
 name = "cfront"
-version = "0.4.0"
+version = "0.3.2"
 dependencies = [
  "sir",
 ]
@@ -102,7 +102,7 @@ checksum = "8cccbe505377e09edd634cc071be482879f2a2c6e8503a71693da34dba924308"
 
 [[package]]
 name = "libsharc-rt"
-version = "0.4.0"
+version = "0.3.2"
 
 [[package]]
 name = "memchr"
@@ -188,7 +188,7 @@ dependencies = [
 
 [[package]]
 name = "sharc-as"
-version = "0.4.0"
+version = "0.3.2"
 dependencies = [
  "sharc-isa",
  "sharc-obj",
@@ -196,7 +196,7 @@ dependencies = [
 
 [[package]]
 name = "sharc-binutils"
-version = "0.4.0"
+version = "0.3.2"
 dependencies = [
  "sharc-as",
  "sharc-faust",
@@ -208,7 +208,7 @@ dependencies = [
 
 [[package]]
 name = "sharc-cc"
-version = "0.4.0"
+version = "0.3.2"
 dependencies = [
  "cfront",
  "libsharc-rt",
@@ -223,18 +223,18 @@ dependencies = [
 
 [[package]]
 name = "sharc-faust"
-version = "0.4.0"
+version = "0.3.2"
 dependencies = [
  "sharc-obj",
 ]
 
 [[package]]
 name = "sharc-isa"
-version = "0.4.0"
+version = "0.3.2"
 
 [[package]]
 name = "sharc-ksyn"
-version = "0.4.0"
+version = "0.3.2"
 dependencies = [
  "sharc-as",
  "sharc-isa",
@@ -246,14 +246,14 @@ dependencies = [
 
 [[package]]
 name = "sharc-ld"
-version = "0.4.0"
+version = "0.3.2"
 dependencies = [
  "sharc-obj",
 ]
 
 [[package]]
 name = "sharc-ldr"
-version = "0.4.0"
+version = "0.3.2"
 dependencies = [
  "sharc-as",
  "sharc-ld",
@@ -262,11 +262,11 @@ dependencies = [
 
 [[package]]
 name = "sharc-obj"
-version = "0.4.0"
+version = "0.3.2"
 
 [[package]]
 name = "sharc-wcet"
-version = "0.4.0"
+version = "0.3.2"
 dependencies = [
  "sharc-isa",
  "sharc-obj",
@@ -284,14 +284,14 @@ version = "0.1.0"
 
 [[package]]
 name = "sir"
-version = "0.4.0"
+version = "0.3.2"
 dependencies = [
  "sharc-isa",
 ]
 
 [[package]]
 name = "sir-bounds"
-version = "0.4.0"
+version = "0.3.2"
 dependencies = [
  "sharc-cc",
  "sir",
@@ -299,7 +299,7 @@ dependencies = [
 
 [[package]]
 name = "sir-smt"
-version = "0.4.0"
+version = "0.3.2"
 dependencies = [
  "cadical",
  "sir",
