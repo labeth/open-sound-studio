@@ -313,7 +313,7 @@ async function lettersPlay({ page }: Args): Promise<void> {
 }
 test("letters play the keys, and Z and X change the octave", lettersPlay);
 
-/** 73 % of a DSP. */
+/** 74 % of a DSP. */
 const HUGE = `import("stdfaust.lib");
 declare name "Huge";
 declare helix_class "drive";
@@ -321,7 +321,7 @@ declare author "me";
 declare license "GPL-3.0-or-later";
 declare version "1.0.0";
 declare description "Too big.";
-process = _ <: par(i, 40, ma.tanh(_ * (i + 1)) : fi.resonlp(100 + 37 * i, 2, 1)) :> _;`;
+process = _ <: par(i, 45, ma.tanh(_ * (i + 1)) : fi.resonlp(100 + 37 * i, 2, 1)) :> _;`;
 // TRLC-LINKS: REQ-SND-729, REQ-SND-733
 async function tooBigForANormalSound({ page }: Args): Promise<void> {
   await fresh(page, "Drive");
