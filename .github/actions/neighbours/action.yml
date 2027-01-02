@@ -29,7 +29,7 @@ runs:
       with:
         repository: labeth/open-helix-sim
         path: open-helix-sim
-        ref: 9804eac2b942d274360f6228859a346c876dcb43
+        ref: 046d2cbf94feb48d0d29b16ede7daa31450b1c19
         persist-credentials: false
     - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09   # v5
       with:
