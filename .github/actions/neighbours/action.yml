@@ -35,7 +35,7 @@ runs:
       with:
         repository: labeth/open-helixlt-sdk
         path: open-helixlt-sdk
-        ref: 7fd0d52ccc99816343f101e77b96fb85c72cc8ba
+        ref: c54f778f459e19058fb53efc2a1290941e47ed7e
         persist-credentials: false
     - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09   # v5
       with:
