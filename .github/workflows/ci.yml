@@ -16,7 +16,7 @@ concurrency:
 env:
   CARGO_TERM_COLOR: always
   RUST_VERSION: '1.94.0'
-  TOOLCHAIN_REF: 547b370b4e40e6430ab525c48f5593e1f8d9fbfc
+  TOOLCHAIN_REF: 48253a35d69553e84f17f995d68ede110135b949
 defaults:
   run:
     shell: bash
